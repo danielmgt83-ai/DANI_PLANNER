@@ -697,3 +697,4 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v187) cards2.js: A.lq تکرار کمتر + قانون هم‌روز؛ review2.js: finishCard/A.rvd/rv_next/rv_again.
 (v188) review2.js: statusCard/bucket (n,l,r,m,z)، scope ids؛ cards2.js/dani.css: .c2pin sticky.
 (v189) review2.js: statusInline جای c2cnt؛ scopeCard جمع‌شونده (SC.sc).
+(v190) review2.js: scopeFull ساده؛ بسته‌های پیشنهادی (reviewGroups) از UI حذف؛ پک ۱٫۱۴.
