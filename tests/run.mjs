@@ -1002,5 +1002,12 @@ await test('v187: پایان مرور فلش‌کارت',async pg=>{const r=awai
   const a=!!document.querySelector('#rvfin');zMA.acd.show();zMA.acd.rate('good');await w(300);const b=!!document.querySelector('#rvfin');const tick=!!(zAX().rvd&&zAX().rvd.L1);
   H.rv_again();await w(300);const c=!!document.querySelector('#rvfin');return{a,b,tick,c}});
  return !u.a&&u.b&&u.tick&&!u.c?null:'bad2 '+JSON.stringify(u)});
+await test('v188: وضعیت کارت‌ها + کلمه‌ی ثابت',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const A=zAX(),t=todayISO();A.cards.length=0;A.nlc=null;A.nl=20;A.lq=true;A.unl={};
+ const mk=(id,o)=>Object.assign({id,q:id,a:'x',deck:'d',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:'',ls:-1,rn:0,dt:0},o);
+ A.cards.push(mk('n1'),mk('n2'),mk('l1',{ls:0,rn:99,dt:Date.now()+9e5,lap:1,reps:1}),mk('r1',{ivl:4,reps:2,last:'2020-01-01'}),mk('m1',{ivl:40,reps:5,due:'2099-01-01',last:t}));
+ page='acd';zMS.acd.tab='review';H.rv_k({dataset:{k:'all'}});render();await w(300);const tiles=[...document.querySelectorAll('.rvst .tile b')].map(x=>x.textContent.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+ H.rv_tile({dataset:{k:'l'}});await w(200);const rows=document.querySelectorAll('.rvst .rw').length;H.rv_tgo({dataset:{k:'l'}});await w(300);
+ const ready=!!window.daniCards2.cur()&&daniCards2.cur().id==='l1';zMA.acd.show();await w(200);const pin=!!document.querySelector('.c2sh .c2pin');return{tiles:tiles.join(','),rows,ready,pin}});
+ return r.tiles==='2,1,1,1'&&r.rows===1&&r.ready&&r.pin?null:'bad '+JSON.stringify(r)});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
