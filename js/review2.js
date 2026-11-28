@@ -13,7 +13,7 @@ const unl=()=>{const A=zAX();if(!A.unl||typeof A.unl!=='object'||Array.isArray(A
 const rgs=cid=>{const A=zAX();return A.rg&&Array.isArray(A.rg[cid])?A.rg[cid]:[]};
 function opened(c){if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
-function inScope(c){if(SC.k==='all')return true;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
+function inScope(c){if(SC.k==='all')return true;if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 const _d=srsDue;
 srsDue=function(){
  if(SC.k==='all')return _d().filter(opened);
@@ -59,10 +59,27 @@ function scopeCard(){const s=stats(),A=zAX();if(!A.cards.length)return'';
  if(hid>0)h+='<p class="m" style="margin-top:8px">🔒 '+fa(hid)+' '+T('کارت از مباحثی که هنوز باز نکرده‌ای در مرور نیامده‌اند؛ بعد از خواندن درس فعال می‌شوند.','cards from topics you have not opened are kept out of review until you study them.')+'</p>';
  if(SC.k!=='all'){const n=srsDue().length;h+='<p class="m">'+(n?fa(n)+' '+T('کارت در این محدوده','cards in this scope'):'✓ '+T('این محدوده تمام شد','This scope is finished'))+'</p>'}
  return h+'</div>'}
+/* v188: «وضعیت کارت‌ها» — جدید / یادگیری / موعد مرور / مسلط، با فهرست هر گروه */
+let OPEN='';
+function bucket(c,t){if(!c.reps&&!c.ivl&&!c.lap&&!c.dt)return'n';if(c.ls>=0||(c.dt&&c.dt>Date.now()))return'l';if(c.due<=t)return'r';if((+c.ivl||0)>=21)return'm';return'z'}
+function statusCard(){const A=zAX();if(!A.cards.length)return'';const t=todayISO();
+ const l=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)),g={n:[],l:[],r:[],m:[],z:[]};l.forEach(c=>g[bucket(c,t)].push(c));
+ if(!l.length)return'';const tot=l.length,pc=x=>(g[x].length*100/tot).toFixed(1)+'%';
+ const tile=(k,cls,lb)=>'<button class="tile '+cls+(OPEN===k?' on':'')+'" data-a="rv_tile" data-k="'+k+'"><b>'+fa(g[k].length)+'</b><small>'+lb+'</small></button>';
+ let h='<div class="c rvst"><div class="row" style="justify-content:space-between;align-items:center"><b>'+T('وضعیت کارت‌ها','Card status')+'</b><span class="m">'+fa(tot)+' '+T('کارت','cards')+'</span></div><div class="t" style="margin-top:8px">'
+  +tile('n','tn',T('جدید','New'))+tile('l','tl',T('یادگیری','Learning'))+tile('r','tr',T('موعد مرور','Due'))+tile('m','tm','🏆 '+T('مسلط','Mastered'))+'</div>'
+  +'<div class="bar"><i style="width:'+pc('n')+';background:#60a5fa"></i><i style="width:'+pc('l')+';background:#ef4444"></i><i style="width:'+pc('r')+';background:#10b981"></i><i style="width:'+pc('z')+';background:#9ca3af"></i><i style="width:'+pc('m')+';background:#f59e0b"></i></div>'
+  +'<div class="m">'+T('امروز','Today')+' '+fa(A.rl[t]||0)+' '+T('مرور شد','reviewed')+(g.z.length?' · '+fa(g.z.length)+' '+T('کارت تا موعد بعدی استراحت می‌کند','resting until their next date'):'')+' · '+T('هر خانه را لمس کن تا کلمه‌هایش را ببینی','tap a box to see its words')+'</div>';
+ if(OPEN&&g[OPEN]){const L=g[OPEN],ex={n:T('هنوز ندیده‌ای','Not seen yet'),l:T('«دوباره/سخت» زده‌ای و هنوز جا نیفتاده','Marked Again/Hard, not settled yet'),r:T('وقت مرورشان رسیده','Due for review'),m:T('دیگر نمی‌مانند؛ فاصله‌ی مرورشان بلند است','Well known; long intervals')}[OPEN];
+  h+='<p class="m" style="margin:10px 0 2px"><b>'+ex+'</b></p>'+(L.length?L.slice(0,30).map(c=>{const tg=c.lap>0?'<span class="tg">'+T('دوباره','Again')+' ×'+fa(c.lap)+'</span>':'';return'<div class="rw"><span dir="auto">'+E(String(c.q).replace(/\{\{|\}\}/g,'').slice(0,60))+' <small dir="auto">· '+E(String(c.fa||c.a||'').slice(0,40))+'</small></span>'+tg+'</div>'}).join('')+(L.length>30?'<p class="m">+ '+fa(L.length-30)+' '+T('کارت دیگر','more')+'</p>':'')+'<button class="p" style="margin-top:8px;width:100%" data-a="rv_tgo" data-k="'+OPEN+'">🔁 '+fa(L.length)+' '+T('کارت را الان مرور کن','cards: review now')+'</button>':'<p class="m">'+T('خالی است ✓','Empty ✓')+'</p>')}
+ return h+'</div>'}
+H.rv_tile=e=>{const k=e.dataset.k;OPEN=OPEN===k?'':k;render()};
+H.rv_tgo=e=>{const A=zAX(),t=todayISO(),L=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)&&bucket(c,t)===e.dataset.k);if(!L.length)return;
+ L.forEach(c=>{if(c.ls>=0){c.dt=0;c.rn=0}});SC.k='ids';SC.id=L.map(c=>c.id).join(',');SC.done=new Set();OPEN='';zcommit();render()};
 function qrevCard(){try{const n=window.daniCourses.api.qDueCount();if(!n)return'';return'<div class="c"><div class="row"><b class="sp" dir="auto">🧩 '+T('مرور سؤال‌های امروز','Question review today')+' <span class="m">('+fa(n)+')</span></b><button class="p" data-a="rv_qrev">'+T('شروع','Start')+'</button></div><div class="m">'+T('سؤال‌هایی که غلط زدی، در زمان درست برمی‌گردند.','Questions you missed come back at the right time.')+'</div></div>'}catch(e){return''}}
 H.rv_qrev=()=>{const C=window.daniCourses.state;C.ev='self';C.edue=true;C.es='';H.acd3_go({dataset:{k:'errors'}})};
 let _rv=acdReview;
-acdReview=function(){const f=finishCard();return qrevCard()+scopeCard()+(f||_rv.apply(this,arguments))};
+acdReview=function(){const f=finishCard(),st=statusCard();if(f)return qrevCard()+scopeCard()+f+st;const r=_rv.apply(this,arguments);return qrevCard()+scopeCard()+(cc()?r+st:st+r)};
 H.rv_k=e=>{const k=e.dataset.k;if(k==='all')setScope('all');else{SC.k=k;SC.id='';SC.done=new Set()}render()};
 H.rv_unl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();toast(T('مرور این مبحث فعال شد','Topic review enabled'))};
 H.rv_g=e=>{setScope('group',e.dataset.c+'|'+e.dataset.g);render()};
