@@ -42,7 +42,9 @@ function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk),op=all.filter(o
  all.forEach(c=>{if(!c.lid)return;let o=by.get(c.lid);if(!o){o={n:0,op:0,cid:c.cid,deck:c.deck};by.set(c.lid,o)}o.n++;if(opened(c))o.op++});
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
-function scopeCard(){const s=stats(),A=zAX();if(!A.cards.length)return'';
+function scopeCard(){const A=zAX();if(!A.cards.length)return'';const lb={all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
+ return'<div class="row np" style="margin:0 2px 6px"><button class="chip sm'+(SC.sc?' on':'')+'" data-a="rv_sc">📚 '+T('محدوده','Scope')+': '+lb+' '+(SC.sc?'▴':'▾')+'</button></div>'+(SC.sc?scopeFull():'')}
+function scopeFull(){const s=stats(),A=zAX();
  const chip=(k,t,on)=>'<button class="chip'+(on?' on':'')+'" data-a="rv_k" data-k="'+k+'">'+t+'</button>';
  let h='<div class="c" id="rvscope"><div class="row" style="flex-wrap:wrap;gap:6px">'
   +chip('all',T('همه‌ی بازشده‌ها','All opened')+' · '+fa(s.op.length),SC.k==='all')+chip('course',T('یک دوره','A course'),SC.k==='course')+chip('lesson',T('یک مبحث','A topic'),SC.k==='lesson'||SC.k==='group'&&0)+'</div>';
@@ -62,24 +64,26 @@ function scopeCard(){const s=stats(),A=zAX();if(!A.cards.length)return'';
 /* v188: «وضعیت کارت‌ها» — جدید / یادگیری / موعد مرور / مسلط، با فهرست هر گروه */
 let OPEN='';
 function bucket(c,t){if(!c.reps&&!c.ivl&&!c.lap&&!c.dt)return'n';if(c.ls>=0||(c.dt&&c.dt>Date.now()))return'l';if(c.due<=t)return'r';if((+c.ivl||0)>=21)return'm';return'z'}
-function statusCard(){const A=zAX();if(!A.cards.length)return'';const t=todayISO();
+function statusInline(){const A=zAX();if(!A.cards.length)return'';const t=todayISO();
  const l=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)),g={n:[],l:[],r:[],m:[],z:[]};l.forEach(c=>g[bucket(c,t)].push(c));
  if(!l.length)return'';const tot=l.length,pc=x=>(g[x].length*100/tot).toFixed(1)+'%';
  const tile=(k,cls,lb)=>'<button class="tile '+cls+(OPEN===k?' on':'')+'" data-a="rv_tile" data-k="'+k+'"><b>'+fa(g[k].length)+'</b><small>'+lb+'</small></button>';
- let h='<div class="c rvst"><div class="row" style="justify-content:space-between;align-items:center"><b>'+T('وضعیت کارت‌ها','Card status')+'</b><span class="m">'+fa(tot)+' '+T('کارت','cards')+'</span></div><div class="t" style="margin-top:8px">'
+ let h='<div class="rvst"><div class="t">'
   +tile('n','tn',T('جدید','New'))+tile('l','tl',T('یادگیری','Learning'))+tile('r','tr',T('موعد مرور','Due'))+tile('m','tm','🏆 '+T('مسلط','Mastered'))+'</div>'
   +'<div class="bar"><i style="width:'+pc('n')+';background:#60a5fa"></i><i style="width:'+pc('l')+';background:#ef4444"></i><i style="width:'+pc('r')+';background:#10b981"></i><i style="width:'+pc('z')+';background:#9ca3af"></i><i style="width:'+pc('m')+';background:#f59e0b"></i></div>'
-  +'<div class="m">'+T('امروز','Today')+' '+fa(A.rl[t]||0)+' '+T('مرور شد','reviewed')+(g.z.length?' · '+fa(g.z.length)+' '+T('کارت تا موعد بعدی استراحت می‌کند','resting until their next date'):'')+' · '+T('هر خانه را لمس کن تا کلمه‌هایش را ببینی','tap a box to see its words')+'</div>';
+  +'<div class="m" style="font-size:12px">'+T('امروز','Today')+' '+fa(A.rl[t]||0)+' '+T('مرور شد','reviewed')+' · '+fa(tot)+' '+T('کارت','cards')+'</div>';
  if(OPEN&&g[OPEN]){const L=g[OPEN],ex={n:T('هنوز ندیده‌ای','Not seen yet'),l:T('«دوباره/سخت» زده‌ای و هنوز جا نیفتاده','Marked Again/Hard, not settled yet'),r:T('وقت مرورشان رسیده','Due for review'),m:T('دیگر نمی‌مانند؛ فاصله‌ی مرورشان بلند است','Well known; long intervals')}[OPEN];
   h+='<p class="m" style="margin:10px 0 2px"><b>'+ex+'</b></p>'+(L.length?L.slice(0,30).map(c=>{const tg=c.lap>0?'<span class="tg">'+T('دوباره','Again')+' ×'+fa(c.lap)+'</span>':'';return'<div class="rw"><span dir="auto">'+E(String(c.q).replace(/\{\{|\}\}/g,'').slice(0,60))+' <small dir="auto">· '+E(String(c.fa||c.a||'').slice(0,40))+'</small></span>'+tg+'</div>'}).join('')+(L.length>30?'<p class="m">+ '+fa(L.length-30)+' '+T('کارت دیگر','more')+'</p>':'')+'<button class="p" style="margin-top:8px;width:100%" data-a="rv_tgo" data-k="'+OPEN+'">🔁 '+fa(L.length)+' '+T('کارت را الان مرور کن','cards: review now')+'</button>':'<p class="m">'+T('خالی است ✓','Empty ✓')+'</p>')}
  return h+'</div>'}
+window.daniRvStatus=statusInline;
+H.rv_sc=()=>{SC.sc=!SC.sc;render()};
 H.rv_tile=e=>{const k=e.dataset.k;OPEN=OPEN===k?'':k;render()};
 H.rv_tgo=e=>{const A=zAX(),t=todayISO(),L=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)&&bucket(c,t)===e.dataset.k);if(!L.length)return;
  L.forEach(c=>{if(c.ls>=0){c.dt=0;c.rn=0}});SC.k='ids';SC.id=L.map(c=>c.id).join(',');SC.done=new Set();OPEN='';zcommit();render()};
 function qrevCard(){try{const n=window.daniCourses.api.qDueCount();if(!n)return'';return'<div class="c"><div class="row"><b class="sp" dir="auto">🧩 '+T('مرور سؤال‌های امروز','Question review today')+' <span class="m">('+fa(n)+')</span></b><button class="p" data-a="rv_qrev">'+T('شروع','Start')+'</button></div><div class="m">'+T('سؤال‌هایی که غلط زدی، در زمان درست برمی‌گردند.','Questions you missed come back at the right time.')+'</div></div>'}catch(e){return''}}
 H.rv_qrev=()=>{const C=window.daniCourses.state;C.ev='self';C.edue=true;C.es='';H.acd3_go({dataset:{k:'errors'}})};
 let _rv=acdReview;
-acdReview=function(){const f=finishCard(),st=statusCard();if(f)return qrevCard()+scopeCard()+f+st;const r=_rv.apply(this,arguments);return qrevCard()+scopeCard()+(cc()?r+st:st+r)};
+acdReview=function(){const f=finishCard();return qrevCard()+scopeCard()+(f||_rv.apply(this,arguments))};
 H.rv_k=e=>{const k=e.dataset.k;if(k==='all')setScope('all');else{SC.k=k;SC.id='';SC.done=new Set()}render()};
 H.rv_unl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();toast(T('مرور این مبحث فعال شد','Topic review enabled'))};
 H.rv_g=e=>{setScope('group',e.dataset.c+'|'+e.dataset.g);render()};
