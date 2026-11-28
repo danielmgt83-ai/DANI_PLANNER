@@ -682,14 +682,14 @@ await test('v167: مرور موضوعی — قفل تا مطالعه، محدو�
  o.gate=ids()==='k2,k3';
  H.rv_unl({dataset:{l:'L1'}});o.unl=ids()==='k1,k2,k3';A.unl={};
  H.rv_k({dataset:{k:'lesson'}});zMA.acd.rvsel(null,{value:'L2'});o.lesson=ids()==='k2';
- zMA.acd.rvsel(null,{value:'L1'});o.lockedScope=ids()==='';daniReview2.scope.sc=true;o.lockMsg=/rv_unl/.test(acdReview());
+ zMA.acd.rvsel(null,{value:'L1'});o.lockedScope=ids()==='';daniReview2.scope.sc=true;o.lockMsg=/rv_pl/.test(acdReview())&&/ dim"/.test(acdReview());
  H.rv_self({dataset:{l:'L1'}});o.self=ids()==='k1'&&!!A.unl.L1;
  zMA.acd.rate('good');o.done=ids()==='';
  H.rv_k({dataset:{k:'all'}});o.all=ids()==='k1,k2,k3';
  daniAcd4.zipCards('c1',[{id:'f9',q:'قضیه؟',a:'پاسخ',lessonId:'L2',groups:['g1']}],[{id:'g1',title:'تعریف‌ها',en:'Definitions',lessonIds:['L1']}]);
  o.rg=A.rg.c1&&A.rg.c1.length===1&&A.rg.c1[0].l[0]==='L1';const f9=A.cards.find(c=>c.fid==='c1:f9');o.g=!!f9&&f9.g[0]==='g1';
  H.rv_g({dataset:{c:'c1',g:'g1'}});o.grp=ids().split(',').indexOf(f9.id)>=0&&ids().split(',').length===2;
- o.card=/rvscope/.test(acdReview())&&/تعریف‌ها|Definitions/.test(acdReview());
+ daniReview2.scope.sc=true;o.card=/rvscope/.test(acdReview())&&!/⭐/.test(acdReview());
  H.rv_k({dataset:{k:'all'}});
  o.selfBlock=/a4self/.test(daniAcd4.lessonCards({id:'L2',courseId:'c1',title:'L2'}));
  page='day';render();o.reset=daniReview2.scope.k==='all';
