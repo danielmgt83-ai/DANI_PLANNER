@@ -682,7 +682,7 @@ await test('v167: مرور موضوعی — قفل تا مطالعه، محدو�
  o.gate=ids()==='k2,k3';
  H.rv_unl({dataset:{l:'L1'}});o.unl=ids()==='k1,k2,k3';A.unl={};
  H.rv_k({dataset:{k:'lesson'}});zMA.acd.rvsel(null,{value:'L2'});o.lesson=ids()==='k2';
- zMA.acd.rvsel(null,{value:'L1'});o.lockedScope=ids()==='';o.lockMsg=/rv_unl/.test(acdReview());
+ zMA.acd.rvsel(null,{value:'L1'});o.lockedScope=ids()==='';daniReview2.scope.sc=true;o.lockMsg=/rv_unl/.test(acdReview());
  H.rv_self({dataset:{l:'L1'}});o.self=ids()==='k1'&&!!A.unl.L1;
  zMA.acd.rate('good');o.done=ids()==='';
  H.rv_k({dataset:{k:'all'}});o.all=ids()==='k1,k2,k3';
