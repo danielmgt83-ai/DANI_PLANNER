@@ -42,25 +42,24 @@ function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk),op=all.filter(o
  all.forEach(c=>{if(!c.lid)return;let o=by.get(c.lid);if(!o){o={n:0,op:0,cid:c.cid,deck:c.deck};by.set(c.lid,o)}o.n++;if(opened(c))o.op++});
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
-function scopeCard(){const A=zAX();if(!A.cards.length)return'';const lb={all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
+function scopeCard(){const A=zAX();if(!A.cards.length)return'';const nm=(()=>{try{const C=CRs();if(SC.k==='course'){const k=C.ix.courses.get(SC.id);return k&&k.title}if(SC.k==='lesson'){const l=C.ix.lessons.get(SC.id);return l&&l.title}}catch(e){}return''})();
+ const lb=nm||{all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
  return'<div class="row np" style="margin:0 2px 6px"><button class="chip sm'+(SC.sc?' on':'')+'" data-a="rv_sc">📚 '+T('محدوده','Scope')+': '+lb+' '+(SC.sc?'▴':'▾')+'</button></div>'+(SC.sc?scopeFull():'')}
-function scopeFull(){const s=stats(),A=zAX();
- const chip=(k,t,on)=>'<button class="chip'+(on?' on':'')+'" data-a="rv_k" data-k="'+k+'">'+t+'</button>';
- let h='<div class="c" id="rvscope"><div class="row" style="flex-wrap:wrap;gap:6px">'
-  +chip('all',T('همه‌ی بازشده‌ها','All opened')+' · '+fa(s.op.length),SC.k==='all')+chip('course',T('یک دوره','A course'),SC.k==='course')+chip('lesson',T('یک مبحث','A topic'),SC.k==='lesson'||SC.k==='group'&&0)+'</div>';
- const courses=[];s.all.forEach(c=>{if(c.cid&&courses.indexOf(c.cid)<0)courses.push(c.cid)});
- const cname=cid=>{try{const k=s.C.ix.courses.get(cid);return k?k.title:cid}catch(e){return cid}};
- if(SC.k==='course'){h+='<select data-mc="acd:rvsel" style="width:100%;margin-top:8px"><option value="">'+T('— انتخاب دوره —','— choose a course —')+'</option>'+courses.map(cid=>'<option value="'+E(cid)+'"'+(SC.id===cid?' selected':'')+'>'+E(cname(cid))+' ('+fa(s.all.filter(c=>c.cid===cid&&opened(c)).length)+')</option>').join('')+'</select>'}
- if(SC.k==='lesson'){const opts=[];s.by.forEach((o,lid)=>opts.push([lid,o]));
-  h+='<select data-mc="acd:rvsel" style="width:100%;margin-top:8px"><option value="">'+T('— انتخاب مبحث —','— choose a topic —')+'</option>'+opts.map(([lid,o])=>{const lk=o.op===0&&!unl()[lid];return'<option value="'+E(lid)+'"'+(SC.id===lid?' selected':'')+'>'+(lk?'🔒 ':(zAX().rvd&&zAX().rvd[lid]?'✓ ':''))+E(o.deck||lid)+' ('+fa(o.n)+')</option>'}).join('')+'</select>';
-  if(SC.id){const o=s.by.get(SC.id);if(o&&o.op===0&&!unl()[SC.id])h+='<p class="m">'+T('این مبحث هنوز باز یا مطالعه نشده؛ کارت‌هایش در مرور نمی‌آیند.','This topic has not been opened yet, so its cards stay out of review.')+'</p><button class="p" data-a="rv_unl" data-l="'+E(SC.id)+'">'+T('شروع مرور این مبحث','Start reviewing this topic')+'</button>'}}
- /* بسته‌های پیشنهادی سازنده */
- const gl=[];courses.forEach(cid=>rgs(cid).forEach(g=>{const n=s.all.filter(c=>inGroup(c,cid,g.id)),o=n.filter(opened).length;if(n.length)gl.push({cid,g,n:n.length,o})}));
- if(gl.length)h+='<div class="m" style="margin-top:10px"><b>⭐ '+T('بسته‌های پیشنهادی سازنده','Suggested by the course builder')+'</b></div>'+gl.map(x=>'<div class="row" style="justify-content:space-between;align-items:center;border-top:1px solid #ffffff14;padding:6px 0"><span dir="auto">'+E(T(x.g.t||x.g.id,x.g.en||x.g.t||x.g.id))+'<small class="m"> · '+fa(x.n)+(x.o<x.n?' · 🔒 '+fa(x.n-x.o):'')+'</small></span><button class="chip'+(SC.k==='group'&&SC.id===x.cid+'|'+x.g.id?' on':'')+'" data-a="rv_g" data-c="'+E(x.cid)+'" data-g="'+E(x.g.id)+'"'+(x.o?'':' disabled style="opacity:.4"')+'>▶</button></div>').join('');
+function scopeFull(){const s=stats(),A=zAX(),C=s.C;
+ const cname=cid=>{try{const k=C.ix.courses.get(cid);return k?k.title:(cid||T('سایر کارت‌ها','Other cards'))}catch(e){return cid||''}};
+ const cs=[];s.all.forEach(c=>{const k=c.cid||'';if(cs.indexOf(k)<0)cs.push(k)});
+ const row=(on,act,attrs,txt,n,dim)=>'<button class="rvr'+(on?' on':'')+(dim?' dim':'')+'" data-a="'+act+'" '+attrs+'><span dir="auto">'+txt+'</span><small>'+fa(n)+'</small></button>';
+ let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('همه‌ی کارت‌های بازشده','All opened cards'),s.op.length);
+ cs.forEach(cid=>{const ls=[];s.by.forEach((o,lid)=>{if((o.cid||'')===cid)ls.push([lid,o])});const n=s.all.filter(c=>(c.cid||'')===cid&&opened(c)).length;
+  h+='<div class="rvch">'+row(SC.k==='course'&&SC.id===cid,'rv_pc','data-c="'+E(cid)+'"',E(cname(cid)),n)
+   +ls.map(([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)}).join('')+'</div>'});
+ try{const q=window.daniCourses.api.qDueCount();if(q)h+='<button class="rvr" data-a="rv_qrev"><span>🧩 '+T('مرور سؤال‌های غلط امروز','Review missed questions today')+'</span><small>'+fa(q)+'</small></button>'}catch(e){}
  const hid=s.all.length-s.op.length;
- if(hid>0)h+='<p class="m" style="margin-top:8px">🔒 '+fa(hid)+' '+T('کارت از مباحثی که هنوز باز نکرده‌ای در مرور نیامده‌اند؛ بعد از خواندن درس فعال می‌شوند.','cards from topics you have not opened are kept out of review until you study them.')+'</p>';
+ if(hid>0)h+='<p class="m">🔒 '+fa(hid)+' '+T('کارت از درس‌هایی که هنوز باز نکرده‌ای کم‌رنگ است؛ با لمسش مرورش فعال می‌شود.','cards belong to lessons you have not opened (dimmed); tap one to start reviewing it.')+'</p>';
  if(SC.k!=='all'){const n=srsDue().length;h+='<p class="m">'+(n?fa(n)+' '+T('کارت در این محدوده','cards in this scope'):'✓ '+T('این محدوده تمام شد','This scope is finished'))+'</p>'}
  return h+'</div>'}
+H.rv_pc=e=>{SC.k='course';SC.id=e.dataset.c||'';SC.done=new Set();SC.sc=false;try{zMS.acd.tab='review'}catch(x){}render()};
+H.rv_pl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();SC.k='lesson';SC.id=l;SC.done=new Set();SC.sc=false;try{zMS.acd.tab='review'}catch(x){}render()};
 /* v188: «وضعیت کارت‌ها» — جدید / یادگیری / موعد مرور / مسلط، با فهرست هر گروه */
 let OPEN='';
 function bucket(c,t){if(!c.reps&&!c.ivl&&!c.lap&&!c.dt)return'n';if(c.ls>=0||(c.dt&&c.dt>Date.now()))return'l';if(c.due<=t)return'r';if((+c.ivl||0)>=21)return'm';return'z'}
@@ -83,8 +82,8 @@ H.rv_tgo=e=>{const A=zAX(),t=todayISO(),L=A.cards.filter(srsOk).filter(c=>(SC.k=
 function qrevCard(){try{const n=window.daniCourses.api.qDueCount();if(!n)return'';return'<div class="c"><div class="row"><b class="sp" dir="auto">🧩 '+T('مرور سؤال‌های امروز','Question review today')+' <span class="m">('+fa(n)+')</span></b><button class="p" data-a="rv_qrev">'+T('شروع','Start')+'</button></div><div class="m">'+T('سؤال‌هایی که غلط زدی، در زمان درست برمی‌گردند.','Questions you missed come back at the right time.')+'</div></div>'}catch(e){return''}}
 H.rv_qrev=()=>{const C=window.daniCourses.state;C.ev='self';C.edue=true;C.es='';H.acd3_go({dataset:{k:'errors'}})};
 let _rv=acdReview;
-acdReview=function(){const f=finishCard();return qrevCard()+scopeCard()+(f||_rv.apply(this,arguments))};
-H.rv_k=e=>{const k=e.dataset.k;if(k==='all')setScope('all');else{SC.k=k;SC.id='';SC.done=new Set()}render()};
+acdReview=function(){const f=finishCard();return scopeCard()+(f||_rv.apply(this,arguments))};
+H.rv_k=e=>{const k=e.dataset.k;SC.sc=false;if(k==='all')setScope('all');else{SC.k=k;SC.id='';SC.done=new Set()}render()};
 H.rv_unl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();toast(T('مرور این مبحث فعال شد','Topic review enabled'))};
 H.rv_g=e=>{setScope('group',e.dataset.c+'|'+e.dataset.g);render()};
 zMA.acd.rvsel=function(_,el){const v=el&&el.value||'';SC.id=v;SC.done=new Set();render()};
