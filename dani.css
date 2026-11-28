@@ -126,3 +126,8 @@ html[data-acf="1"][data-acfn="0"] .app{padding-bottom:12px!important}
 .acfm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--b)}
 .acf-on{margin:0 0 6px;text-align:end}
 .acf-pb{float:inline-end;margin:0 0 4px 6px}.acf-pin.on{position:sticky;top:64px;z-index:25;max-height:38vh;overflow:auto;background:var(--c);border-bottom:2px solid var(--ac);padding-bottom:6px}
+
+/* v188: کلمه/سؤال بالای کارت ثابت می‌ماند و فقط پاسخ اسکرول می‌شود */
+.c2pin{position:sticky;top:0;z-index:2;background:var(--c);border-bottom:1px solid transparent;padding-bottom:2px}.c2sh .c2pin{border-bottom-color:var(--b);max-height:42%;overflow-y:auto;box-shadow:0 6px 8px -8px #0004}.c2sh .c2w{font-size:26px;padding-top:6px}.c2sh .acq{font-size:17px;padding:8px;min-height:0}
+/* v188: وضعیت کارت‌ها */
+.rvst .t{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rvst .tile{border-radius:12px;padding:7px 2px;text-align:center;border:2px solid transparent;background:rgba(127,127,127,.08);color:inherit;font:inherit;cursor:pointer}.rvst .tile b{display:block;font-size:21px;line-height:1.2}.rvst .tile small{font-size:11px}.rvst .tile.on{border-color:currentColor}.rvst .tn{color:#60a5fa}.rvst .tl{color:#ef4444}.rvst .tr{color:#10b981}.rvst .tm{color:#d97706}.rvst .bar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin:9px 0 5px;background:rgba(127,127,127,.15)}.rvst .bar i{display:block}.rvst .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(127,127,127,.2);font-size:14px}.rvst .rw small{opacity:.65}.rvst .tg{font-size:11px;padding:2px 8px;border-radius:9px;background:#ef444422;color:#ef4444;white-space:nowrap}
