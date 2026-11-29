@@ -1050,5 +1050,12 @@ await test('v195: پیکان، ناحیه‌ی سایه‌دار و برچسب �
  const h=dc.blocks([B],0);o.poly=/<polygon[^>]*fill-opacity/.test(h);o.arrow=/marker-end="url\(#vah\)"/.test(h);o.lab=/>D</.test(h)&&/مازاد/.test(h)&&/سمت تعادل/.test(h);o.noBad=!/crs-bad/.test(h);
  const x=dc.blocks([{type:'plot',fn:'x',xmin:0,xmax:5,labels:[{x:1,y:1,text:'<img src=x onerror=1>'}],arrows:[{x1:0,y1:0,x2:'a',y2:1}]}],0);o.xss=!/<img src=x/.test(x);return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v196: فونت ریاضی + تراز = در فرمول چندخطی',async pg=>{const r=await pg.evaluate(async()=>{const o={};
+ const h=daniCourses.blocks([{type:'formula',lines:['y &= a+b','\\Delta &= x']}],0);o.al=(h.match(/text-align:-webkit-right/g)||[]).length===2&&/class="mal"/.test(h);
+ const f=await fetch('fonts/latinmodern-math-sub.woff');o.font=f.ok&&(await f.arrayBuffer()).byteLength>100000;
+ await document.fonts.load('16px DaniMath');o.loaded=document.fonts.check('16px DaniMath');
+ const m=document.createElement('math');document.body.appendChild(m);o.css=/DaniMath/.test(getComputedStyle(m).fontFamily);m.remove();
+ const sw=await (await fetch('sw.js')).text();o.sw=/latinmodern-math-sub\.woff/.test(sw);return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
