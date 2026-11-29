@@ -1438,7 +1438,7 @@ const hh=(n,f)=>{H['crs_'+n]=el=>{try{const r=f(el);if(r&&r.catch)r.catch(e=>{co
 hh('cview',el=>{CR.cv=CR.cv||{};CR.cv[el.dataset.c]=el.dataset.v==='ch'?'ch':'ses';try{localStorage.setItem('crs_cv',JSON.stringify(CR.cv))}catch(e){}rerender()});
 const goTab=k=>{stopStudy();if(CR.tab==='quiz'&&CR.quiz&&k!=='quiz')leaveQuiz();CR.tab=k;CR.msg=null;rerender();window.scrollTo(0,0)};
 /* v192: «برگشت به همان جا» — پشته‌ی بازگشت + دکمه‌ی برگشت گوشی */
-const NAV={n:0,ign:0,push(){if(CR.tab!=='courses'&&CR.tab!==undefined&&zMS.acd.tab==='courses')return;CR.stack=CR.stack||[];CR.stack.push({zt:zMS.acd.tab,tab:CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
+const NAV={n:0,ign:0,push(o){CR.stack=CR.stack||[];CR.stack.push({zt:(o&&o.zt)||zMS.acd.tab,tab:(o&&o.tab)||CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
  mark(){try{history.pushState({dn:1},'');NAV.n++}catch(e){}},
  pop(){if(NAV.n>0){NAV.n--;NAV.ign++;try{history.back()}catch(e){NAV.ign--}}},
  restore(st){if(CR.quiz){try{leaveQuiz()}catch(e){}clearInterval(CR.tmr);CR.quiz=null}stopStudy();zMS.acd.tab=st.zt;CR.tab=st.tab;CR.courseId=st.c;CR.lessonId=st.l;CR.keyId='';if(st.l)CR.studyAt=Date.now();rerender();setTimeout(()=>window.scrollTo(0,st.y||0),60)},
@@ -1453,7 +1453,7 @@ hh('ret',()=>{if(NAV.back())NAV.pop()});
 hh('tab',el=>{CR.stack=[];const k=el.dataset.k;if(k==='quiz'&&CR.quiz){CR.tab='quiz';rerender();return}if(k!=='quiz')CR.keyId=k==='quiz'?CR.keyId:'';goTab(k)});
 hh('msgx',()=>{CR.msg=null;rerender()});
 hh('retry',()=>{if(IDB.mem&&(CR.cache.courses.length||CR.cache.progress.length)&&!confirm('داده‌ی موقتیِ فعلی (دوره‌ها و پیشرفت) هنگام تلاش مجدد پاک می‌شود. اگر پشتیبان نگرفته‌ای انصراف بده. ادامه؟'))return;CR.err='';IDB.p=null;IDB.mem=false;IDB.memErr=null;Object.keys(MEMDB).forEach(k=>delete MEMDB[k]);CR.assetCourse='';return crLoad().then(rerender)});
-hh('open',el=>{stopStudy();const c=el.dataset.c,l=el.dataset.l;{const d0=CR.courseId?(CR.lessonId?2:1):0,d1=l?2:1;if(d1>d0)NAV.mark();else if(d1<d0)NAV.pop()}CR.tab='courses';CR.courseId=c;CR.lessonId=l||'';CR.msg=null;
+hh('open',el=>{stopStudy();const c=el.dataset.c,l=el.dataset.l;{const away=zMS.acd.tab!=='courses'||CR.tab!=='courses';if(away){NAV.push({zt:zMS.acd.tab,tab:CR.tab});CR.tab='courses';zMS.acd.tab='courses'}else{const d0=CR.courseId?(CR.lessonId?2:1):0,d1=l?2:1;if(d1>d0)NAV.mark();else if(d1<d0)NAV.pop()}}CR.tab='courses';CR.courseId=c;CR.lessonId=l||'';CR.msg=null;
   return crAssets(c).then(()=>{if(l)CR.studyAt=Date.now();rerender();window.scrollTo(0,0)})});
 hh('back',()=>{CR.stack=[];if(CR.courseId)NAV.pop();stopStudy();CR.courseId='';CR.lessonId='';rerender()});
 hh('chtog',el=>{CR.chOpen=CR.chOpen||{};const k=el.dataset.k,c=CR.ix.courses.get(CR.courseId),def=c?c.chapters.length<=3:true;CR.chOpen[k]=!(CR.chOpen[k]!==undefined?CR.chOpen[k]:def);rerender()});
