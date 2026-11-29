@@ -16,13 +16,14 @@ function onlineSay(text,en,slow){try{const a=new Audio('https://translate.google
 function noVoice(reason,text,en,slow){const A=zAX();
  if(A.onl){onlineSay(text,en,slow);return}
  toast(reason==='lang'?T('بسته‌ی صوتی '+(en?'انگلیسی':'فارسی')+' روی گوشی نصب نیست. منوی ⋮ ← «تنظیم صدا»','The voice data is not installed. Menu ⋮ → Voice setup'):T('موتور «متن به گفتار» در این گوشی کار نمی‌کند. منوی ⋮ ← «تنظیم صدا»، یا «صدای آنلاین» را روشن کن','Text-to-speech does not work here. Menu ⋮ → Voice setup, or turn on Online voice'),1)}
-function speak(text,slow){const clean=String(text).replace(/\{\{|\}\}/g,''),en=latin(text),N=DNp();
+const vRate=()=>{try{const r=+zAX().tr;return r>=.5&&r<=1.5?r:1}catch(e){return 1}};
+function speak(text,slow){const clean=String(text).replace(/\{\{|\}\}/g,''),en=latin(text),N=DNp(),tv=(()=>{try{return en?(zAX().tv||''):''}catch(e){return''}})();
  const web=()=>{if(!hasWebTTS()){noVoice('init',clean,en,slow);return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang=en?'en-US':'fa-IR';u.rate=slow?.6:.9;
-   const vs=speechSynthesis.getVoices()||[],v=vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(en?'en':'fa'));if(v)u.voice=v;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang=en?'en-US':'fa-IR';u.rate=(slow?.6:.9)*vRate();
+   const vs=speechSynthesis.getVoices()||[],v=(tv&&vs.find(x=>x.name===tv))||vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(en?'en':'fa'));if(v)u.voice=v;
    else if(vs.length)return noVoice('lang',clean,en,slow);
    speechSynthesis.speak(u)}catch(e){console.error(e);noVoice('init',clean,en,slow)}};
- if(N){try{N.ttsSpeak({text:clean,lang:en?'en-US':'fa-IR',rate:slow?.6:.9}).then(r=>{if(r&&r.ok===false&&r.reason!=='busy')noVoice(r.reason,clean,en,slow)}).catch(()=>web())}catch(e){web()}return}
+ if(N){try{N.ttsSpeak({text:clean,lang:en?'en-US':'fa-IR',rate:(slow?.6:.9)*vRate(),voice:tv}).then(r=>{if(r&&r.ok===false&&r.reason!=='busy')noVoice(r.reason,clean,en,slow)}).catch(()=>web())}catch(e){web()}return}
  web()}
 const snd=b=>b?'<button class="chip sm" data-a="c2_say" data-t="'+E(b)+'" aria-label="listen">🔊</button><button class="chip sm" data-a="c2_say" data-s="1" data-t="'+E(b)+'" aria-label="slow">🐢</button>':'';
 const norm=s=>String(s||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:"]+/g,' ').replace(/\s+/g,' ').trim();
@@ -115,11 +116,20 @@ acdReview=function(){const A=zAX(),t=todayISO(),d=srsDue(),dn=A.rl[t]||0;
  const sug=spOn&&st.res?(st.res==='ok'?'good':'again'):'';
  h+='<div class="acbtns">'+[['again','دوباره','#ef4444'],['hard','سخت','#f59e0b'],['good','خوب','#34d399'],['easy','آسان','#60a5fa']].map(x=>'<button class="acb" style="--c:'+x[2]+(sug===x[0]?';outline:3px solid '+x[2]:'')+'" data-m="acd:rate:'+x[0]+'">'+T(x[1],{again:'Again',hard:'Hard',good:'Good',easy:'Easy'}[x[0]])+'<small>'+lbl(c,x[0])+'</small></button>').join('')+'</div><p class="m">اصلاً یادت نبود «دوباره»؛ نیمه‌بلد بودی «سخت» بزن. کارت چند کارت بعد برمی‌گردد، نه پشت سر هم؛ اشتباه کردن یعنی کارت دارد کارش را می‌کند.</p></div>';
  return h};
-function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm '+(A.lq!==false?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button></div>'}
+function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm" data-a="c2_voice">🗣 '+T('صدا و سرعت','Voice & speed')+'</button><button class="chip sm '+(A.lq!==false?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button></div>'}
 H.c2_onl=()=>{const A=zAX();A.onl=!A.onl;zcommit();render();toast(A.onl?T('صدای آنلاین روشن شد؛ فقط وقتی صدای گوشی کار نکند، خود لغت به سرور گوگل می‌رود','Online voice on: only when the phone voice fails, the word is sent to Google'):T('صدای آنلاین خاموش شد','Online voice off'))};
 H.c2_snd=()=>{const N=DNp();if(N&&N.ttsSettings){N.ttsSettings().catch(()=>N.ttsInstall&&N.ttsInstall().catch(()=>{}));return}
  toast(T('تنظیمات گوشی ← متن به گفتار ← موتور Google یا Samsung را انتخاب و بسته‌ی صوتی انگلیسی را دانلود کن. اگر باز هم کار نکرد «صدای آنلاین» را روشن کن','Phone settings → Text-to-speech → pick Google/Samsung engine and download English voice data. If it still fails, turn on Online voice'),1)};
 H.c2_go=()=>{const w=srsDue()[0];if(w){st.force=w.id;reset();AR.show=false;render()}};
+/* v204: انتخاب صدا و سرعت */
+const vsModal=()=>{const A=zAX(),sp=[.7,.85,1,1.15];return'<div style="max-width:440px">'+daniH('🗣','صدا و سرعت','Voice & speed')+'<div class="row">'+sp.map(x=>'<button class="chip sm '+(Math.abs(vRate()-x)<.01?'on':'')+'" data-a="c2_vr" data-k="'+x+'">'+fa(String(x))+'×</button>').join('')+'</div><p class="m">'+T('صدای انگلیسی لغت‌ها. روی هر صدا بزن تا شنیده و انتخاب شود.','English voice for words. Tap a voice to hear and select it.')+'</p><div id="c2-vl" class="m">'+T('در حال بارگذاری…','Loading…')+'</div><div class="row" style="margin-top:8px"><button class="chip sm '+(A.tv?'':'on')+'" data-a="c2_vs" data-n="">'+T('پیش‌فرض گوشی','Phone default')+'</button><button class="chip sm" data-a="c2_snd">'+T('تنظیمات صدای گوشی','Phone voice settings')+'</button><button class="chip sm" data-a="ob_close">'+T('بستن','Close')+'</button></div></div>'};
+async function vsList(){const N=DNp();let L=[];try{if(N&&N.ttsVoices){const r=await N.ttsVoices({lang:'en-US'});L=(r&&r.voices||[]).map(v=>({n:v.name,l:v.loc,q:v.q,o:!v.net}))}else if(hasWebTTS()){L=(speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>({n:v.name,l:v.lang,q:v.localService?400:300,o:!!v.localService}))}}catch(e){}
+ L.sort((a,b)=>(b.o-a.o)||(b.q-a.q)||a.n.localeCompare(b.n));const el=document.getElementById('c2-vl'),A=zAX();if(!el)return;
+ el.innerHTML=L.length?L.slice(0,40).map((v,i)=>'<div class="cwr"><span dir="ltr">'+E_h(v.n)+' <span class="m">'+E_h(v.l)+(v.o?' · '+T('آفلاین','offline'):' · '+T('آنلاین','online'))+(v.q>=400?' · ★':'')+'</span></span><button class="chip sm '+(A.tv===v.n?'on':'')+'" data-a="c2_vs" data-n="'+E_h(v.n)+'">'+(A.tv===v.n?'✓':T('انتخاب','Use'))+'</button></div>').join(''):T('صدایی پیدا نشد؛ از «تنظیمات صدای گوشی» بسته‌ی صوتی انگلیسی را دانلود کن.','No voice found; download English voice data in phone voice settings.')}
+const E_h=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+H.c2_voice=()=>{modal(vsModal());vsList()};
+H.c2_vr=e=>{zAX().tr=+e.dataset.k;zcommit();speak('Hello, this is a test.');modal(vsModal());vsList()};
+H.c2_vs=e=>{zAX().tv=e.dataset.n||'';zcommit();speak('Hello, this is a test.');modal(vsModal());vsList()};
 H.c2_say=e=>speak(e.dataset.t,!!e.dataset.s);
 H.c2_spell=()=>{st.spell=!st.spell;st.res=null;AR.show=false;render()};
 H.c2_snd=()=>{const A=zAX();A.snd=!A.snd;zcommit()};

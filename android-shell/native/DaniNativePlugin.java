@@ -703,7 +703,7 @@ public class DaniNativePlugin extends Plugin {
     }
 
     /* ---------------------------------------------------------- متن به گفتار (v170) */
-    private void ttsSay(String text, String lang, float rate, PluginCall call) {
+    private void ttsSay(String text, String lang, float rate, String voiceName, PluginCall call) {
         JSObject o = new JSObject();
         try {
             java.util.Locale loc = java.util.Locale.forLanguageTag(lang);
@@ -713,6 +713,14 @@ public class DaniNativePlugin extends Plugin {
                 o.put("reason", "lang");
                 call.resolve(o);
                 return;
+            }
+            if (voiceName != null && voiceName.length() > 0) {
+                try {
+                    java.util.Set<android.speech.tts.Voice> vs = tts.getVoices();
+                    if (vs != null) for (android.speech.tts.Voice vv : vs) {
+                        if (voiceName.equals(vv.getName())) { tts.setVoice(vv); break; }
+                    }
+                } catch (Throwable ignored) { }
             }
             tts.setSpeechRate(rate);
             tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "dani");
@@ -729,13 +737,14 @@ public class DaniNativePlugin extends Plugin {
         final String lang = call.getString("lang", "en-US");
         Float rt = call.getFloat("rate", 0.9f);
         final float rate = (rt == null) ? 0.9f : rt.floatValue();
+        final String voiceName = call.getString("voice", "");
         if (text == null || text.trim().length() == 0) {
             call.reject("empty");
             return;
         }
         try {
             if (tts != null && ttsReady) {
-                ttsSay(text, lang, rate, call);
+                ttsSay(text, lang, rate, voiceName, call);
                 return;
             }
             if (ttsIniting) {
@@ -760,7 +769,67 @@ public class DaniNativePlugin extends Plugin {
                         return;
                     }
                     ttsReady = true;
-                    ttsSay(text, lang, rate, call);
+                    ttsSay(text, lang, rate, voiceName, call);
+                }
+            });
+        } catch (Exception e) {
+            ttsIniting = false;
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+
+    /* v204: فهرست صداهای نصب‌شده‌ی موتور متن‌به‌گفتار برای یک زبان */
+    private void ttsList(String lang, PluginCall call) {
+        JSObject o = new JSObject();
+        try {
+            com.getcapacitor.JSArray arr = new com.getcapacitor.JSArray();
+            java.util.Set<android.speech.tts.Voice> vs = tts.getVoices();
+            String base = lang.split("-")[0].toLowerCase();
+            if (vs != null) for (android.speech.tts.Voice vv : vs) {
+                if (!vv.getLocale().getLanguage().equalsIgnoreCase(base)) continue;
+                JSObject j = new JSObject();
+                j.put("name", vv.getName());
+                j.put("loc", vv.getLocale().toLanguageTag());
+                j.put("q", vv.getQuality());
+                j.put("net", vv.isNetworkConnectionRequired());
+                arr.put(j);
+            }
+            o.put("voices", arr);
+            o.put("ok", true);
+            call.resolve(o);
+        } catch (Throwable e) {
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+
+    @PluginMethod
+    public void ttsVoices(final PluginCall call) {
+        final String lang = call.getString("lang", "en-US");
+        try {
+            if (tts != null && ttsReady) { ttsList(lang, call); return; }
+            if (ttsIniting) {
+                JSObject b = new JSObject();
+                b.put("ok", false);
+                b.put("reason", "busy");
+                call.resolve(b);
+                return;
+            }
+            ttsIniting = true;
+            tts = new android.speech.tts.TextToSpeech(getContext().getApplicationContext(), new android.speech.tts.TextToSpeech.OnInitListener() {
+                @Override
+                public void onInit(int status) {
+                    ttsIniting = false;
+                    if (status != android.speech.tts.TextToSpeech.SUCCESS) {
+                        ttsReady = false;
+                        tts = null;
+                        JSObject f = new JSObject();
+                        f.put("ok", false);
+                        f.put("reason", "init");
+                        call.resolve(f);
+                        return;
+                    }
+                    ttsReady = true;
+                    ttsList(lang, call);
                 }
             });
         } catch (Exception e) {
