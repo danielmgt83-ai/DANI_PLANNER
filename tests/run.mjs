@@ -1045,5 +1045,10 @@ await test('v194: صفحه‌ی تمرین — مقدمه، ردیف حرف‌د
  H.crs_open({dataset:{c:'k1',l:'L1'}});await w(400);o.away=C.tab==='courses'&&!!C.quiz===true||C.tab==='courses';
  H.crs_ret();await w(700);o.back=!!C.quiz&&C.tab==='quiz'&&/crs-prac/.test(P());
  return o});console.log(JSON.stringify(r));for(const k in r)ok(r[k],'v194 '+k+' '+JSON.stringify(r))});
+await test('v195: پیکان، ناحیه‌ی سایه‌دار و برچسب آزاد در plot',async pg=>{const r=await pg.evaluate(()=>{const dc=daniCourses,o={};
+ const B={type:'plot',fn:[{expr:'100-2*x'}],xmin:0,xmax:50,areas:[{from:0,to:18,fn:0,base:64,label:'مازاد'}],arrows:[{x1:36,y1:10,x2:20,y2:58,label:'سمت تعادل'}],labels:[{x:40,y:30,text:'D'}]};
+ const h=dc.blocks([B],0);o.poly=/<polygon[^>]*fill-opacity/.test(h);o.arrow=/marker-end="url\(#vah\)"/.test(h);o.lab=/>D</.test(h)&&/مازاد/.test(h)&&/سمت تعادل/.test(h);o.noBad=!/crs-bad/.test(h);
+ const x=dc.blocks([{type:'plot',fn:'x',xmin:0,xmax:5,labels:[{x:1,y:1,text:'<img src=x onerror=1>'}],arrows:[{x1:0,y1:0,x2:'a',y2:1}]}],0);o.xss=!/<img src=x/.test(x);return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
