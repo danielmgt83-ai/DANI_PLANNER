@@ -1250,8 +1250,9 @@ function qInput(q,it,locked){
   q=QR(q,it);const dis=locked?' disabled':'',a=it.answer;
   if(q.type==='cloze'){const js=JSON.stringify(q.stem||'');return(q.blanks||[]).map((b,i)=>js.includes('{{'+(i+1)+'}}')?'':'<div class="row"><b>('+faN(i+1)+')</b><input data-crq="cloze" data-i="'+(i+1)+'" dir="auto" value="'+E_((a&&a[i+1])||'')+'"'+dis+'></div>').join('')}
   if(q.type==='single'||q.type==='multi'||q.type==='ds'||q.type==='place'){const T1=isSC(q)?'single':'multi';
-    return'<div class="crs-chs'+(q.type==='place'?' crs-plc':'')+'">'+cho(q).map(c=>{const on=T1==='single'?String(a)===String(c.id):(a||[]).map(String).includes(String(c.id));
-      return'<label class="crs-ch '+(on?'on':'')+'"><input type="'+(T1==='single'?'radio':'checkbox')+'" name="crq" data-crq="'+T1+'" value="'+E_(c.id)+'" '+(on?'checked':'')+dis+'>'+chHTML(c)+'</label>'}).join('')+'</div>'}
+    const an=q.answer||{},right=locked?(an.choice!==undefined?[String(an.choice)]:(an.choices||[]).map(String)):[];
+    return'<div class="crs-chs'+(q.type==='place'?' crs-plc':(q.type==='single'||q.type==='multi')?' crs-lt':'')+'">'+cho(q).map(c=>{const on=T1==='single'?String(a)===String(c.id):(a||[]).map(String).includes(String(c.id));const rk=locked&&right.length?(right.includes(String(c.id))?' rt':(on?' bd':'')):'';
+      return'<label class="crs-ch '+(on?'on':'')+rk+'"><input type="'+(T1==='single'?'radio':'checkbox')+'" name="crq" data-crq="'+T1+'" value="'+E_(c.id)+'" '+(on?'checked':'')+dis+'>'+chHTML(c)+'</label>'}).join('')+'</div>'}
   if(q.type==='numeric')return'<input data-crq="text" inputmode="decimal" dir="ltr" value="'+E_(a||'')+'" placeholder="پاسخ عددی" style="max-width:240px"'+dis+'>';
   if(q.type==='short')return'<input data-crq="text" dir="auto" value="'+E_(a||'')+'" placeholder="پاسخ کوتاه" style="width:100%;max-width:420px"'+dis+'>';
   if(q.type==='essay')return'<textarea data-crq="text" rows="6" dir="auto" placeholder="پاسخ تشریحی خود را بنویس…"'+dis+'>'+E_(a||'')+'</textarea>';
@@ -1281,6 +1282,7 @@ function vQuizRun(){
   const a=CR.quiz,id=a.qids[CR.qi],q=CR.ix.questions.get(id),it=curItem(),n=a.qids.length,prac=a.mode==='practice',locked=prac&&it.checked;
   if(!q)return'<div class="c">سؤال پیدا نشد ('+E_(id)+')<button data-a="crs_qnext" data-n="1">بعدی</button></div>';
   const sst=a.secs?secState():null,sci=a.secs?secOfQ(CR.qi):0,sc=a.secs?a.secs[sci]:null,left=a.timed?(sst?sst.left:Math.max(0,a.limitSec*1000-usedMs())):0,s=Math.ceil(left/1000);
+  if(prac)return vPrac(a,q,it,n,locked);
   let h='<div class="c crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'"><div class="row np"><b>'+(prac?'تمرین':'آزمون')+' · سؤال '+faN(CR.qi+1)+' از '+faN(n)+'</b>'+(sc?badge(TT('بخش ','Section ')+faN(sci+1)+'/'+faN(a.secs.length),'#7c3aed'):'')+badge('دشواری '+['آسان','متوسط','دشوار'][q.difficulty-1],'#64748b')+(q.timeSec?badge('⏱ '+faN(q.timeSec)+TT(' ثانیه',' s'),'#0ea5e9'):'')+'<span class="sp"></span>'+(a.timed?'<span class="crs-timer" id="crs-timer">'+faN(String(Math.floor(s/60)).padStart(2,'0'))+':'+faN(String(s%60).padStart(2,'0'))+'</span>':'')+'<button class="chip sm '+(CONF()?'on':'')+'" data-a="crs_conftog" title="'+TT('پرسیدن میزان اطمینان','Ask confidence')+'">🎚</button><button data-a="crs_mz" data-d="-1">A−</button><button data-a="crs_mz" data-d="1">A+</button></div>'+
    '<div class="crs-nav">'+a.qids.map((x,i)=>{if(sc&&(i<sc.from||i>=sc.to))return'';const t=a.items[x]||{},ans=t.answer!=null&&t.answer!==''&&!(Array.isArray(t.answer)&&!t.answer.length);return'<button class="'+(i===CR.qi?'p':'')+(ans?' crs-an':'')+(t.flag?' crs-fl':'')+'" data-a="crs_qgo" data-n="'+i+'">'+faN(i+1)+'</button>'}).join('')+'</div>'+
    passHTML(q)+'<div class="crs-stem">'+stemHTML(q,it,locked)+'</div>'+qInput(q,it,locked)+hintsHTML(q,it,prac,locked)+(CONF()?'<div class="row"><span class="m">'+TT('چقدر مطمئنی؟','How sure?')+'</span>'+[['sure','مطمئنم','Sure'],['mid','نیمه','Half'],['guess','حدس','Guess']].map(c=>'<button class="chip sm '+(it.conf===c[0]?'on':'')+'" data-a="crs_conf" data-v="'+c[0]+'">'+TT(c[1],c[2])+'</button>').join('')+'</div>':'')+(locked?feedback(q,it):'')+
@@ -1288,6 +1290,26 @@ function vQuizRun(){
    '<div class="row" style="margin-top:8px"><button class="p" data-a="crs_qsubmit">پایان و تصحیح</button><button class="d" data-a="crs_qquit">رها کردن</button><button data-a="crs_qpause">ذخیره و خروج موقت</button></div></div>';
   return h;
 }
+
+/* v194: صفحه‌ی تمرین به سبک «یک سؤال در هر صفحه» — مقدمه، ردیف‌های حرف‌دار، نوار ثابت پایین، مطالب مرتبط */
+const qHas=it=>it&&it.answer!=null&&it.answer!==''&&!(Array.isArray(it.answer)&&!it.answer.length)&&!(typeof it.answer==='object'&&!Array.isArray(it.answer)&&!Object.values(it.answer).some(x=>String(x).trim()));
+function pracLeft(a){return a.qids.filter(id=>!(a.items[id]&&a.items[id].checked)).length}
+function qEnable(){const b=document.querySelector('.crs-pbar [data-a=crs_qcheck]');if(b&&CR.quiz)b.disabled=!qHas(curItem())}
+function pracIntro(a,n){const c=CR.ix.courses.get(a.courseId);const ls=[...new Set(a.qids.flatMap(id=>{const q=CR.ix.questions.get(id);return q?q.lessonIds||[]:[]}))].map(x=>CR.ix.lessons.get(x)).filter(Boolean);
+  return'<div class="c crs-intro" data-nobi><div class="crs-ie">✏️</div><h2>'+TT('آماده‌ای؟','Ready?')+'</h2><p class="m">'+(ls.length===1?'<b dir="auto">'+E_(ls[0].title)+'</b><br>':(c?'<b dir="auto">'+E_(c.title)+'</b><br>':''))+faN(n)+' '+TT('سؤال — هر سؤال را که جواب دادی «بررسی» را بزن تا درست و غلطش را همان لحظه ببینی.','questions — answer, tap “Check”, and see the result right away.')+'</p><button class="p crs-go" data-a="crs_pbegin">'+TT('شروع','Start')+'</button></div>'}
+function vPrac(a,q,it,n,locked){
+  if(CR.pOn!==a.id&&!Object.keys(a.items).some(k=>a.items[k]&&(a.items[k].answer!=null||a.items[k].checked))&&CR.qi===0)return pracIntro(a,n);
+  const left=pracLeft(a),done=n-left,last=left<=1&&locked||left===0,has=qHas(it);
+  let h='<div class="c crs-lesson crs-prac" data-nobi style="--crs-mz:'+CR.mz+'"><div class="row np crs-ph"><b>'+TT('سؤال ','Question ')+faN(CR.qi+1)+' / '+faN(n)+'</b><span class="sp"></span><button class="chip sm'+(CR.qmore?' on':'')+'" data-a="crs_qmore" aria-label="'+TT('بیشتر','More')+'">⋯</button></div><div class="crs-pb"><i style="width:'+Math.round(done/n*100)+'%"></i></div>';
+  if(CR.qmore){h+='<div class="c crs-more np"><div class="row"><button class="chip sm '+(CONF()?'on':'')+'" data-a="crs_conftog">🎚 '+TT('پرسیدن اطمینان','Ask confidence')+'</button><button class="chip sm" data-a="crs_mz" data-d="-1">A−</button><button class="chip sm" data-a="crs_mz" data-d="1">A+</button><button class="chip sm" data-a="crs_qflag">'+(it.flag?'🚩 ':'⚑ ')+TT('علامت','Flag')+'</button><button class="chip sm" data-a="crs_bm" data-k="question" data-r="'+E_(q.id)+'">'+(CR.ix.bookmarks.has('b_question_'+q.id)?'★':'☆')+' '+TT('نشانک','Bookmark')+'</button></div>'
+    +'<div class="crs-nav">'+a.qids.map((x,i)=>{const t=a.items[x]||{};return'<button class="'+(i===CR.qi?'p':'')+(qHas(t)?' crs-an':'')+(t.flag?' crs-fl':'')+'" data-a="crs_qgo" data-n="'+i+'">'+faN(i+1)+'</button>'}).join('')+'</div>'
+    +'<div class="row"><button data-a="crs_qnext" data-n="-1" '+(CR.qi>0?'':'disabled')+'>‹ '+TT('قبلی','Previous')+'</button><button data-a="crs_qpause">'+TT('ذخیره و خروج','Save & exit')+'</button><button class="d" data-a="crs_qquit">'+TT('رها کردن','Discard')+'</button><button data-a="crs_qsubmit">'+TT('پایان و تصحیح','Finish')+'</button></div></div>'}
+  h+=passHTML(q)+'<div class="crs-stem">'+stemHTML(q,it,locked)+'</div>'+qInput(q,it,locked)+hintsHTML(q,it,true,locked)+(CONF()?'<div class="row"><span class="m">'+TT('چقدر مطمئنی؟','How sure?')+'</span>'+[['sure','مطمئنم','Sure'],['mid','نیمه','Half'],['guess','حدس','Guess']].map(c=>'<button class="chip sm '+(it.conf===c[0]?'on':'')+'" data-a="crs_conf" data-v="'+c[0]+'">'+TT(c[1],c[2])+'</button>').join('')+'</div>':'')+(locked?feedback(q,it):'');
+  if(locked){const ls=(q.lessonIds||[]).map(x=>CR.ix.lessons.get(x)).filter(Boolean).slice(0,3),v=q.video&&typeof q.video==='object'&&typeof q.video.url==='string'&&VID_OK.test(q.video.url);
+    if(ls.length||v)h+='<div class="crs-rel np"><b>'+TT('مطالب مرتبط','Related')+'</b><div class="row">'+ls.map(l=>'<button class="chip sm" data-a="crs_open" data-c="'+E_(l.courseId)+'" data-l="'+E_(l.id)+'">📖 <span dir="auto">'+E_(l.title)+'</span></button>').join('')+'</div></div>'}
+  h+='<div class="crs-pbar np"><span class="m">'+faN(left)+' '+TT('سؤال مانده','left')+'</span><span class="sp"></span>'+(locked?'<button class="p crs-go" data-a="crs_pnext">'+(left===0||(left===1&&locked&&!a.qids.some(x=>x!==a.qids[CR.qi]&&!(a.items[x]&&a.items[x].checked)))?TT('پایان','Finish'):TT('ادامه','Continue'))+'</button>':'<button data-a="crs_pskip">'+TT('رد کردن','Skip')+'</button><button class="p crs-go" data-a="crs_qcheck" '+(has?'':'disabled')+'>'+TT('بررسی','Check')+'</button>')+'</div></div>';
+  return h}
+function nextOpen(){const a=CR.quiz,n=a.qids.length;for(let k=1;k<n;k++){const i=(CR.qi+k)%n,t=a.items[a.qids[i]];if(!(t&&t.checked))return i}return -1}
 function vKey(){
   const a=CR.ix.attempts.get(CR.keyId);if(!a){CR.keyId='';return vQuizSetup()}
   const c=CR.ix.courses.get(a.courseId),sc=a.score||{ok:0,total:0,pending:0},ms=a.qids.reduce((s,id)=>s+((a.items[id]||{}).ms||0),0);
@@ -1438,10 +1460,10 @@ const hh=(n,f)=>{H['crs_'+n]=el=>{try{const r=f(el);if(r&&r.catch)r.catch(e=>{co
 hh('cview',el=>{CR.cv=CR.cv||{};CR.cv[el.dataset.c]=el.dataset.v==='ch'?'ch':'ses';try{localStorage.setItem('crs_cv',JSON.stringify(CR.cv))}catch(e){}rerender()});
 const goTab=k=>{stopStudy();if(CR.tab==='quiz'&&CR.quiz&&k!=='quiz')leaveQuiz();CR.tab=k;CR.msg=null;rerender();window.scrollTo(0,0)};
 /* v192: «برگشت به همان جا» — پشته‌ی بازگشت + دکمه‌ی برگشت گوشی */
-const NAV={n:0,ign:0,push(o){CR.stack=CR.stack||[];CR.stack.push({zt:(o&&o.zt)||zMS.acd.tab,tab:(o&&o.tab)||CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
+const NAV={n:0,ign:0,push(o){CR.stack=CR.stack||[];CR.stack.push({zt:(o&&o.zt)||zMS.acd.tab,tab:(o&&o.tab)||CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0,rq:CR.quiz?CR.quiz.id:''});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
  mark(){try{history.pushState({dn:1},'');NAV.n++}catch(e){}},
  pop(){if(NAV.n>0){NAV.n--;NAV.ign++;try{history.back()}catch(e){NAV.ign--}}},
- restore(st){if(CR.quiz){try{leaveQuiz()}catch(e){}clearInterval(CR.tmr);CR.quiz=null}stopStudy();zMS.acd.tab=st.zt;CR.tab=st.tab;CR.courseId=st.c;CR.lessonId=st.l;CR.keyId='';if(st.l)CR.studyAt=Date.now();rerender();setTimeout(()=>window.scrollTo(0,st.y||0),60)},
+ restore(st){if(CR.quiz){try{leaveQuiz()}catch(e){}clearInterval(CR.tmr);CR.quiz=null}stopStudy();zMS.acd.tab=st.zt;CR.tab=st.tab;CR.courseId=st.c;CR.lessonId=st.l;CR.keyId='';if(st.l)CR.studyAt=Date.now();rerender();if(st.rq)setTimeout(()=>resumeQuiz(st.rq),80);else setTimeout(()=>window.scrollTo(0,st.y||0),60)},
  back(){const st=(CR.stack||[]).pop();if(!st)return false;NAV.restore(st);return true},
  label(){const st=(CR.stack||[])[(CR.stack||[]).length-1];if(!st)return'';const l=st.l&&CR.ix.lessons.get(st.l),c=st.c&&CR.ix.courses.get(st.c);return l?l.title:(c?c.title:'')}};
 window.addEventListener('popstate',()=>{if(NAV.ign>0){NAV.ign--;return}if(NAV.n<=0)return;NAV.n--;if(typeof page!=='undefined'&&page!=='acd'){NAV.n=0;return}
@@ -1502,6 +1524,10 @@ hh('qcheck',()=>{touchQ();const q=CR.ix.questions.get(CR.quiz.qids[CR.qi]),it=cu
 hh('qsubmit',()=>{const a=CR.quiz,un=a.qids.filter(id=>{const t=a.items[id];return!t||t.answer==null||t.answer===''||(Array.isArray(t.answer)&&!t.answer.length)}).length;if(un&&!confirm(faN(un)+' سؤال بی‌پاسخ است. پایان و تصحیح؟'))return;return submitQuiz()});
 hh('qquit',()=>{if(!confirm('آزمون رها و حذف شود؟'))return;const id=CR.quiz.id;clearInterval(CR.tmr);CR.quiz=null;return delUser('attempts',id).then(rerender)});
 hh('qpause',()=>{leaveQuiz();clearInterval(CR.tmr);CR.quiz=null;toast('ذخیره شد؛ از «نیمه‌تمام» ادامه بده');rerender()});
+hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scrollTo(0,0)});
+hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
+hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
+hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('commit',()=>{const pd=CR.pending;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').')})});
 hh('cancel',()=>{CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;toast('ورود لغو شد؛ چیزی ذخیره نشد');rerender()});
 const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad()};
@@ -1560,10 +1586,10 @@ document.addEventListener('change',e=>{
     else if(k==='match'){const m=it.answer&&typeof it.answer==='object'&&!Array.isArray(it.answer)?{...it.answer}:{};m[t.dataset.i]=t.value;it.answer=m}
     else it.answer=t.value;
     persistSoon();if(k==='single'||k==='multi'){document.querySelectorAll('.crs-ch').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
-    const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.add('crs-an')}
+    const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.add('crs-an');qEnable()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-crq=cloze]')&&CR.quiz){const it=curItem(),m=it.answer&&typeof it.answer==='object'&&!Array.isArray(it.answer)?{...it.answer}:{};m[t.dataset.i]=t.value;it.answer=m;persistSoon();const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.toggle('crs-an',Object.values(m).some(x=>String(x).trim()));return}
-  if(t&&t.matches&&t.matches('[data-crq=text]')&&CR.quiz){const it=curItem();it.answer=t.value;persistSoon();const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.toggle('crs-an',!!t.value)}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-crq=cloze]')&&CR.quiz){const it=curItem(),m=it.answer&&typeof it.answer==='object'&&!Array.isArray(it.answer)?{...it.answer}:{};m[t.dataset.i]=t.value;it.answer=m;persistSoon();qEnable();const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.toggle('crs-an',Object.values(m).some(x=>String(x).trim()));return}
+  if(t&&t.matches&&t.matches('[data-crq=text]')&&CR.quiz){const it=curItem();it.answer=t.value;persistSoon();qEnable();const b=document.querySelectorAll('.crs-nav button')[CR.qi];if(b)b.classList.toggle('crs-an',!!t.value)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopStudy();if(CR.quiz){touchQ();CR.quiz.used=usedMs();CR.resumedAt=Date.now();putUser('attempts',CR.quiz).catch(()=>{})}}else{CR.resumedAt=Date.now();CR.qStart=Date.now();if(CR.lessonId&&inCrs())CR.studyAt=Date.now()}});
 /* ---------- CSS ---------- */
 const CSS=`.crs-pass{border:1px solid var(--b);border-inline-start:4px solid #0ea5e9;border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--c)}.crs-pass.acf-pin:not(.on){max-height:none}
@@ -1585,7 +1611,16 @@ const CSS=`.crs-pass{border:1px solid var(--b);border-inline-start:4px solid #0e
 .crs-zm{max-width:92vw;max-height:78vh;overflow:auto;background:#fff;border-radius:8px}.crs-zm img{max-width:none;display:block}
 .crs-qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}.crs-qs .crs-fig{margin-top:0}
 .crs-chs{display:grid;gap:8px;margin:10px 0}.crs-ch{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--b);border-radius:10px;padding:8px 10px;cursor:pointer;margin:0;color:var(--t);font-size:inherit}.crs-ch.on{border-color:var(--ac);background:#2563eb18}.crs-ch input{margin-top:6px}
-.crs-cl{font-weight:700;min-width:22px}.crs-ctx{flex:1;min-width:0}.crs-ctx p{margin:0}
+.crs-cl{font-weight:700;min-width:22px}
+@counter-style fa-abj{system:fixed;symbols:"الف" "ب" "ج" "د" "ه" "و" "ز" "ح";fallback:decimal}
+.crs-prac{padding-bottom:0}.crs-ph{align-items:center}.crs-pb{height:6px;border-radius:6px;background:var(--b);margin:6px 0 12px;overflow:hidden}.crs-pb i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.crs-more{margin:6px 0;padding:8px}.crs-lt{counter-reset:ch}.crs-lt .crs-ch{counter-increment:ch;align-items:center;padding:12px;border-width:2px;border-radius:14px}
+.crs-lt .crs-ch::before{content:counter(ch,fa-abj);flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border:2px solid var(--b);border-radius:17px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;box-sizing:border-box}
+.crs-lt .crs-ch .crs-cl{display:none}.crs-lt .crs-ch input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}.crs-lt .crs-ch{position:relative}
+.crs-lt .crs-ch.on{border-color:var(--ac);background:#2563eb18}.crs-lt .crs-ch.on::before{background:var(--ac);border-color:var(--ac);color:#fff}
+.crs-lt .crs-ch.rt{border-color:#16a34a;background:#16a34a1a}.crs-lt .crs-ch.rt::before{background:#16a34a;border-color:#16a34a;color:#fff}.crs-lt .crs-ch.bd{border-color:#dc2626;background:#dc26261a}.crs-lt .crs-ch.bd::before{background:#dc2626;border-color:#dc2626;color:#fff}
+.crs-rel{margin:12px 0}.crs-pbar{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;margin:14px -14px 0;padding:10px 14px;background:var(--c,#fff);border-top:1px solid var(--b);border-radius:0 0 16px 16px;z-index:5}.crs-pbar button{min-height:44px;padding:0 18px}.crs-pbar .crs-go{min-width:110px}
+.crs-intro{text-align:center;padding:32px 16px}.crs-ie{font-size:56px}.crs-intro h2{margin:8px 0}.crs-intro .crs-go{margin-top:16px;min-height:48px;min-width:160px;font-size:1.05em}.crs-ctx{flex:1;min-width:0}.crs-ctx p{margin:0}
 .crs-nav{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.crs-nav button{min-height:32px;min-width:34px;padding:2px 6px}.crs-nav .crs-an{border-color:#16a34a;box-shadow:inset 0 -3px 0 #16a34a}.crs-nav .crs-fl{outline:2px solid #ea580c}
 .crs-timer{font:700 18px/1 monospace;direction:ltr;padding:4px 10px;border:1px solid var(--b);border-radius:8px}.crs-low{color:#dc2626;border-color:#dc2626}
 .crs-fb{border-radius:10px;padding:8px 12px;margin:10px 0;border:1px solid var(--b)}.crs-o{background:#16a34a1a;border-color:#16a34a}.crs-e{background:#dc26261a;border-color:#dc2626}

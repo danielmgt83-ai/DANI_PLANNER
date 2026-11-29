@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.158';
+const VER='2026.11.159';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['✏️','صفحه‌ی تمرین تازه شد: اول «آماده‌ای؟ N سؤال»، بعد هر سؤال در یک صفحه با گزینه‌های بزرگ (الف، ب، ج…)، نوار ثابت پایین «N سؤال مانده · رد کردن · بررسی» که بعد از بررسی «ادامه» می‌شود، و «مطالب مرتبط» برای رفتن به درس و برگشتن. ابزارهای کم‌کاربرد پشت «⋯» رفتند.','Practice screen redesigned: a “Ready? N questions” intro, one question per screen with big lettered choices, a sticky bottom bar (N left · Skip · Check → Continue), and “Related” links to the lesson that bring you back. Rarely used tools moved behind “⋯”.'],
  ['🔗','لینک درس در دفترچه خطا، نشانک‌ها و مرور حالا درس را در خود آکادمی باز می‌کند و «↩ برگشت» تو را به همان صفحه برمی‌گرداند.','Lesson links in the mistake notebook, bookmarks and review now open the lesson inside the Academy, with “↩ Back” returning to where you were.'],
  ['↩','برگشت درست شد: بعد از تمرین، فرمول‌ها یا مرور کارت‌ها دکمه‌ی «↩ برگشت به همان درس» می‌آید و دکمه‌ی برگشت گوشی هم یک مرحله عقب می‌رود (نه خروج از برنامه). فرمول‌ها از انتهای هر درس فقط همان مبحث را باز می‌کنند و فصل‌ها قابل انتخاب‌اند.','Back now works: after practice, formulas or card review a “↩ Back to the lesson” button appears and the phone’s back button goes one step back (not out of the app). Formulas opened from a lesson show only that topic; chapters are selectable.'],
  ['📖','صفحه‌ی درس جمع‌وجورتر شد: نشانک ☆ بالای درس، چک‌لیست و یادداشت و فلش‌کارت‌ها جمع‌شده، ابزار سازنده پشت ⚙، و بعد از «تمام کردم» دکمه‌ی «ادامه» قدم بعدی جلسه را باز می‌کند؛ «بعدی/قبلی» هم طبق ترتیب سازنده است.','Lesson page is tidier: ☆ bookmark on top, checklist/note/flashcards collapsed, builder tools behind ⚙, and “Continue” after finishing opens the next step; Next/Previous follow the builder’s order.'],
