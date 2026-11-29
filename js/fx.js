@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.167';
+const VER='2026.11.168';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🏷','نمای «بر اساس مبحث/فصل» در دوره‌ها: زیر هر فصل، «موضوع‌های ریز» (جمع‌شده) با تعداد سؤال و دکمه‌ی تمرین همان موضوع.','Course “By chapter” view: each chapter now has a collapsed “Fine topics” list with question counts and a practice button per topic.'],
  ['🎨','دو ویجت تازه: «مرور آکادمی» (کارت و سؤال موعدرسیده) و «هدف امروز» (درصد پیشرفت + روز پیاپی). در تنظیمات ← «ویجت…» کارت «ظاهر ویجت‌ها»: تیره/نیمه‌شفاف/شفاف و رنگ تأکید. نیازمند APK تازه.','Two new widgets: Academy review and Today goal. Settings → Widget → Widget look: dark/glass/clear and accent colour. Needs a new APK.'],
  ['🍅','شش ویجت تازه: «عادت امروز» (با دکمه‌ی تیک)، «عادت‌های هفته»، «حلقه‌ی پیگیری»، «نقشه‌ی گرمایی عادت»، «Pomo» با شمارش معکوس زنده و «توزیع زمانی». برای دیدن APK تازه لازم است.','Six new widgets: Today habit (tick button), Weekly habits, Tracker ring, Habit heatmap, Pomo with live countdown and Time distribution. Needs a new APK.'],
  ['📅','سه ویجت تقویمی تازه: «ماه» (۴×۴)، «نوار هفته» (۴×۲) و «تقویم + کارها» (ماه بالا، لیست کارهای امروز با تیک پایین). تقویم شمسی یا میلادی طبق تنظیمات. برای دیدن APK تازه لازم است.','Three new calendar widgets: Month (4×4), Week strip (4×2) and Calendar + tasks. Jalali or Gregorian per your settings. Needs a new APK.'],
