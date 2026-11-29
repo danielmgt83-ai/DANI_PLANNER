@@ -1017,5 +1017,17 @@ await test('v191: صفحه‌ی درس جمع‌وجور + ادامه طبق ج�
  const h=document.getElementById('pg').innerHTML,o={bm:/crs_bm/.test(h.split('crs_done')[0]),tools:/crs_tools/.test(h),noBuilder:!/a4b-fq|acd4_dl/.test(h),ckd:/<details[^>]*crs-tip/.test(h),nt:/<details[^>]*crs-nt/.test(h),next:/data-l="L3"/.test(h)};
  H.crs_done({dataset:{l:'L1'}});await w(500);o.cont=/crs-cont[\s\S]*data-l="L3"/.test(document.getElementById('pg').innerHTML);return o});
  return r.bm&&r.tools&&r.noBuilder&&r.ckd&&r.nt&&r.next&&r.cont?null:'bad '+JSON.stringify(r)});
+await test('v192: برگشت به همان درس + فرمول فقط همان مبحث',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state;
+ const ch=[{id:'a',title:'فصل الف',order:1},{id:'b',title:'فصل ب',order:2}];const ls=[['L1','a'],['L2','b']].map((x,i)=>({id:x[0],courseId:'q8',chapterId:x[1],title:'درس '+x[0],order:i+1,blocks:[{type:'p',text:'x'},{type:'formula',latex:'a+b'+i}],hash:'h'}));
+ const qs=[{id:'qa',courseId:'q8',type:'mcq',stem:'سؤال',choices:[{id:'a',text:'1',correct:true},{id:'b',text:'2'}],lessonIds:['L1'],topicIds:[],difficulty:1}];
+ C.cache.courses=[{id:'q8',title:'T8',description:'',unit:'فصل',chapters:ch,goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=qs;
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.tab='courses';C.courseId='q8';C.lessonId='L1';C.stack=[];page='acd';zMS.acd.tab='courses';render();await w(300);const o={};
+ H.acd4_goct({dataset:{c:'q8',k:'fm',l:'L1'}});await w(400);let h=document.getElementById('pg').innerHTML;o.banner=/crs_ret/.test(h);o.one=(h.match(/a4fm/g)||[]).length===1;o.nolist=C.lessonId==='';
+ H.crs_ret();await w(400);o.back=C.lessonId==='L1'&&C.stack.length===0&&!/crs_ret/.test(document.getElementById('pg').innerHTML);
+ H.crs_qstart({dataset:{c:'q8',s:'lesson:L1',m:'practice'}});await w(600);o.quiz=C.tab==='quiz'&&/crs_ret/.test(document.getElementById('pg').innerHTML);
+ H.crs_ret();await w(500);o.back2=C.tab==='courses'&&C.lessonId==='L1'&&!C.quiz;
+ C.lessonId='';render();await w(200);H.crs_open({dataset:{c:'q8',l:'L2'}});await w(400);o.in=C.lessonId==='L2';history.back();await w(500);o.sysback=C.lessonId==='';return o});
+ return r.banner&&r.one&&r.nolist&&r.back&&r.quiz&&r.back2&&r.in&&r.sysback?null:'bad '+JSON.stringify(r)});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
