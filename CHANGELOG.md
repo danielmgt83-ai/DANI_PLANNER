@@ -2,6 +2,12 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+## (۲۰۶) v202 — ویجت‌ها: مرحله‌ی ۵ (مرور، هدف، ظاهر)
+- `js/livesync.js`: `wx.ar` (کارت/سؤال موعدرسیده)، `wx.gp` (درصد هدف امروز از نگهبان + روز پیاپی)، `wx.sty` (حالت پس‌زمینه+رنگ تأکید)؛ عمل‌های `acd` (صفحه‌ی مرور) و `cp` (مسیر روشن) در `liveAction`.
+- `js/helpfab.js`: کارت «ظاهر ویجت‌ها» (`wscard`, `H.ws_m/ws_a`, `db.set.wst`) در گروه ویجت؛ `js/groups.js` شناسه‌ی `wscard`.
+- بومی: `DaniWidgetX` نوع ۱۵/۱۶ (layout `dani_wx_hd`)، `DaniWidgetAr/Gp`، پس‌زمینه‌ی `dani_widget_bg_gl/cl` (با `setBackgroundResource`)، رنگ تأکید در حلقه/گرمایی/نقطه‌ها، info/preview/strings/apply.
+- حالت «روشن» عمداً نیست (رنگ متن ویجت‌ها ثابت سفید است). نیاز به APK. نسخه 2026.11.167.
+
 ## (۲۰۵) v201 — ویجت‌ها: مرحله‌ی ۴ (عادت‌ها، Pomo، زمان)
 - `js/livesync.js`: `wx.hd/hdn/hdl/hdk` (عادت امروز)، `wx.hw` (جدول هفته)، `wx.hr` (حلقه)، `wx.hh` (گرمایی ۳۵ روز)، `wx.pm` (Pomo)، `wx.td` (توزیع زمانی)؛ عمل `pomo` در `liveAction`.
 - بومی: `DaniWidgetX` نوع ۹..۱۴ (`buildH`، بوم‌های `weekHabits/ring/habitHeat/timeSplit`، Chronometer شمارش معکوس)، کلاس‌های `DaniWidgetHd/Hw/Hr/Hh/Pm/Td`، layout `dani_wx_hd/pm`، info xml، پیش‌نمایش، رشته‌ها، `apply.mjs`؛ `DaniWidgetAction` تیک عادت را فوراً در `wx.hd` اعمال می‌کند.

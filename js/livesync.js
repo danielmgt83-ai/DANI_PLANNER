@@ -122,6 +122,12 @@ function widgetSync(){
       const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,4),ser=top.map(id=>({n:nmOf(id).slice(0,14),c:colOf(id),v:dl.map(d=>(db.entries||[]).filter(e=>e.date===d&&e.actId===id).reduce((a,e)=>a+(+e.min||0),0))}));
       const oth=dl.map(d=>(db.entries||[]).filter(e=>e.date===d&&!top.includes(e.actId)).reduce((a,e)=>a+(+e.min||0),0));if(oth.some(x=>x>0))ser.push({n:T('سایر','Other'),c:'#7F8AB8',v:oth});
       o.td={l:dl.map(d=>{const g=P(d).getDay();return(LANGEN()?['S','M','T','W','T','F','S']:['ی','د','س','چ','پ','ج','ش'])[g]}),s:ser,tot:fa(mm(dl.reduce((a,d)=>a+((db.entries||[]).filter(e=>e.date===d).reduce((x,e)=>x+(+e.min||0),0)),0)))};o.t_td='Time · '+T('توزیع زمانی ۷ روز','7-day time split')}catch(e){}
+    try{const cd=typeof srsDue==='function'?srsDue().length:0;let qd=0;try{qd=window.daniCourses.api.qDueCount()}catch(e){}
+      o.ar={c:fa(String(cd)),q:fa(String(qd)),n:cd+qd,l:T('مرور آکادمی','Academy review'),a:cd?fa(String(cd))+' '+T('کارت','cards'):T('کارتی موعد ندارد','No cards due'),b:qd?fa(String(qd))+' '+T('سؤال برای مرور','questions to review'):T('سؤالی موعد ندارد','No questions due')};
+      const gd=window.daniGuardian&&window.daniGuardian.stat?window.daniGuardian.stat(t):{tg:0,dn:0};const pc=gd.tg>0?Math.min(100,Math.round(gd.dn/gd.tg*100)):0;
+      const hm2=m=>fa(String(Math.floor(m/60)))+':'+fa(String(Math.round(m%60)).padStart(2,'0'));let sk=0;try{let d=window.daniStreakDay&&window.daniStreakDay(t)?t:addD(t,-1);while(sk<800&&window.daniStreakDay&&window.daniStreakDay(d)){sk++;d=addD(d,-1)}}catch(e){}
+      o.gp={p:pc,tg:gd.tg,l:T('هدف امروز','Today goal'),a:gd.tg>0?fa(String(pc))+'٪ · '+hm2(gd.dn)+' '+T('از','of')+' '+hm2(gd.tg):T('برای هدف، ساعت روزانه‌ی پروژه‌ها را بگذار','Set daily hours on projects'),b:'🔥 '+fa(String(sk))+' '+T('روز پیاپی','day streak')}}catch(e){}
+    try{const w=db.set.wst||{};o.sty={m:w.m||'dark',a:w.a||'#8AB4FF'}}catch(e){}
     wx=JSON.stringify(o)}catch(e){}
   const sig=l1+'|'+l2+'|'+l3+'|'+hb+'|'+dn+du+dt+dc+qt+qp+nx+sk+'|'+wx;if(sig===wsig)return;wsig=sig;
   try{D.widgetSet({l1,l2,l3,hb,dn,du,dt,dc,qt,qp,nx,sk,wx})}catch(e){}
@@ -156,7 +162,7 @@ function widgetPop(){const D=DN();if(!native()||!D||!D.widgetPop)return;
 let lAct=false;
 function actListen(){const D=DN();if(lAct||!native()||!D||!D.addListener)return;lAct=true;
   try{D.addListener('liveAction',ev=>{const a=ev&&ev.action;try{
-    if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='pomo'){try{page='dash';dt='today';const p=db.set.pomo||{};if((p.ph==='work'||p.ph==='break'||p.ph==='long')&&p.until>Date.now())H.pm_stop();else H.pm_go();render()}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
+    if(a==='acd'){try{page='acd';zMS.acd.tab='review';render()}catch(e){}}else if(a==='cp'){try{window.daniGuardian.open()}catch(e){}}else if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='pomo'){try{page='dash';dt='today';const p=db.set.pomo||{};if((p.ph==='work'||p.ph==='break'||p.ph==='long')&&p.until>Date.now())H.pm_stop();else H.pm_go();render()}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
     lsig='';liveSync();try{render()}catch(e){}}catch(e){console.error('liveAction',e)}})}catch(e){lAct=false}}
 setInterval(()=>{actListen();liveSync();widgetSync();pinSync();widgetPop()},3000);setTimeout(actListen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetPop()});
 setTimeout(()=>{liveSync();widgetSync()},2500);

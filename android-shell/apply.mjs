@@ -59,7 +59,7 @@ function android() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, 'capacitor.config.json'), 'utf8'));
   const javaDir = path.join(app, 'java', ...String(cfg.appId).split('.'));
   fs.mkdirSync(javaDir, { recursive: true });
-  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
+  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniWidgetAr.java', 'DaniWidgetGp.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
     let src = fs.readFileSync(path.join(here, 'native', f), 'utf8');
     src = src.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
     fs.writeFileSync(path.join(javaDir, f), src);
@@ -135,12 +135,12 @@ function android() {
   }
   // v201: عادت‌ها، Pomo، توزیع زمانی
   x = fs.readFileSync(mf, 'utf8');
-  if (!x.includes('.DaniWidgetHd')) {
+  if (!x.includes('.DaniWidgetGp')) {
     const mkh = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
       '        </receiver>\n';
-    x = x.replace('</application>', mkh('DaniWidgetHd', 'dani_wx_hd_info') + mkh('DaniWidgetHw', 'dani_wx_hw_info') + mkh('DaniWidgetHr', 'dani_wx_hr_info') + mkh('DaniWidgetHh', 'dani_wx_hh_info') + mkh('DaniWidgetPm', 'dani_wx_pm_info') + mkh('DaniWidgetTd', 'dani_wx_td_info') + '    </application>');
+    x = x.replace('</application>', mkh('DaniWidgetHd', 'dani_wx_hd_info') + mkh('DaniWidgetHw', 'dani_wx_hw_info') + mkh('DaniWidgetHr', 'dani_wx_hr_info') + mkh('DaniWidgetHh', 'dani_wx_hh_info') + mkh('DaniWidgetPm', 'dani_wx_pm_info') + mkh('DaniWidgetTd', 'dani_wx_td_info') + mkh('DaniWidgetAr', 'dani_wx_ar_info') + mkh('DaniWidgetGp', 'dani_wx_gp_info') + '    </application>');
     fs.writeFileSync(mf, x);
   }
   // پنل سریع پین‌شده (v92): گیرنده‌ی دکمه‌ها و پنجره‌ی انتخاب فعالیت

@@ -12,7 +12,7 @@ const DEF={
   {k:'lk-lang',i:'🌐',t:['زبان و تاریخ','Language & calendar'],m:['Language','زبان و تاریخ','langcard']},
   {k:'lk-home',i:'🏠',t:['خانه، منو و نوارها','Home, menu & bars'],m:['سبک خانه','نوار ابزار سریع','جمع‌وجور','شکل منو','نوار تم بالای','«ثبت» یکپارچه','بخش‌ها (ماژول‌ها)','modcard','cmcard','nvcard','bdcard','lgcard']}],
  time:[{k:'tm-note',i:'🔔',t:['اعلان‌ها و صدا','Notifications & sound'],m:['زمان و اعلان','صدای هشدار','اعلان مرورگر','اعلان‌ها و صدا','اعلان و زنگ','سکوت','سلامت اعلان','اعلان‌های گروهی','ntcard','ntgrp','qhcard','nthealth','nhcard'],open:1},
-  {k:'tm-sync',i:'🧩',t:['ویجت، اعلان زنده و راهنما','Widget, live notification & help'],m:['ویجت و اعلان زنده','دکمه‌ی راهنما','devcard','ntvcard','hfcard']},
+  {k:'tm-sync',i:'🧩',t:['ویجت، اعلان زنده و راهنما','Widget, live notification & help'],m:['ویجت و اعلان زنده','دکمه‌ی راهنما','devcard','ntvcard','wscard','hfcard']},
   {k:'tm-exam',i:'🎓',t:['حالت امتحان','Exam mode'],m:['حالت امتحان','excard']}],
  data:[{k:'dt-bk',i:'💾',t:['بازیافت و ورود داده','Recycle bin & import'],m:['داده‌ها و پشتیبان','ارسال پشتیبان','همگام‌سازی خودکار','lscard','مرکز DANI','نسخه‌های خودکار','پشتیبان کامل','راستی‌آزمایی','سطل بازیافت','ورود CSV','abcard','bincard','csvcard','crs-set','crs-allcard'],open:1},
   {k:'dt-sec',i:'🔒',t:['امنیت','Security'],m:['قفل برنامه','lkcard']},

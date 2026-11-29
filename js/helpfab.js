@@ -67,10 +67,15 @@ H.hf_err=async()=>{let t='';try{t=window.daniErrText?window.daniErrText():''}cat
 H.hf_av=()=>{HF().av=HF().av===0?1:0;save();fab();H.hf_open()};
 H.hf_pos=()=>{delete HF().pos;delete HF().ed;delete HF().sz;save();fab();toast(T('به جای اول برگشت','Position reset'))};
 H.hf_hc=()=>{H.hc_run&&H.hc_run()};
+const WST=()=>db.set.wst||(db.set.wst={m:'dark',a:'#8AB4FF'});
+H.ws_m=el=>{WST().m=el.dataset.k;save();try{window.daniLiveSync.widgetSync()}catch(e){}render()};
+H.ws_a=el=>{WST().a=el.dataset.k;save();try{window.daniLiveSync.widgetSync()}catch(e){}render()};
+function wsCard(){const w=WST(),M=[['dark','تیره','Dark'],['glass','نیمه‌شفاف','Glass'],['clear','شفاف','Clear']],A=['#8AB4FF','#6D6DF0','#34C58B','#F5A623','#FF6B8A','#FFFFFF'];
+ return '<div class="c" id="wscard">'+daniH('🎨','ظاهر ویجت‌ها','Widget look')+'<div class="row">'+M.map(m=>'<button class="chip '+(w.m===m[0]?'on':'')+'" data-a="ws_m" data-k="'+m[0]+'">'+T(m[1],m[2])+'</button>').join('')+'</div><div class="row" style="margin-top:8px">'+A.map(a=>'<button class="chip '+(w.a===a?'on':'')+'" data-a="ws_a" data-k="'+a+'" aria-label="'+a+'"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+a+';vertical-align:middle"></span></button>').join('')+'</div><p class="m">'+T('پس‌زمینه و رنگ تأکید (حلقه، نقشه‌ی گرمایی، نقطه‌ها) برای همه‌ی ویجت‌ها. بعد از تغییر، ویجت تا چند ثانیه به‌روز می‌شود.','Background and accent (ring, heatmap, dots) for all widgets. They refresh within seconds.')+'</p></div>'}
 H.hf_hide=()=>{HF().off=1;save();try{closeM()}catch(e){}fab();toast(T('پنهان شد','Hidden'))};
 H.hf_show=()=>{HF().off=0;save();fab();render()};
 {const _sp=setPage;setPage=function(){const h=_sp.apply(this,arguments);
-  return(typeof h==='string'&&typeof stt!=='undefined'&&stt==='time')?h+'<div class="c" id="hfcard">'+daniH('✦','دکمه‌ی راهنما','Help button')+'<div class="row"><button class="chip '+(HF().off?'':'on')+'" data-a="'+(HF().off?'hf_show':'hf_hide')+'">'+(HF().off?T('نمایش دکمه‌ی راهنما','Show help button'):T('دکمه‌ی راهنما نمایش داده می‌شود','Help button is shown'))+'</button></div></div>':h}}
+  return(typeof h==='string'&&typeof stt!=='undefined'&&stt==='time')?h+wsCard()+'<div class="c" id="hfcard">'+daniH('✦','دکمه‌ی راهنما','Help button')+'<div class="row"><button class="chip '+(HF().off?'':'on')+'" data-a="'+(HF().off?'hf_show':'hf_hide')+'">'+(HF().off?T('نمایش دکمه‌ی راهنما','Show help button'):T('دکمه‌ی راهنما نمایش داده می‌شود','Help button is shown'))+'</button></div></div>':h}}
 /* تب «زمان» در تنظیمات: کارت‌های صدا، همگام‌سازی/ویجت و دکمه‌ی راهنما در یک کارت جمع‌شونده «ابزارهای دستگاه» */
 function pack(){if(page!=='set'||typeof stt==='undefined'||stt!=='time')return;const pg=document.getElementById('pg');if(!pg)return;
   const grp=(id,ico,fa,en,sub,list,flag)=>{if(pg.querySelector('#'+id))return;const ids=list.map(i=>pg.querySelector('#'+i)).filter(Boolean);if(ids.length<2)return;
@@ -78,7 +83,7 @@ function pack(){if(page!=='set'||typeof stt==='undefined'||stt!=='time')return;c
     d.innerHTML='<summary style="cursor:pointer;list-style:none">'+daniH(ico,fa,en)+'<span class="m">'+T(sub[0],sub[1])+'</span></summary>';
     ids[0].before(d);ids.forEach(c=>d.appendChild(c));d.addEventListener('toggle',()=>{HF()[flag]=d.open?1:0;try{save()}catch(e){}})};
   grp('ntgrp','🔔','اعلان‌ها و صدا','Notifications & sounds',['اجازه‌ها، زنگ آزمایشی، صدای هر دسته','Permissions, test alarm, per-category sounds'],['ntcard','sccard','qhcard'],'dv1');
-  grp('devcard','🧰','ویجت، اعلان زنده و راهنما','Widget, live notification & help',['تایمر زنده، ویجت، پنل سریع، دکمه‌ی راهنما','Live timer, widget, quick panel, help button'],['ntvcard','hfcard'],'dv')}
+  grp('devcard','🧰','ویجت، اعلان زنده و راهنما','Widget, live notification & help',['تایمر زنده، ویجت، پنل سریع، دکمه‌ی راهنما','Live timer, widget, quick panel, help button'],['ntvcard','wscard','hfcard'],'dv')}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{pack()}catch(e){console.error('pack',e)}return r}}
 if(document.body)fab();else document.addEventListener('DOMContentLoaded',fab);
 setTimeout(fab,1500);document.addEventListener('dani-sync',()=>{try{fab()}catch(e){}});{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=document.getElementById('hfab');if(b)tone(b)}catch(e){}return r}}

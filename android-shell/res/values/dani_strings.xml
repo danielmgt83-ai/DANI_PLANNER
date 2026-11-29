@@ -44,4 +44,8 @@
     <string name="dani_wx_pm_d">تایمر پومودورو با شمارش معکوس زنده و دکمه‌ی شروع/توقف.</string>
     <string name="dani_wx_td_l">Time · توزیع زمانی</string>
     <string name="dani_wx_td_d">ستون‌های ۷ روز اخیر به تفکیک فعالیت، با رنگ هر فعالیت.</string>
+    <string name="dani_wx_ar_l">Review · مرور آکادمی</string>
+    <string name="dani_wx_ar_d">تعداد فلش‌کارت‌ها و سؤال‌های موعدرسیده؛ دکمه‌ی ▶ مستقیم صفحه‌ی مرور را باز می‌کند.</string>
+    <string name="dani_wx_gp_l">Goal · هدف امروز</string>
+    <string name="dani_wx_gp_d">درصد پیشرفت هدف امروز (مجموع ساعت پروژه‌ها) و روزهای پیاپی؛ دکمه‌ی 🛡 مسیر روشن را باز می‌کند.</string>
 </resources>
