@@ -136,3 +136,6 @@ html[data-acf="1"][data-acfn="0"] .app{padding-bottom:12px!important}
 .rvsheet .rvr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;background:transparent;border:0;border-top:1px solid rgba(127,127,127,.18);padding:9px 4px;font:inherit;color:inherit;cursor:pointer}.rvsheet .rvr:first-child{border-top:0}.rvsheet .rvr small{opacity:.65}.rvsheet .rvr.on{font-weight:800;color:var(--a,#2f3bff)}.rvsheet .rvr.dim{opacity:.5}.rvsheet .rvch{margin-top:4px}.rvsheet .rvch .rvr:not(:first-child){padding-inline-start:18px;font-size:13.5px}
 /* v191: صفحه‌ی درس جمع‌وجور */
 .crs-lesson summary,.crs-nt summary,.a4cards summary,details.crs-tip summary{cursor:pointer;font-weight:700;list-style:none}.crs-nt textarea{width:100%;margin:8px 0}.crs-cont{text-align:center}
+/* v196: فونت ریاضی Latin Modern Math (آفلاین، زیرمجموعه‌ی حروف/یونانی/عملگرها) — فرمول‌ها مرتب‌تر و شبیه کتاب */
+@font-face{font-family:"DaniMath";src:url("fonts/latinmodern-math-sub.woff") format("woff");font-display:swap}
+math{font-family:"DaniMath","Latin Modern Math","STIX Two Math","Cambria Math",math,serif}

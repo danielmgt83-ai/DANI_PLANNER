@@ -2,6 +2,9 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+## (۲۰۰) v196 — فونت ریاضی + تراز = 
+- `fonts/latinmodern-math-sub.woff` (۴۳۰KB، زیرمجموعه‌ی Latin Modern Math با جدول MATH)، `dani.css`: `@font-face DaniMath` و `math{font-family}`. `js/courses.js` `tbl`: ترازبندی ستون‌ها با `text-align:-webkit-right/left` (Chromium ویژگی columnalign را نمی‌شناسد) + کلاس `mal`. تست `v196`. APK لازم نیست (فایل جدید در پیش‌کش).
+
 ## (۱۹۹) v195 — حاشیه‌نویسی نمودار plot
 - `js/courses.js`: `plotHTML` پیکان (`arrows`)، ناحیه‌ی سایه (`areas`: from,to,fn,fn2,base,c,label)، برچسب آزاد (`labels`)؛ `validatePack` ساختار را می‌سنجد. AI-PACK 1.15.0 (03، 02، val.js). تست `v195`. APK لازم نیست.
 
