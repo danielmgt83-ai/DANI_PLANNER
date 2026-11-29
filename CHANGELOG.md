@@ -2,6 +2,10 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+## (۲۰۳) v199 — ویجت‌ها: مرحله‌ی ۲ (لیست‌های اسکرولی)
+- `js/livesync.js`: `wx.ls0/ls1/ls2` (کارهای امروز، خط زمانی، هفته) و `widgetPop` عمل `pl:<تاریخ>:<id>:1|0` (تیک برنامه).
+- بومی: `DaniWidgetL` (+`L0/L1/L2`)، `DaniListService` (RemoteViewsService/ListView)، layoutهای `dani_wl`/`dani_wl_item`، پیش‌نمایش `dani_pv_l0..2`، رشته‌ها، سرویس و گیرنده‌ها در `apply.mjs`؛ `DaniWidgetAction` وضعیت تیک را فوراً در `wx` به‌روز می‌کند. تست `v199`. نیاز به APK تازه.
+
 ## (۲۰۲) v198 — ویجت‌ها: مرحله‌ی ۱ از ۵
 - `js/livesync.js`: داده‌ی `wx` بزرگ‌تر شد (`eit` اسم کارهای آیزنهاور، `st/stl/sd` آمار ۷ روز، `un` انجام‌نشده، `adl`) و `liveAction:'add'` فرم افزودن به برنامه‌ی امروز را باز می‌کند.
 - بومی: `DaniWidgetX` نوع ۴/۵/۶ (`DaniWidgetAd/St/Un`، layoutهای `dani_wx_ad/st/un`، نمودار ستونی با Canvas)، آیزنهاور با اسم کارها، `previewImage` + `description` + `label` برای ۱۰ ویجت (`res/drawable-nodpi/dani_pv_*.png`، `res/values/dani_strings.xml`)، ثبت در `apply.mjs`. تست `v198` (دو تا). نیاز به APK تازه.

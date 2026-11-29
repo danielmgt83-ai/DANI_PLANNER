@@ -20,4 +20,10 @@
     <string name="dani_wx_st_d">نمودار ستونی کارهای انجام‌شده در ۷ روز اخیر.</string>
     <string name="dani_wx_un_l">Left · انجام‌نشده‌ها</string>
     <string name="dani_wx_un_d">تعداد کارهای انجام‌نشده‌ی امروز (۱×۱).</string>
+    <string name="dani_wl0_l">Tasks · کارهای امروز</string>
+    <string name="dani_wl0_d">لیست برنامه‌ی امروز با اسکرول؛ با لمس هر کار تیک می‌خورد.</string>
+    <string name="dani_wl1_l">Timeline · خط زمانی</string>
+    <string name="dani_wl1_d">برنامه‌ی امروز به ترتیب ساعت، با رنگ هر فعالیت.</string>
+    <string name="dani_wl2_l">Week · هفته</string>
+    <string name="dani_wl2_d">برنامه‌ی ۷ روز پیش‌رو، روز به روز، با اسکرول.</string>
 </resources>

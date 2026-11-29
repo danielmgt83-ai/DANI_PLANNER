@@ -1076,11 +1076,23 @@ await test('v198: داده‌ی ویجت — اسم کارها، آمار ۷ ر�
  o.st=Array.isArray(x.st)&&x.st.length===7&&x.st[6]===2&&x.stl.length===7;o.sd=!!x.sd;o.un=/[1۱]/.test(x.un||'');o.ad=!!x.adl&&!!x.t_ad&&!!x.t_st;
  return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 await test('v198: فایل‌های ویجت بومی کامل‌اند (پیش‌نمایش، توضیح، ثبت در مانیفست)',async pg=>{const fs=await import('node:fs');const R='../android-shell/';const bad=[];
- for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
+ for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un','l0','l1','l2'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
  const ap=fs.readFileSync(R+'apply.mjs','utf8'),st=fs.readFileSync(R+'res/values/dani_strings.xml','utf8');
- for(const n of ['Ad','St','Un']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
- for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
+ for(const n of ['Ad','St','Un','L','L0','L1','L2']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
+ for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un','dani_wl0','dani_wl1','dani_wl2']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
  for(const f of fs.readdirSync(R+'res/xml').filter(f=>/_info/.test(f))){const s=fs.readFileSync(R+'res/xml/'+f,'utf8');if(!/previewImage/.test(s)||!/android:description/.test(s))bad.push(f)}
  if(bad.length)throw new Error('FAIL '+bad.join(','))});
+await test('v199: داده‌ی ویجت‌های لیستی (کارهای امروز/خط زمانی/هفته) + تیک از ویجت',async pg=>{const r=await pg.evaluate(async()=>{const o={};let got=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetSet:a=>{got=a},widgetPop:async()=>({q:JSON.stringify(['pl:'+todayISO()+':pp1:1'])}),liveStart(){},liveStop(){},pinSet(){},addListener(){}}}};
+ const td=todayISO(),aid=db.acts[0]&&db.acts[0].id;db.plans[td]=[{id:'pp1',actId:aid,start:'09:00',end:'10:00',status:'todo'},{id:'pp2',actId:aid,start:'08:00',end:'08:30',status:'done'}];
+ const t2=addD(td,2);db.plans[t2]=[{id:'pp3',actId:aid,start:'11:00',status:'todo'}];
+ try{window.daniLiveSync.widgetSync()}catch(e){o.err=String(e)}
+ const x=got&&got.wx?JSON.parse(got.wx):{};
+ o.l0=x.ls0&&x.ls0.length===2&&x.ls0[0].i==='pp2'&&x.ls0[1].x===0&&x.ls0[0].x===1;
+ o.l1=x.ls1&&x.ls1.length===2&&/–/.test(x.ls1[0].tm);
+ o.l2=x.ls2&&x.ls2.filter(k=>k.k==='h').length===7&&x.ls2.some(k=>k.i==='pp3')&&x.ls2.some(k=>k.k==='e');
+ o.t=!!x.t_l0&&!!x.t_l1&&!!x.t_l2;
+ await new Promise(r=>setTimeout(r,3600));
+ o.tick=db.plans[td].find(p=>p.id==='pp1').status==='done';return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

@@ -87,6 +87,14 @@ function widgetSync(){
     o.st=st;o.stl=stl;o.sd=fa(String(sd));o.sl=T('انجام‌شده در ۷ روز','Done in 7 days');
     const un=(db.plans[t]||[]).filter(p=>p.status==='todo').length;o.un=fa(String(un));o.ul=T('انجام‌نشده امروز','Left today');
     o.t_st='Stats · '+T('آمار انجام کارها','Task stats');o.t_ad='Quick add · '+T('افزودن سریع','New task');o.adl=T('＋ کار تازه به برنامه‌ی امروز','＋ Add to today');
+    /* v199: لیست‌های ویجت — کارهای امروز (تیک‌دار)، خط زمانی، هفته */
+    const colOf=id=>{const a=(db.acts||[]).find(x=>x.id===id);return(a&&(a.color||(CATS[a.cat]&&CATS[a.cat][1])))||'#438DF5'},nmOf=id=>String((typeof aN==='function'?aN(id):'')||'').slice(0,40);
+    const mk=(d,p)=>({i:p.id,d,t:nmOf(p.actId),tm:p.start||'',te:p.end||'',c:colOf(p.actId),x:p.status==='done'?1:0});
+    const srt=(a,b)=>(a.tm||'99:99')<(b.tm||'99:99')?-1:1;
+    o.ls0=(db.plans[t]||[]).map(p=>mk(t,p)).sort(srt).slice(0,40);
+    o.ls1=(db.plans[t]||[]).filter(p=>p.start).map(p=>mk(t,p)).sort(srt).map(x=>Object.assign(x,{tm:x.tm+(x.te?'–'+x.te:'')})).slice(0,40);
+    const wkl=[];for(let i=0;i<7&&wkl.length<60;i++){const d=addD(t,i),L=(db.plans[d]||[]).map(p=>mk(d,p)).sort(srt);wkl.push({k:'h',t:(i===0?T('امروز','Today'):i===1?T('فردا','Tomorrow'):'')+(i<2?' · ':'')+fmtD(d)});if(L.length)L.slice(0,6).forEach(x=>wkl.push(x));else wkl.push({k:'e',t:T('بدون برنامه','Nothing planned')})}
+    o.ls2=wkl;o.t_l0='Tasks · '+T('کارهای امروز','Today');o.t_l1='Timeline · '+T('خط زمانی امروز','Day timeline');o.t_l2='Week · '+T('هفته‌ی پیش‌رو','Next 7 days');
     wx=JSON.stringify(o)}catch(e){}
   const sig=l1+'|'+l2+'|'+l3+'|'+hb+'|'+dn+du+dt+dc+qt+qp+nx+sk+'|'+wx;if(sig===wsig)return;wsig=sig;
   try{D.widgetSet({l1,l2,l3,hb,dn,du,dt,dc,qt,qp,nx,sk,wx})}catch(e){}
@@ -114,6 +122,7 @@ function widgetPop(){const D=DN();if(!native()||!D||!D.widgetPop)return;
         if(db.acts.some(a=>a.id===aid)&&t0>0){const a0=new Date(t0),a1=new Date(t0+m*60000),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),st=pad(a0.getHours())+':'+pad(a0.getMinutes());
           let en=pad(a1.getHours())+':'+pad(a1.getMinutes()),mn=m;if(iso(a0)!==iso(a1)){en='23:59';mn=Math.max(1,tm('23:59')-tm(st))}
           db.entries.push({id:uid(),date:iso(a0),actId:aid,subId:'',start:st,end:en,min:mn,note:'',src:'pin'});ch++}}
+      else if(p[0]==='pl'&&p[1]&&p[2]){const pl=(db.plans[p[1]]||[]).find(k=>k.id===p[2]);if(pl){const want=p[3]==='1'?'done':'todo';if(pl.status!==want){pl.status=want;if(want==='done')pl.reason='';ch++}}}
       else if(p[0]==='note'){const t=String(x).slice(5).trim().slice(0,500);if(t){db.notes.push({id:uid(),t,a:'',d:todayISO(),at:Date.now()});ch++}}
     }catch(e){}});
     if(ch){save();wsig='';widgetSync();try{render()}catch(e){}try{toast(T('از ویجت اعمال شد: ','From widget: ')+ch)}catch(e){}}}).catch(()=>{})}catch(e){}}

@@ -160,5 +160,6 @@ public class DaniWidgetX extends AppWidgetProvider {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, cl[t]));
             for (int id : ids) m.updateAppWidget(id, build(c, t));
         }
+        DaniWidgetL.refresh(c);
     }
 }
