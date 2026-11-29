@@ -1027,7 +1027,8 @@ await test('v192: برگشت به همان درس + فرمول فقط همان �
  H.crs_ret();await w(400);o.back=C.lessonId==='L1'&&C.stack.length===0&&!/crs_ret/.test(document.getElementById('pg').innerHTML);
  H.crs_qstart({dataset:{c:'q8',s:'lesson:L1',m:'practice'}});await w(600);o.quiz=C.tab==='quiz'&&/crs_ret/.test(document.getElementById('pg').innerHTML);
  H.crs_ret();await w(500);o.back2=C.tab==='courses'&&C.lessonId==='L1'&&!C.quiz;
+ zMS.acd.tab='review';render();await w(200);H.crs_open({dataset:{c:'q8',l:'L2'}});await w(400);o.fromRv=zMS.acd.tab==='courses'&&C.lessonId==='L2'&&/crs_ret/.test(document.getElementById('pg').innerHTML);H.crs_ret();await w(400);o.rvBack=zMS.acd.tab==='review';zMS.acd.tab='courses';C.lessonId='L1';C.stack=[];render();await w(200);
  C.lessonId='';render();await w(200);H.crs_open({dataset:{c:'q8',l:'L2'}});await w(400);o.in=C.lessonId==='L2';history.back();await w(500);o.sysback=C.lessonId==='';return o});
- return r.banner&&r.one&&r.nolist&&r.back&&r.quiz&&r.back2&&r.in&&r.sysback?null:'bad '+JSON.stringify(r)});
+ return r.banner&&r.one&&r.nolist&&r.back&&r.quiz&&r.back2&&r.in&&r.sysback&&r.fromRv&&r.rvBack?null:'bad '+JSON.stringify(r)});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
