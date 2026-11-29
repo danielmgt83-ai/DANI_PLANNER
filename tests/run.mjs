@@ -1057,5 +1057,14 @@ await test('v196: فونت ریاضی + تراز = در فرمول چندخطی'
  const m=document.createElement('math');document.body.appendChild(m);o.css=/DaniMath/.test(getComputedStyle(m).fontFamily);m.remove();
  const sw=await (await fetch('sw.js')).text();o.sw=/latinmodern-math-sub\.woff/.test(sw);return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v197: نوار ثابت پایین درس — تمام کردم / ادامه',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state;
+ const ls=[1,2].map(i=>({id:'L'+i,courseId:'k1',chapterId:'a',title:'د'+i,order:i,blocks:[{type:'p',text:'x'}],hash:'h'}));
+ C.cache.courses=[{id:'k1',title:'T',description:'',unit:'فصل',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=[];
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.tab='courses';C.courseId='k1';C.lessonId='L1';C.stack=[];page='acd';zMS.acd.tab='courses';render();await w(300);const o={},P=()=>document.getElementById('pg').innerHTML;
+ o.bar1=/crs-sbar/.test(P())&&/data-a="crs_done"/.test(P())&&(P().match(/crs_done/g)||[]).length===1&&!/crs-cont/.test(P());
+ H.crs_done({dataset:{l:'L1'}});await w(500);o.bar2=/crs-sbar/.test(P())&&/crs_open[^>]*data-l="L2"/.test(P().split('crs-sbar')[1]||'');
+ const css=getComputedStyle(document.querySelector('.crs-sbar'));o.sticky=css.position==='sticky';return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
