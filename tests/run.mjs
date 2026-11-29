@@ -455,7 +455,7 @@ await test('تمرکز آکادمی v162.3: درس/آزمون/مرور تمام�
  o.hidden=getComputedStyle(document.getElementById('hero')).display==='none'&&getComputedStyle(document.getElementById('nav')).display==='none';
  H.acf_menu();o.menu=!!document.querySelector('#acfbar .acfm');H.acf_nav();o.navOn=getComputedStyle(document.getElementById('nav')).display!=='none';H.acf_nav();H.acf_menu();
  H.acf_back();await w(300);o.back=D.state.lessonId===''&&h.dataset.acf==='0';
- await D.startQuiz({courseId:'fcs',mode:'practice',count:3,ids:['fq1','fq2','fq3']});await w(500);
+ await D.startQuiz({courseId:'fcs',mode:'practice',count:3,ids:['fq1','fq2','fq3']});if(D.state.quiz)H.crs_pbegin();await w(500);
  o.quiz=h.dataset.acf==='1'&&/سؤال/.test(document.getElementById('acfbar').textContent);
  const stem=document.querySelector('.crs-stem');o.stem=!!stem&&!!stem.querySelector('.acf-pb')&&!stem.classList.contains('on');
  H.acf_pin(stem.querySelector('.acf-pb'));o.pin=document.querySelector('.crs-stem').classList.contains('on')&&getComputedStyle(document.querySelector('.crs-stem')).position==='sticky';
@@ -564,7 +564,7 @@ await test('v163: متن مشترک، کلوز چندجای‌خالی، جای�
  D.normalizePack(P);await D.commitPack(P,D.planPack(P));
  const C=D.state.ix.courses.get('t163');o.stored=C.passages.length===1&&C.exams[0].minutes===7&&C.slots.length===2;
  // اجرا (تمرین)
- page='acd';zMS.acd.tab='courses';o.poolN=D.api.pool('t163',['all'],[1,2,3]).length;o.qN=D.api.questionsOf('t163').length;await D.startQuiz({courseId:'t163',scope:['all'],diffs:[1,2,3],count:0,mode:'practice',shuffle:false});
+ page='acd';zMS.acd.tab='courses';o.poolN=D.api.pool('t163',['all'],[1,2,3]).length;o.qN=D.api.questionsOf('t163').length;await D.startQuiz({courseId:'t163',scope:['all'],diffs:[1,2,3],count:0,mode:'practice',shuffle:false});if(D.state.quiz)H.crs_pbegin();
  if(!D.state.quiz)throw new Error(JSON.stringify(o));const qz=D.state.quiz;o.group=qz.qids.indexOf('p1')+1===qz.qids.indexOf('p2');
  const go=id=>{if(!D.state.quiz)throw new Error('quiz-null@'+id);D.state.qi=D.state.quiz.qids.indexOf(id);D.state.tab='quiz';page='acd';zMS.acd.tab='courses';render()};
  const html=()=>document.getElementById('pg').innerHTML;
@@ -1030,5 +1030,20 @@ await test('v192: برگشت به همان درس + فرمول فقط همان �
  zMS.acd.tab='review';render();await w(200);H.crs_open({dataset:{c:'q8',l:'L2'}});await w(400);o.fromRv=zMS.acd.tab==='courses'&&C.lessonId==='L2'&&/crs_ret/.test(document.getElementById('pg').innerHTML);H.crs_ret();await w(400);o.rvBack=zMS.acd.tab==='review';zMS.acd.tab='courses';C.lessonId='L1';C.stack=[];render();await w(200);
  C.lessonId='';render();await w(200);H.crs_open({dataset:{c:'q8',l:'L2'}});await w(400);o.in=C.lessonId==='L2';history.back();await w(500);o.sysback=C.lessonId==='';return o});
  return r.banner&&r.one&&r.nolist&&r.back&&r.quiz&&r.back2&&r.in&&r.sysback&&r.fromRv&&r.rvBack?null:'bad '+JSON.stringify(r)});
+await test('v194: صفحه‌ی تمرین — مقدمه، ردیف حرف‌دار، نوار ثابت، مطالب مرتبط',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state;
+ const ls=[{id:'L1',courseId:'k1',chapterId:'a',title:'درس یک',order:1,blocks:[{type:'p',text:'x'}],hash:'h'}];
+ const qs=[1,2,3].map(i=>({id:'q'+i,courseId:'k1',type:'single',stem:'س'+i,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:{choice:'b'},lessonIds:['L1'],topicIds:[],difficulty:1}));
+ C.cache.courses=[{id:'k1',title:'T',description:'',unit:'فصل',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=qs;
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.tab='courses';C.courseId='k1';C.lessonId='L1';C.stack=[];page='acd';zMS.acd.tab='courses';render();await w(300);const o={},P=()=>document.getElementById('pg').innerHTML;
+ H.crs_qstart({dataset:{c:'k1',s:'lesson:L1',m:'practice',n:'3'}});await w(600);o.intro=/crs_pbegin/.test(P())&&!/crs-ch/.test(P());
+ H.crs_pbegin();await w(300);o.lt=/crs-lt/.test(P());const cb=()=>document.querySelector('[data-a=crs_qcheck]');o.dis=cb()&&cb().disabled;
+ const inp=document.querySelector('input[name=crq][value=b]');inp.checked=true;inp.dispatchEvent(new Event('change',{bubbles:true}));o.en=!cb().disabled;
+ H.crs_qcheck();await w(200);o.rt=/crs-ch on rt|crs-ch rt/.test(P());o.rel=/crs_open/.test(P())&&/crs_pnext/.test(P());
+ H.crs_pnext();await w(200);o.q2=C.qi!==0;H.crs_pskip();await w(200);const sk=C.qi;
+ H.crs_qmore();await w(100);o.more=/crs_qquit/.test(P());H.crs_qmore();
+ H.crs_open({dataset:{c:'k1',l:'L1'}});await w(400);o.away=C.tab==='courses'&&!!C.quiz===true||C.tab==='courses';
+ H.crs_ret();await w(700);o.back=!!C.quiz&&C.tab==='quiz'&&/crs-prac/.test(P());
+ return o});console.log(JSON.stringify(r));for(const k in r)ok(r[k],'v194 '+k+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
