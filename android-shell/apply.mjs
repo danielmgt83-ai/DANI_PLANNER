@@ -59,7 +59,7 @@ function android() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, 'capacitor.config.json'), 'utf8'));
   const javaDir = path.join(app, 'java', ...String(cfg.appId).split('.'));
   fs.mkdirSync(javaDir, { recursive: true });
-  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
+  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
     let src = fs.readFileSync(path.join(here, 'native', f), 'utf8');
     src = src.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
     fs.writeFileSync(path.join(javaDir, f), src);
@@ -70,7 +70,7 @@ function android() {
   // 4) ویجت صفحه‌ی خانه: ثبت در مانیفست (فقط یک‌بار)
   x = fs.readFileSync(mf, 'utf8');
   if (!x.includes('.DaniWidget"')) {
-    const mk = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false">\n' +
+    const mk = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
       '        </receiver>\n';
@@ -83,7 +83,7 @@ function android() {
     fs.writeFileSync(mf, x);
   } else if (!x.includes('.DaniWidgetSmall')) {
     /* نصب قدیمی که فقط ویجت متوسط داشت: دو اندازه‌ی دیگر و گیرنده‌ی دکمه‌ها را اضافه کن */
-    const mk = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false">\n' +
+    const mk = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
       '        </receiver>\n';
@@ -95,11 +95,21 @@ function android() {
   // چهار ویجت تازه (v180): آیزنهاور، شمارش معکوس، گرمایی، تمرکز
   x = fs.readFileSync(mf, 'utf8');
   if (!x.includes('.DaniWidgetEi')) {
-    const mkx = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false">\n' +
+    const mkx = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
       '        </receiver>\n';
     x = x.replace('</application>', mkx('DaniWidgetEi', 'dani_wx_ei_info') + mkx('DaniWidgetCd', 'dani_wx_cd_info') + mkx('DaniWidgetHm', 'dani_wx_hm_info') + mkx('DaniWidgetFo', 'dani_wx_fo_info') + '    </application>');
+    fs.writeFileSync(mf, x);
+  }
+  // v198: افزودن سریع، آمار، انجام‌نشده‌ها (نصب‌های قدیمیِ v180 هم این‌ها را می‌گیرند)
+  x = fs.readFileSync(mf, 'utf8');
+  if (!x.includes('.DaniWidgetAd')) {
+    const mky = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
+      '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
+      '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
+      '        </receiver>\n';
+    x = x.replace('</application>', mky('DaniWidgetAd', 'dani_wx_ad_info') + mky('DaniWidgetSt', 'dani_wx_st_info') + mky('DaniWidgetUn', 'dani_wx_un_info') + '    </application>');
     fs.writeFileSync(mf, x);
   }
   // پنل سریع پین‌شده (v92): گیرنده‌ی دکمه‌ها و پنجره‌ی انتخاب فعالیت

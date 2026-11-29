@@ -6,5 +6,7 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/dani_wx_hm"
+    android:previewImage="@drawable/dani_pv_hm"
+    android:description="@string/dani_wx_hm_d"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

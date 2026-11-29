@@ -1066,5 +1066,21 @@ await test('v197: نوار ثابت پایین درس — تمام کردم / ا
  H.crs_done({dataset:{l:'L1'}});await w(500);o.bar2=/crs-sbar/.test(P())&&/crs_open[^>]*data-l="L2"/.test(P().split('crs-sbar')[1]||'');
  const css=getComputedStyle(document.querySelector('.crs-sbar'));o.sticky=css.position==='sticky';return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v198: داده‌ی ویجت — اسم کارها، آمار ۷ روز، انجام‌نشده، افزودن سریع',async pg=>{const r=await pg.evaluate(async()=>{const o={},w=ms=>new Promise(x=>setTimeout(x,ms));let got=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetSet:a=>{got=a},widgetPop:async()=>({q:[]}),liveStart(){},liveStop(){},pinSet(){},addListener(){}}}};
+ const td=todayISO();db.set.tls={ei:[{id:'a',t:'گزارش پروژه',q:1,done:0},{id:'b',t:'جلسه',q:1,done:0},{id:'c',t:'z',q:2,done:1}],two:[],tab:'ei'};
+ const aid=db.acts[0]&&db.acts[0].id;db.plans[td]=[{id:'p1',actId:aid,start:'08:00',status:'done'},{id:'p2',actId:aid,start:'09:00',status:'done'},{id:'p3',actId:aid,start:'10:00',status:'todo'}];
+ try{window.daniLiveSync.widgetSync()}catch(e){o.err=String(e)}
+ const x=got&&got.wx?JSON.parse(got.wx):{};
+ o.eit=JSON.stringify(x.eit&&x.eit[0])==='["گزارش پروژه","جلسه"]'&&x.eit[1].length===0;
+ o.st=Array.isArray(x.st)&&x.st.length===7&&x.st[6]===2&&x.stl.length===7;o.sd=!!x.sd;o.un=/[1۱]/.test(x.un||'');o.ad=!!x.adl&&!!x.t_ad&&!!x.t_st;
+ return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v198: فایل‌های ویجت بومی کامل‌اند (پیش‌نمایش، توضیح، ثبت در مانیفست)',async pg=>{const fs=await import('node:fs');const R='../android-shell/';const bad=[];
+ for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
+ const ap=fs.readFileSync(R+'apply.mjs','utf8'),st=fs.readFileSync(R+'res/values/dani_strings.xml','utf8');
+ for(const n of ['Ad','St','Un']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
+ for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
+ for(const f of fs.readdirSync(R+'res/xml').filter(f=>/_info/.test(f))){const s=fs.readFileSync(R+'res/xml/'+f,'utf8');if(!/previewImage/.test(s)||!/android:description/.test(s))bad.push(f)}
+ if(bad.length)throw new Error('FAIL '+bad.join(','))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

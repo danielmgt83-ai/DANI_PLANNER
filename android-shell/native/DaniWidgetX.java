@@ -7,7 +7,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.Build;
 import android.widget.RemoteViews;
 
@@ -39,19 +43,24 @@ public class DaniWidgetX extends AppWidgetProvider {
 
     static RemoteViews build(Context c, int type) {
         SharedPreferences sp = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
-        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo"};
+        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo", "dani_wx_ad", "dani_wx_st", "dani_wx_un"};
         RemoteViews v = new RemoteViews(c.getPackageName(), rid(c, lay[type], "layout"));
         JSONObject o = new JSONObject();
         try { o = new JSONObject(sp.getString("wx", "{}")); } catch (Exception ignored) { }
-        String[] ti = {"ei", "cd", "hm", "fo"};
+        String[] ti = {"ei", "cd", "hm", "fo", "ad", "st", "un"};
         txt(c, v, "wx_t", o.optString("t_" + ti[type], ""));
         if (type == 0) {
             JSONArray n = o.optJSONArray("ei"), l = o.optJSONArray("el");
             String[] ic = {"🔥", "📌", "🤝", "🗑"};
+            JSONArray ti2 = o.optJSONArray("eit");
             for (int i = 0; i < 4; i++) {
                 String lab = l != null ? l.optString(i, "") : "";
                 int cnt = n != null ? n.optInt(i, 0) : 0;
-                txt(c, v, "wx_e" + (i + 1), ic[i] + " " + lab + "\n" + o.optString("fmt", "").replace("#", String.valueOf(cnt)).trim());
+                StringBuilder sb = new StringBuilder(ic[i] + " " + lab + (cnt > 0 ? " · " + cnt : ""));
+                JSONArray ts = ti2 != null ? ti2.optJSONArray(i) : null;
+                if (ts != null) for (int k = 0; k < ts.length() && k < 3; k++) sb.append("\n• ").append(ts.optString(k, ""));
+                if (cnt == 0 && (ts == null || ts.length() == 0)) sb.append("\n—");
+                txt(c, v, "wx_e" + (i + 1), sb.toString());
             }
         } else if (type == 1) {
             txt(c, v, "wx_dn", o.optString("dn", "—"));
@@ -70,6 +79,18 @@ public class DaniWidgetX extends AppWidgetProvider {
                 v.setInt(id, "setBackgroundColor", col[lv]);
             }
             txt(c, v, "wx_hs", o.optString("hs", ""));
+        } else if (type == 4) {
+            txt(c, v, "wx_ad", o.optString("adl", "＋"));
+        } else if (type == 5) {
+            txt(c, v, "wx_sd", o.optString("sd", "0"));
+            txt(c, v, "wx_sl", o.optString("sl", ""));
+            int imgId = rid(c, "wx_img", "id");
+            if (imgId != 0) {
+                try { v.setImageViewBitmap(imgId, bars(o.optJSONArray("st"), o.optJSONArray("stl"))); } catch (Throwable ignored) { }
+            }
+        } else if (type == 6) {
+            txt(c, v, "wx_un", o.optString("un", "0"));
+            txt(c, v, "wx_ul", o.optString("ul", ""));
         } else {
             txt(c, v, "wx_ft", o.optString("ft", "0"));
             txt(c, v, "wx_fl", o.optString("fl", ""));
@@ -80,6 +101,13 @@ public class DaniWidgetX extends AppWidgetProvider {
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (li != null) {
             v.setOnClickPendingIntent(rid(c, "wx_root", "id"), PendingIntent.getActivity(c, 7740 + type, li, flags()));
+            if (type == 4) {
+                Intent ad = new Intent(li);
+                ad.setAction("dani.widget.add");
+                ad.putExtra("dani_live", "add");
+                ad.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                v.setOnClickPendingIntent(rid(c, "wx_root", "id"), PendingIntent.getActivity(c, 7760, ad, flags()));
+            }
             if (type == 3) {
                 Intent st = new Intent(li);
                 st.setAction("dani.widget.start");
@@ -92,10 +120,43 @@ public class DaniWidgetX extends AppWidgetProvider {
         return v;
     }
 
+    /* نمودار ستونی ۷ روز (با Canvas، چون RemoteViews ارتفاع پویا ندارد) */
+    static Bitmap bars(JSONArray vals, JSONArray labs) {
+        int w = 480, h = 220;
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        int n = vals != null ? Math.min(7, vals.length()) : 0;
+        if (n == 0) return bm;
+        int mx = 1;
+        for (int i = 0; i < n; i++) mx = Math.max(mx, vals.optInt(i, 0));
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
+        t.setColor(Color.parseColor("#B8C2E6"));
+        t.setTextSize(26f);
+        t.setTextAlign(Paint.Align.CENTER);
+        float slot = (float) w / n, bw = slot * 0.56f, base = h - 34f, top = 26f;
+        for (int i = 0; i < n; i++) {
+            int val = vals.optInt(i, 0);
+            float bh = val <= 0 ? 6f : Math.max(10f, (base - top) * val / mx);
+            float cx = slot * i + slot / 2f;
+            p.setColor(i == n - 1 ? Color.parseColor("#8AB4FF") : Color.parseColor("#5E7BE0"));
+            if (val <= 0) p.setColor(Color.parseColor("#33FFFFFF"));
+            cv.drawRoundRect(new RectF(cx - bw / 2f, base - bh, cx + bw / 2f, base), 8f, 8f, p);
+            if (val > 0) {
+                Paint nn = new Paint(t);
+                nn.setColor(Color.WHITE);
+                nn.setTextSize(24f);
+                cv.drawText(String.valueOf(val), cx, base - bh - 6f, nn);
+            }
+            cv.drawText(labs != null ? labs.optString(i, "") : "", cx, h - 6f, t);
+        }
+        return bm;
+    }
+
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class};
-        for (int t = 0; t < 4; t++) {
+        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class, DaniWidgetAd.class, DaniWidgetSt.class, DaniWidgetUn.class};
+        for (int t = 0; t < 7; t++) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, cl[t]));
             for (int id : ids) m.updateAppWidget(id, build(c, t));
         }

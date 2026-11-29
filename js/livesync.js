@@ -80,6 +80,13 @@ function widgetSync(){
     let stn=0;{const has=d=>(dm[d]||0)>0;let d=has(t)?t:addD(t,-1);while(stn<800&&has(d)){stn++;d=addD(d,-1)}}
     o.hm=hm;o.hs=(stn?'🔥 '+fa(String(stn))+' '+T('روز','d')+' · ':'')+T('بهترین ','Best ')+fa(mm(best));
     o.ft=fa(mm(dm[t]||0));o.fl=T('امروز','Today');o.wt=fa(mm(wk));o.wl=T('۷ روز اخیر','Last 7 days');o.go='▶ '+T('شروع تمرکز','Start focus');
+    /* v198: اسم کارها در آیزنهاور، آمار ۷ روز، انجام‌نشده‌ها، افزودن سریع */
+    o.eit=[1,2,3,4].map(q=>tl.filter(x=>x.q===q&&!x.done).slice(0,3).map(x=>String(x.t||'').slice(0,22)));
+    const dl=['ی','د','س','چ','پ','ج','ش'],dl2=['S','M','T','W','T','F','S'],st=[],stl=[];let sd=0;
+    for(let i=6;i>=0;i--){const d=addD(t,-i),n=(db.plans[d]||[]).filter(p=>p.status==='done').length;st.push(n);sd+=n;try{const g=new Date(d+'T12:00:00').getDay();stl.push((db.set.lang==='en'?dl2:dl)[g])}catch(e){stl.push('')}}
+    o.st=st;o.stl=stl;o.sd=fa(String(sd));o.sl=T('انجام‌شده در ۷ روز','Done in 7 days');
+    const un=(db.plans[t]||[]).filter(p=>p.status==='todo').length;o.un=fa(String(un));o.ul=T('انجام‌نشده امروز','Left today');
+    o.t_st='Stats · '+T('آمار انجام کارها','Task stats');o.t_ad='Quick add · '+T('افزودن سریع','New task');o.adl=T('＋ کار تازه به برنامه‌ی امروز','＋ Add to today');
     wx=JSON.stringify(o)}catch(e){}
   const sig=l1+'|'+l2+'|'+l3+'|'+hb+'|'+dn+du+dt+dc+qt+qp+nx+sk+'|'+wx;if(sig===wsig)return;wsig=sig;
   try{D.widgetSet({l1,l2,l3,hb,dn,du,dt,dc,qt,qp,nx,sk,wx})}catch(e){}
@@ -113,7 +120,7 @@ function widgetPop(){const D=DN();if(!native()||!D||!D.widgetPop)return;
 let lAct=false;
 function actListen(){const D=DN();if(lAct||!native()||!D||!D.addListener)return;lAct=true;
   try{D.addListener('liveAction',ev=>{const a=ev&&ev.action;try{
-    if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
+    if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
     lsig='';liveSync();try{render()}catch(e){}}catch(e){console.error('liveAction',e)}})}catch(e){lAct=false}}
 setInterval(()=>{actListen();liveSync();widgetSync();pinSync();widgetPop()},3000);setTimeout(actListen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetPop()});
 setTimeout(()=>{liveSync();widgetSync()},2500);

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dani_widget_l">DANI · داشبورد</string>
+    <string name="dani_widget_d">نمای کوچک و سریع روز: برنامه‌ی بعدی، عادت‌ها، هدف امروز و شروع تایمر.</string>
+    <string name="dani_widget_small_l">DANI · کوچک</string>
+    <string name="dani_widget_small_d">برنامه‌ی بعدی و دکمه‌ی شروع در یک خط.</string>
+    <string name="dani_widget_large_l">DANI · بزرگ</string>
+    <string name="dani_widget_large_d">فهرست کامل امروز: برنامه، عادت‌ها، هدف و ثبت سریع.</string>
+    <string name="dani_wx_ei_l">Eisenhower · ماتریس آیزنهاور</string>
+    <string name="dani_wx_ei_d">چهار ربع فوری/مهم با اسم کارها.</string>
+    <string name="dani_wx_cd_l">Countdown · شمارش معکوس</string>
+    <string name="dani_wx_cd_d">روزهای مانده تا نزدیک‌ترین موعد.</string>
+    <string name="dani_wx_hm_l">Heatmap · نقشه‌ی گرمایی</string>
+    <string name="dani_wx_hm_d">۱۰ هفته‌ی اخیر تلاش روزانه با رنگ.</string>
+    <string name="dani_wx_fo_l">Focus · تمرکز</string>
+    <string name="dani_wx_fo_d">زمان تمرکز امروز و ۷ روز اخیر + دکمه‌ی شروع.</string>
+    <string name="dani_wx_ad_l">Quick add · افزودن سریع</string>
+    <string name="dani_wx_ad_d">با یک لمس، فرم افزودن کار به برنامه‌ی امروز باز می‌شود.</string>
+    <string name="dani_wx_st_l">Stats · آمار انجام کارها</string>
+    <string name="dani_wx_st_d">نمودار ستونی کارهای انجام‌شده در ۷ روز اخیر.</string>
+    <string name="dani_wx_un_l">Left · انجام‌نشده‌ها</string>
+    <string name="dani_wx_un_d">تعداد کارهای انجام‌نشده‌ی امروز (۱×۱).</string>
+</resources>
