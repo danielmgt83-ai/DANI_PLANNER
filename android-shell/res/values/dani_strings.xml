@@ -26,4 +26,10 @@
     <string name="dani_wl1_d">برنامه‌ی امروز به ترتیب ساعت، با رنگ هر فعالیت.</string>
     <string name="dani_wl2_l">Week · هفته</string>
     <string name="dani_wl2_d">برنامه‌ی ۷ روز پیش‌رو، روز به روز، با اسکرول.</string>
+    <string name="dani_wx_mo_l">Month · ماه</string>
+    <string name="dani_wx_mo_d">تقویم ماه (شمسی یا میلادی طبق تنظیمات) با نقطه برای روزهای دارای برنامه.</string>
+    <string name="dani_wx_wk_l">Week strip · نوار هفته</string>
+    <string name="dani_wx_wk_d">هفته‌ی جاری در یک نوار؛ امروز مشخص و نقطه برای روزهای دارای برنامه.</string>
+    <string name="dani_wl3_l">Calendar + tasks · تقویم و کارها</string>
+    <string name="dani_wl3_d">ماه در بالا و لیست کارهای امروز با تیک در پایین.</string>
 </resources>

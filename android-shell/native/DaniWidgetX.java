@@ -43,11 +43,11 @@ public class DaniWidgetX extends AppWidgetProvider {
 
     static RemoteViews build(Context c, int type) {
         SharedPreferences sp = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
-        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo", "dani_wx_ad", "dani_wx_st", "dani_wx_un"};
+        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo", "dani_wx_ad", "dani_wx_st", "dani_wx_un", "dani_wx_mo", "dani_wx_mo"};
         RemoteViews v = new RemoteViews(c.getPackageName(), rid(c, lay[type], "layout"));
         JSONObject o = new JSONObject();
         try { o = new JSONObject(sp.getString("wx", "{}")); } catch (Exception ignored) { }
-        String[] ti = {"ei", "cd", "hm", "fo", "ad", "st", "un"};
+        String[] ti = {"ei", "cd", "hm", "fo", "ad", "st", "un", "mo", "wk"};
         txt(c, v, "wx_t", o.optString("t_" + ti[type], ""));
         if (type == 0) {
             JSONArray n = o.optJSONArray("ei"), l = o.optJSONArray("el");
@@ -87,6 +87,11 @@ public class DaniWidgetX extends AppWidgetProvider {
             int imgId = rid(c, "wx_img", "id");
             if (imgId != 0) {
                 try { v.setImageViewBitmap(imgId, bars(o.optJSONArray("st"), o.optJSONArray("stl"))); } catch (Throwable ignored) { }
+            }
+        } else if (type == 7 || type == 8) {
+            int imgId = rid(c, "wx_img", "id");
+            if (imgId != 0) {
+                try { v.setImageViewBitmap(imgId, type == 7 ? month(o, 560, 520) : week(o, 560, 200)); } catch (Throwable ignored) { }
             }
         } else if (type == 6) {
             txt(c, v, "wx_un", o.optString("un", "0"));
@@ -153,10 +158,68 @@ public class DaniWidgetX extends AppWidgetProvider {
         return bm;
     }
 
+    private static Paint tp(String col, float sz) {
+        Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
+        t.setColor(Color.parseColor(col));
+        t.setTextSize(sz);
+        t.setTextAlign(Paint.Align.CENTER);
+        return t;
+    }
+
+    /* شبکه‌ی ماه ۷×۶ (تقویم طبق تنظیمات برنامه؛ همه‌ی متن‌ها از JS) */
+    static Bitmap month(JSONObject o, int w, int h) {
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        JSONObject mo = o.optJSONObject("mo");
+        if (mo == null) return bm;
+        JSONArray cells = mo.optJSONArray("cells"), wl = mo.optJSONArray("wl");
+        if (cells == null) return bm;
+        float cw = (float) w / 7f, hh = 34f, ch = (h - hh) / 6f;
+        Paint head = tp("#8AB4FF", 22f);
+        for (int i = 0; i < 7; i++) cv.drawText(wl != null ? wl.optString(i, "") : "", cw * i + cw / 2f, 24f, head);
+        Paint num = tp("#FFFFFF", 26f), dim = tp("#55608F", 26f), dot = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(Color.parseColor("#8AB4FF"));
+        ring.setColor(Color.parseColor("#3B6CF6"));
+        for (int k = 0; k < 42 && k < cells.length(); k++) {
+            JSONObject cell = cells.optJSONObject(k);
+            if (cell == null) continue;
+            int col = k % 7, row = k / 7;
+            float cx = cw * col + cw / 2f, cy = hh + ch * row + ch / 2f;
+            if (cell.optInt("t", 0) == 1) cv.drawCircle(cx, cy - 4f, Math.min(cw, ch) * 0.38f, ring);
+            cv.drawText(cell.optString("n", ""), cx, cy + 4f, cell.optInt("c", 1) == 1 ? num : dim);
+            int d = cell.optInt("k", 0);
+            for (int j = 0; j < d; j++) cv.drawCircle(cx + (j - (d - 1) / 2f) * 10f, cy + ch * 0.34f, 3.5f, dot);
+        }
+        return bm;
+    }
+
+    /* نوار هفته‌ی جاری */
+    static Bitmap week(JSONObject o, int w, int h) {
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        JSONArray wk = o.optJSONArray("wk");
+        if (wk == null) return bm;
+        float cw = (float) w / 7f;
+        Paint head = tp("#8AB4FF", 24f), num = tp("#FFFFFF", 34f), dot = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(Color.parseColor("#8AB4FF"));
+        ring.setColor(Color.parseColor("#3B6CF6"));
+        for (int i = 0; i < 7 && i < wk.length(); i++) {
+            JSONObject d = wk.optJSONObject(i);
+            if (d == null) continue;
+            float cx = cw * i + cw / 2f;
+            cv.drawText(d.optString("l", ""), cx, 34f, head);
+            if (d.optInt("t", 0) == 1) cv.drawCircle(cx, 98f, 34f, ring);
+            cv.drawText(d.optString("n", ""), cx, 110f, num);
+            int k = d.optInt("k", 0);
+            for (int j = 0; j < k; j++) cv.drawCircle(cx + (j - (k - 1) / 2f) * 14f, 160f, 5f, dot);
+        }
+        return bm;
+    }
+
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class, DaniWidgetAd.class, DaniWidgetSt.class, DaniWidgetUn.class};
-        for (int t = 0; t < 7; t++) {
+        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class, DaniWidgetAd.class, DaniWidgetSt.class, DaniWidgetUn.class, DaniWidgetMo.class, DaniWidgetWk.class};
+        for (int t = 0; t < 9; t++) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, cl[t]));
             for (int id : ids) m.updateAppWidget(id, build(c, t));
         }

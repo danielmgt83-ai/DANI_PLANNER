@@ -36,7 +36,7 @@ public class DaniListService extends RemoteViewsService {
         private void load() {
             try {
                 SharedPreferences sp = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
-                JSONArray a = new JSONObject(sp.getString("wx", "{}")).optJSONArray("ls" + mode);
+                JSONArray a = new JSONObject(sp.getString("wx", "{}")).optJSONArray("ls" + (mode == 3 ? 0 : mode));
                 items = a != null ? a : new JSONArray();
             } catch (Exception e) { items = new JSONArray(); }
         }
@@ -60,7 +60,7 @@ public class DaniListService extends RemoteViewsService {
             }
             boolean done = o.optInt("x", 0) == 1;
             String t = o.optString("t", "");
-            rv.setTextViewText(tt, (mode == 0 ? (done ? "✅ " : "⬜ ") : "") + t);
+            rv.setTextViewText(tt, (mode == 0 || mode == 3 ? (done ? "✅ " : "⬜ ") : "") + t);
             rv.setTextColor(tt, done ? Color.parseColor("#7F8AB8") : Color.WHITE);
             String time = o.optString("tm", "");
             rv.setTextViewText(tm, time);
@@ -68,7 +68,7 @@ public class DaniListService extends RemoteViewsService {
             rv.setViewVisibility(bar, View.VISIBLE);
             try { rv.setInt(bar, "setBackgroundColor", Color.parseColor(o.optString("c", "#438DF5"))); } catch (Exception ignored) { }
             Intent fill = new Intent();
-            if (mode == 0) fill.putExtra("q", "pl:" + o.optString("d") + ":" + o.optString("i") + ":" + (done ? "0" : "1"));
+            if (mode == 0 || mode == 3) fill.putExtra("q", "pl:" + o.optString("d") + ":" + o.optString("i") + ":" + (done ? "0" : "1"));
             rv.setOnClickFillInIntent(row, fill);
             return rv;
         }

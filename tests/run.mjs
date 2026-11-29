@@ -1076,10 +1076,10 @@ await test('v198: داده‌ی ویجت — اسم کارها، آمار ۷ ر�
  o.st=Array.isArray(x.st)&&x.st.length===7&&x.st[6]===2&&x.stl.length===7;o.sd=!!x.sd;o.un=/[1۱]/.test(x.un||'');o.ad=!!x.adl&&!!x.t_ad&&!!x.t_st;
  return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 await test('v198: فایل‌های ویجت بومی کامل‌اند (پیش‌نمایش، توضیح، ثبت در مانیفست)',async pg=>{const fs=await import('node:fs');const R='../android-shell/';const bad=[];
- for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un','l0','l1','l2'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
+ for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un','l0','l1','l2','mo','wk','l3'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
  const ap=fs.readFileSync(R+'apply.mjs','utf8'),st=fs.readFileSync(R+'res/values/dani_strings.xml','utf8');
- for(const n of ['Ad','St','Un','L','L0','L1','L2']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
- for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un','dani_wl0','dani_wl1','dani_wl2']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
+ for(const n of ['Ad','St','Un','L','L0','L1','L2','L3','Mo','Wk']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
+ for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un','dani_wl0','dani_wl1','dani_wl2','dani_wl3','dani_wx_mo','dani_wx_wk']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
  for(const f of fs.readdirSync(R+'res/xml').filter(f=>/_info/.test(f))){const s=fs.readFileSync(R+'res/xml/'+f,'utf8');if(!/previewImage/.test(s)||!/android:description/.test(s))bad.push(f)}
  if(bad.length)throw new Error('FAIL '+bad.join(','))});
 await test('v199: داده‌ی ویجت‌های لیستی (کارهای امروز/خط زمانی/هفته) + تیک از ویجت',async pg=>{const r=await pg.evaluate(async()=>{const o={};let got=null;
@@ -1094,5 +1094,14 @@ await test('v199: داده‌ی ویجت‌های لیستی (کارهای ام�
  o.t=!!x.t_l0&&!!x.t_l1&&!!x.t_l2;
  await new Promise(r=>setTimeout(r,3600));
  o.tick=db.plans[td].find(p=>p.id==='pp1').status==='done';return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v200: داده‌ی ماه و نوار هفته برای ویجت (شمسی/میلادی)',async pg=>{const r=await pg.evaluate(async()=>{const o={};let got=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetSet:a=>{got=a},widgetPop:async()=>({q:'[]'}),liveStart(){},liveStop(){},pinSet(){},addListener(){}}}};
+ const td=todayISO(),aid=db.acts[0]&&db.acts[0].id;db.plans[td]=[{id:'m1',actId:aid,start:'09:00',status:'todo'},{id:'m2',actId:aid,start:'10:00',status:'todo'}];
+ const run=()=>{got=null;window.daniLiveSync.widgetSync();return got&&got.wx?JSON.parse(got.wx):{}};
+ db.set.cal='j';let x=run();o.j_cells=x.mo&&x.mo.cells.length===42&&x.mo.cells.filter(c=>c.t===1).length===1&&x.mo.wl[0]==='ش';o.j_cur=x.mo.cells.filter(c=>c.c===1).length>=29&&x.mo.cells.filter(c=>c.c===1).length<=31;
+ o.j_first=x.mo.cells[0].n!==undefined;o.j_title=/\d|[۰-۹]/.test(x.mo.t);o.j_dots=x.mo.cells.find(c=>c.t===1).k===2;
+ o.wk=x.wk&&x.wk.length===7&&x.wk.filter(d=>d.t===1).length===1&&x.wk.find(d=>d.t===1).k===2;
+ db.set.cal='g';x=run();o.g_cells=x.mo&&x.mo.cells.length===42&&x.mo.cells.filter(c=>c.t===1).length===1&&x.mo.cells.filter(c=>c.c===1).length>=28;o.g_wl=x.mo.wl.length===7;
+ db.set.cal='j';o.t=!!x.t_mo&&!!x.t_wk&&!!x.t_l3;return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

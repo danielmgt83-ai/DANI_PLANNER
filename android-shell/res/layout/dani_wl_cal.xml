@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wl_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/dani_widget_bg">
+<TextView android:id="@+id/wl_t" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#B8C2E6" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+<ImageView android:id="@+id/wl_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" android:scaleType="fitCenter" />
+<ListView android:id="@+id/wl_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" />
+<TextView android:id="@+id/wl_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:gravity="center" android:text="—" android:textColor="#7F8AB8" android:textSize="13sp" />
+</LinearLayout>

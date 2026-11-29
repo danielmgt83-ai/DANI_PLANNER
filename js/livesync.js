@@ -95,6 +95,15 @@ function widgetSync(){
     o.ls1=(db.plans[t]||[]).filter(p=>p.start).map(p=>mk(t,p)).sort(srt).map(x=>Object.assign(x,{tm:x.tm+(x.te?'–'+x.te:'')})).slice(0,40);
     const wkl=[];for(let i=0;i<7&&wkl.length<60;i++){const d=addD(t,i),L=(db.plans[d]||[]).map(p=>mk(d,p)).sort(srt);wkl.push({k:'h',t:(i===0?T('امروز','Today'):i===1?T('فردا','Tomorrow'):'')+(i<2?' · ':'')+fmtD(d)});if(L.length)L.slice(0,6).forEach(x=>wkl.push(x));else wkl.push({k:'e',t:T('بدون برنامه','Nothing planned')})}
     o.ls2=wkl;o.t_l0='Tasks · '+T('کارهای امروز','Today');o.t_l1='Timeline · '+T('خط زمانی امروز','Day timeline');o.t_l2='Week · '+T('هفته‌ی پیش‌رو','Next 7 days');
+    /* v200: ماه و نوار هفته (تقویم طبق تنظیمات: شمسی/میلادی) */
+    const gcal=db.set.cal==='g',en=LANGEN(),wl=gcal?(en?['M','T','W','T','F','S','S']:['د','س','چ','پ','ج','ش','ی']):['ش','ی','د','س','چ','پ','ج'];
+    const wsOff=d=>{const g=P(d).getDay();return gcal?(g+6)%7:(g+1)%7};
+    const dnum=d=>gcal?P(d).getDate():J(d)[2],pc=d=>Math.min(3,(db.plans[d]||[]).length);
+    let first,mt,curM;if(gcal){const n=P(t);first=iso(new Date(n.getFullYear(),n.getMonth(),1,12));curM=n.getMonth();mt=(en?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][curM]:fa(String(n.getMonth()+1))+'/')+' '+(en?n.getFullYear():fa(String(n.getFullYear())))}
+    else{const[jy,jm]=J(t),g=j2g(jy,jm,1);first=iso(new Date(g[0],g[1]-1,g[2],12));curM=jm;mt=JM[jm-1]+' '+fa(String(jy))}
+    const s0=addD(first,-wsOff(first)),cells=[];for(let k=0;k<42;k++){const d=addD(s0,k),m=gcal?P(d).getMonth():J(d)[1];cells.push({n:fa(String(dnum(d))),c:m===curM?1:0,t:d===t?1:0,k:pc(d)})}
+    o.mo={t:mt,wl,cells};const ws=addD(t,-wsOff(t));o.wk=[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i);return{l:wl[i],n:fa(String(dnum(d))),t:d===t?1:0,k:pc(d)}});
+    o.t_mo='Month · '+mt;o.t_wk='Week · '+T('هفته‌ی جاری','This week');o.t_l3='Calendar · '+mt;
     wx=JSON.stringify(o)}catch(e){}
   const sig=l1+'|'+l2+'|'+l3+'|'+hb+'|'+dn+du+dt+dc+qt+qp+nx+sk+'|'+wx;if(sig===wsig)return;wsig=sig;
   try{D.widgetSet({l1,l2,l3,hb,dn,du,dt,dc,qt,qp,nx,sk,wx})}catch(e){}

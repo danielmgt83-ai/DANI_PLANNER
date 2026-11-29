@@ -59,7 +59,7 @@ function android() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, 'capacitor.config.json'), 'utf8'));
   const javaDir = path.join(app, 'java', ...String(cfg.appId).split('.'));
   fs.mkdirSync(javaDir, { recursive: true });
-  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
+  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
     let src = fs.readFileSync(path.join(here, 'native', f), 'utf8');
     src = src.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
     fs.writeFileSync(path.join(javaDir, f), src);
@@ -121,6 +121,16 @@ function android() {
       '        </receiver>\n';
     x = x.replace('</application>', mkl('DaniWidgetL0', 'dani_wl0_info') + mkl('DaniWidgetL1', 'dani_wl1_info') + mkl('DaniWidgetL2', 'dani_wl2_info') +
       '        <service android:name=".DaniListService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />\n    </application>');
+    fs.writeFileSync(mf, x);
+  }
+  // v200: ماه، نوار هفته، تقویم + کارها
+  x = fs.readFileSync(mf, 'utf8');
+  if (!x.includes('.DaniWidgetMo')) {
+    const mkm = (n, xml) => '        <receiver android:name=".' + n + '" android:exported="false" android:label="@string/' + xml.replace('_info', '') + '_l">\n' +
+      '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
+      '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/' + xml + '" />\n' +
+      '        </receiver>\n';
+    x = x.replace('</application>', mkm('DaniWidgetMo', 'dani_wx_mo_info') + mkm('DaniWidgetWk', 'dani_wx_wk_info') + mkm('DaniWidgetL3', 'dani_wl3_info') + '    </application>');
     fs.writeFileSync(mf, x);
   }
   // پنل سریع پین‌شده (v92): گیرنده‌ی دکمه‌ها و پنجره‌ی انتخاب فعالیت

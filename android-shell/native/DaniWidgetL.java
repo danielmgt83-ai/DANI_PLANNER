@@ -43,10 +43,15 @@ public class DaniWidgetL extends AppWidgetProvider {
     }
 
     static RemoteViews build(Context c, int mode, int wid) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), rid(c, "dani_wl", "layout"));
+        RemoteViews v = new RemoteViews(c.getPackageName(), rid(c, mode == 3 ? "dani_wl_cal" : "dani_wl", "layout"));
         SharedPreferences sp = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
         String title = "";
-        try { title = new JSONObject(sp.getString("wx", "{}")).optString("t_l" + mode, ""); } catch (Exception ignored) { }
+        JSONObject wxo = new JSONObject();
+        try { wxo = new JSONObject(sp.getString("wx", "{}")); title = wxo.optString("t_l" + mode, ""); } catch (Exception ignored) { }
+        if (mode == 3) {
+            int iid = rid(c, "wl_img", "id");
+            if (iid != 0) { try { v.setImageViewBitmap(iid, DaniWidgetX.month(wxo, 560, 440)); } catch (Throwable ignored) { } }
+        }
         int tid = rid(c, "wl_t", "id"), lid = rid(c, "wl_list", "id"), eid = rid(c, "wl_empty", "id");
         v.setTextViewText(tid, title);
         Intent si = new Intent(c, DaniListService.class);
@@ -56,7 +61,7 @@ public class DaniWidgetL extends AppWidgetProvider {
         v.setRemoteAdapter(lid, si);
         v.setEmptyView(lid, eid);
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-        if (mode == 0) {
+        if (mode == 0 || mode == 3) {
             Intent tpl = new Intent(c, DaniWidgetAction.class);
             tpl.setAction("dani.widget.q");
             v.setPendingIntentTemplate(lid, PendingIntent.getBroadcast(c, 7770 + mode, tpl, flags(true)));
@@ -69,8 +74,8 @@ public class DaniWidgetL extends AppWidgetProvider {
 
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] cl = {DaniWidgetL0.class, DaniWidgetL1.class, DaniWidgetL2.class};
-        for (int t = 0; t < 3; t++) {
+        Class<?>[] cl = {DaniWidgetL0.class, DaniWidgetL1.class, DaniWidgetL2.class, DaniWidgetL3.class};
+        for (int t = 0; t < 4; t++) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, cl[t]));
             if (ids != null) for (int id : ids) push(c, m, t, id);
         }
