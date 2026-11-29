@@ -202,7 +202,8 @@ function tex2mml(src,display){
     flush();
     if(R.length>1&&R[R.length-1].length===1&&R[R.length-1][0]==='<mrow></mrow>')R.pop();
     return R}
-  const tbl=(R,al)=>'<mtable'+(al?' columnalign="'+al+'"':'')+' rowspacing="0.5em">'+R.map(r=>'<mtr>'+r.map(c=>'<mtd>'+c+'</mtd>').join('')+'</mtr>').join('')+'</mtable>';
+  const tbl=(R,al)=>{const A=al?al.split(' '):[];/* v196: Chromium ویژگی columnalign را نمی‌شناسد؛ تراز ستون‌ها (= زیر هم) با CSS */
+    return'<mtable'+(al?' columnalign="'+al+'" class="mal"':'')+' rowspacing="0.5em">'+R.map(r=>'<mtr>'+r.map((c,j)=>'<mtd'+(A.length&&A[j%A.length]!=='center'?' style="text-align:-webkit-'+A[j%A.length]+'"':'')+'>'+c+'</mtd>').join('')+'</mtr>').join('')+'</mtable>'};
   function atom(single){
     const t=T[i++];if(!t)throw new Error('عبارت ناقص');
     if(t.t==='txt'){const v=t.v;
@@ -1603,7 +1604,7 @@ const CSS=`.crs-pass{border:1px solid var(--b);border-inline-start:4px solid #0e
 .crs-ds{margin:6px 0;padding-inline-start:1.6em}.crs-trap{background:#f59e0b22;border-radius:8px;padding:6px 10px;margin:6px 0}.crs-hints{margin:8px 0}.crs-hint{background:#0ea5e922;border-radius:8px;padding:6px 10px;margin:4px 0}.crs-plc{display:flex;flex-wrap:wrap;gap:8px}.crs-plc .crs-ch{flex:0 0 auto;min-width:64px;justify-content:center}
 .crs-lesson{--m:1}.crs-body p,.crs-lesson p{margin:.5em 0}
 .crs-math{overflow-x:auto;overflow-y:hidden;padding:8px 4px;margin:8px 0;font-size:calc(1.2em*var(--crs-mz,1));direction:ltr;text-align:center;max-width:100%;-webkit-overflow-scrolling:touch;border-radius:8px}
-.crs-math:focus{outline:2px solid var(--ac)}.crs-math math{font-size:inherit}.crs-im math{font-size:calc(1.08em*var(--crs-mz,1))}
+.crs-math mtable.mal>mtr>mtd{padding-inline:.12em}.crs-math:focus{outline:2px solid var(--ac)}.crs-math math{font-size:inherit}.crs-im math{font-size:calc(1.08em*var(--crs-mz,1))}
 .crs-im{unicode-bidi:isolate}.crs-call{border:1px solid var(--b);border-inline-start:4px solid var(--ac);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--c)}
 .crs-warning,.crs-pitfall{border-inline-start-color:#dc2626}.crs-tip,.crs-summary{border-inline-start-color:#16a34a}.crs-def,.crs-rule,.crs-theorem{border-inline-start-color:#7c3aed}.crs-quote{border-inline-start-color:#64748b;font-style:italic}
 .crs-ct{font-weight:700;margin-bottom:4px}.crs-ex{border:1px dashed var(--ac);border-radius:12px;padding:10px 12px;margin:12px 0}
