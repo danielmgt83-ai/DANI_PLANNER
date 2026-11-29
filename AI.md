@@ -698,3 +698,4 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v188) review2.js: statusCard/bucket (n,l,r,m,z)، scope ids؛ cards2.js/dani.css: .c2pin sticky.
 (v189) review2.js: statusInline جای c2cnt؛ scopeCard جمع‌شونده (SC.sc).
 (v190) review2.js: scopeFull ساده؛ بسته‌های پیشنهادی (reviewGroups) از UI حذف؛ پک ۱٫۱۴.
+(v191) courses.js: stepOrder، CR.tools (⚙)، crs-cont؛ acd4.js: lessonExtra/lessonCards(tools).
