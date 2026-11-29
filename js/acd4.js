@@ -103,12 +103,10 @@ function tree(){const C=CRs();if(!C)return'';const cs=C.cache.courses,used=new S
 /* ---- داخل دوره/مبحث ---- */
 function chapterInfo(cid,ch,ls){const st=stat(cid,new Set(ls.map(l=>l.id)));return'<div class="m" style="margin:4px 0">'+chip(st.p)+' '+F(st.total)+' '+T('سؤال','questions')+'</div>'}
 function lessonChip(l){const st=stat(l.courseId,new Set([l.id])),n=cardsOf(c=>c.lid===l.id).length,aid=l.role==='aid'?' <span class="m" title="'+T('فقط برای فهم؛ سؤال و کارت ندارد','Understanding only; no questions or cards')+'">💡 '+T('کمکی','aid')+'</span>':'';if(st.p==null&&!n)return aid;return' <span class="m">'+(st.p==null?'':chip(st.p))+(n?' 🃏'+F(n):'')+'</span>'+aid}
-function lessonCards(l){const cs=cardsOf(c=>c.lid===l.id),t=todayISO(),due=cs.filter(c=>c.due<=t).length;
- return(cs.length?'<div class="c a4self" style="border:1px dashed var(--ac,#7db0ff)"><h3>'+window.daniH('🧪','خودت را بسنج','Test yourself')+'</h3><p class="m">'+T('بدون نگاه‌کردن به درس بگو؛ بعد پاسخ را ببین و خودت نمره بده.','Answer without looking at the lesson, then check and rate yourself.')+' ('+F(cs.length)+' '+T('کارت','cards')+')</p><button class="p" data-a="rv_self" data-l="'+E(l.id)+'">▶ '+T('شروع','Start')+'</button></div>':'')+'<div class="c a4cards"><h3>'+T('فلش‌کارت‌های این مبحث','Flashcards of this topic')+'</h3>'
-  +'<div class="m">'+F(cs.length)+' '+T('کارت','cards')+(due?' · <b>'+F(due)+'</b> '+T('برای مرور امروز','due today'):'')+'</div>'
+function lessonCards(l,tools){const cs=cardsOf(c=>c.lid===l.id),t=todayISO(),due=cs.filter(c=>c.due<=t).length;
+ return(cs.length?'<div class="c a4self" style="border:1px dashed var(--ac,#7db0ff)"><h3>'+window.daniH('🧪','خودت را بسنج','Test yourself')+'</h3><p class="m">'+T('بدون نگاه‌کردن به درس بگو؛ بعد پاسخ را ببین و خودت نمره بده.','Answer without looking at the lesson, then check and rate yourself.')+' ('+F(cs.length)+' '+T('کارت','cards')+')</p><button class="p" data-a="rv_self" data-l="'+E(l.id)+'">▶ '+T('شروع','Start')+'</button></div>':'')+((cs.length||tools)?'<details class="c a4cards"><summary>🃏 '+T('فلش‌کارت‌های این مبحث','Flashcards of this topic')+' · '+F(cs.length)+(due?' · <b>'+F(due)+'</b> '+T('برای مرور امروز','due today'):'')+'</summary>'
   +(cs.length?cs.slice(0,30).map(c=>'<div class="cwr"><span dir="auto"><b>'+E(S_(c.q,100))+'</b> <span class="m">'+E(S_(c.a,120))+'</span></span><button class="d" data-a="acd4_delc" data-id="'+E(c.id)+'">✕</button></div>').join(''):'')
-  +'<label>'+T('افزودن گروهی (هر خط: پرسش | پاسخ)','Add cards (one per line: question | answer)')+'</label><textarea id="a4-b" rows="3" dir="auto" placeholder="ephemeral | زودگذر"></textarea>'
-  +'<div class="row"><button class="p" data-a="acd4_addc" data-l="'+E(l.id)+'">'+T('افزودن کارت‌ها','Add cards')+'</button>'+'</div></div>'}
+  +(tools?'<label>'+T('افزودن گروهی (هر خط: پرسش | پاسخ)','Add cards (one per line: question | answer)')+'</label><textarea id="a4-b" rows="3" dir="auto" placeholder="ephemeral | زودگذر"></textarea><div class="row"><button class="p" data-a="acd4_addc" data-l="'+E(l.id)+'">'+T('افزودن کارت‌ها','Add cards')+'</button></div>':'')+'</details>':'')}
 
 /* ---- رویدادها ---- */
 const rr=()=>{try{render()}catch(e){console.error(e)}};
@@ -183,9 +181,10 @@ function courseTabs(c){const t=ui.ct[c.id]||'ch',cnt={fm:fbItems(c).length,cd:ca
  const f={fm:formulaBook,cd:courseCards,er:courseErrors,bm:courseBm,ex:courseExam,pt:pathsTab}[t];return{bar:bar.replace(/<\/div><\/div>$/,'</div>'+cfg+'</div>'),body:f?f(c):null}}
 function crumb(l){const C=CRq(),c=C.ix.courses.get(l.courseId),col=cols().find(k=>k.cids.includes(l.courseId)),ch=c&&c.chapters.find(x=>x.id===l.chapterId);
  return'<div class="m a4cr" dir="auto">'+[col&&col.title,c&&c.title,ch&&ch.title,l.title].filter(Boolean).map(E).join(' › ')+'</div>'}
-function lessonExtra(l){const C=CRq(),er=C.cache.errors.filter(e=>{const q=C.ix.questions.get(e.qid);return q&&(q.lessonIds||[]).includes(l.id)}),op=er.filter(e=>!e.resolved).length,c=C.ix.courses.get(l.courseId),nf=fbItems(c).filter(x=>x.l.id===l.id).length;
- if(!er.length&&!nf)return builder(l)+manage(l);
- return builder(l)+manage(l)+'<div class="c"><div class="row">'+(nf?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="fm">📐 '+F(nf)+' '+T('فرمول در این مبحث','formulas here')+'</button>':'')+(er.length?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="er">⚠ '+F(op)+' '+T('اشتباه باز از','open mistakes of')+' '+F(er.length)+'</button>':'')+'</div></div>'}
+function lessonExtra(l,tools){const C=CRq(),er=C.cache.errors.filter(e=>{const q=C.ix.questions.get(e.qid);return q&&(q.lessonIds||[]).includes(l.id)}),op=er.filter(e=>!e.resolved).length,c=C.ix.courses.get(l.courseId),nf=fbItems(c).filter(x=>x.l.id===l.id).length;
+ const bm=tools?builder(l)+manage(l):'';
+ if(!er.length&&!nf)return bm;
+ return bm+'<div class="c"><div class="row">'+(nf?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="fm">📐 '+F(nf)+' '+T('فرمول در این مبحث','formulas here')+'</button>':'')+(er.length?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="er">⚠ '+F(op)+' '+T('اشتباه باز از','open mistakes of')+' '+F(er.length)+'</button>':'')+'</div></div>'}
 function myLinks(){let h='';try{h=_acdRes()}catch(e){return''}
  return'<details class="c"><summary><b>🔗 '+T('لینک‌ها و منابع شخصی من','My personal links')+'</b></summary><p class="m">'+T('جای لینک و فایل‌هایی که خودت جمع می‌کنی (ویدیوی استاد، PDF، سایت). چیزی از دوره‌ها در این بخش نیست.','Your own links/files (videos, PDFs, sites). Course material is not here.')+'</p>'+h+'</details>'}
 function askPlace(cid){const C=CRq(),c=C&&C.ix.courses.get(cid);if(!c)return;const l=cols();
