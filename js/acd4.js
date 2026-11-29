@@ -147,8 +147,9 @@ function lk(l,txt){return'<a data-a="crs_open" data-c="'+E(l.courseId)+'" data-l
 const qText=q=>typeof q.stem==='string'?q.stem:(Array.isArray(q.stem)?q.stem.map(b=>b&&b.text||'').join(' '):'');
 function fbItems(c){const a=API(),out=[],walk=(arr,l)=>{(arr||[]).forEach(b=>{if(!b||typeof b!=='object')return;if(['formula','rule','theorem','def'].indexOf(b.type)>=0)out.push({b,l});if(Array.isArray(b.blocks))walk(b.blocks,l);if(Array.isArray(b.items))b.items.forEach(i=>i&&Array.isArray(i.blocks)&&walk(i.blocks,l))})};a.lessonsOf(c.id).forEach(l=>walk(l.blocks,l));return out}
 const FT=[['all','همه','All'],['formula','فرمول','Formula'],['rule','قاعده','Rule'],['theorem','قضیه','Theorem'],['def','تعریف','Definition']];
-function formulaBook(c){const a=API(),C=CRq(),all=fbItems(c),f=ui.ft||'all',lim=ui.fn||30,list=all.filter(x=>f==='all'||x.b.type===f);
+function formulaBook(c){const a=API(),C=CRq(),all0=fbItems(c),all=all0.filter(x=>ui.ffl?x.l.id===ui.ffl:(ui.ffc?x.l.chapterId===ui.ffc:true)),f=ui.ft||'all',lim=ui.fn||30,list=all.filter(x=>f==='all'||x.b.type===f);
  let h='<div class="c"><h3>📐 '+T('دفترچه فرمول','Formula notebook')+'</h3><p class="m">'+T('همه‌ی فرمول، قاعده، قضیه و تعریف‌های این درس از متن تدریس جمع شده. روی «تدریس کامل» بزن تا همان مبحث و مثال‌ها باز شود؛ «تمرین» سؤال‌های همان مبحث را می‌آورد.','All formulas/rules/theorems/definitions of this subject, collected from the teaching. “Teaching” opens the topic; “Practice” its questions.')+'</p>'
+  +(ui.ffl?'<div class="row np"><span class="badge" dir="auto">'+T('فقط این مبحث:','Only this topic:')+' '+E((C.ix.lessons.get(ui.ffl)||{}).title||'')+'</span><button class="chip sm" data-a="acd4_ffx">✕ '+T('همه‌ی مبحث‌ها','All topics')+'</button></div>':((c.chapters||[]).length>1?'<div class="mrow"><button class="chip sm '+(!ui.ffc?'on':'')+'" data-a="acd4_ffc" data-k="">'+T('همه‌ی فصل‌ها','All chapters')+'</button>'+c.chapters.filter(k=>all0.some(x=>x.l.chapterId===k.id)).map(k=>'<button class="chip sm '+(ui.ffc===k.id?'on':'')+'" data-a="acd4_ffc" data-k="'+E(k.id)+'" dir="auto">'+E(k.title)+'</button>').join('')+'</div>':''))
   +'<div class="mrow">'+FT.map(x=>'<button class="chip sm '+(f===x[0]?'on':'')+'" data-a="acd4_ft" data-k="'+x[0]+'">'+T(x[1],x[2])+' ('+F(all.filter(y=>x[0]==='all'||y.b.type===x[0]).length)+')</button>').join('')+'</div></div>';
  if(!list.length)return h+'<div class="c"><p class="m">'+T('هنوز فرمولی در متن درس‌ها نیست. از هوش مصنوعی بخواه درس‌ها را با بلوک formula/rule/theorem بسازد.','No formulas yet.')+'</p></div>';
  list.slice(0,lim).forEach(x=>{const l=x.l,ch=(c.chapters||[]).find(k=>k.id===l.chapterId),pg=x.b.page||(x.b.source&&x.b.source.page)||(l.sourceRef&&l.sourceRef.page),nq=a.questionsOf(c.id).filter(q=>q.lessonIds.includes(l.id)).length,nc=cardsOf(k=>k.lid===l.id).length;
@@ -184,7 +185,7 @@ function crumb(l){const C=CRq(),c=C.ix.courses.get(l.courseId),col=cols().find(k
 function lessonExtra(l,tools){const C=CRq(),er=C.cache.errors.filter(e=>{const q=C.ix.questions.get(e.qid);return q&&(q.lessonIds||[]).includes(l.id)}),op=er.filter(e=>!e.resolved).length,c=C.ix.courses.get(l.courseId),nf=fbItems(c).filter(x=>x.l.id===l.id).length;
  const bm=tools?builder(l)+manage(l):'';
  if(!er.length&&!nf)return bm;
- return bm+'<div class="c"><div class="row">'+(nf?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="fm">📐 '+F(nf)+' '+T('فرمول در این مبحث','formulas here')+'</button>':'')+(er.length?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="er">⚠ '+F(op)+' '+T('اشتباه باز از','open mistakes of')+' '+F(er.length)+'</button>':'')+'</div></div>'}
+ return bm+'<div class="c"><div class="row">'+(nf?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-l="'+E(l.id)+'" data-k="fm">📐 '+F(nf)+' '+T('فرمول در این مبحث','formulas here')+'</button>':'')+(er.length?'<button class="chip" data-a="acd4_goct" data-c="'+E(l.courseId)+'" data-k="er">⚠ '+F(op)+' '+T('اشتباه باز از','open mistakes of')+' '+F(er.length)+'</button>':'')+'</div></div>'}
 function myLinks(){let h='';try{h=_acdRes()}catch(e){return''}
  return'<details class="c"><summary><b>🔗 '+T('لینک‌ها و منابع شخصی من','My personal links')+'</b></summary><p class="m">'+T('جای لینک و فایل‌هایی که خودت جمع می‌کنی (ویدیوی استاد، PDF، سایت). چیزی از دوره‌ها در این بخش نیست.','Your own links/files (videos, PDFs, sites). Course material is not here.')+'</p>'+h+'</details>'}
 function askPlace(cid){const C=CRq(),c=C&&C.ix.courses.get(cid);if(!c)return;const l=cols();
@@ -205,8 +206,10 @@ function zipCards(cid,list,rgl){const C=CRq(),A=zAX(),c=C.ix.courses.get(cid),t=
   const o=A.cards.find(x=>x.fid===fid);if(o){o.q=q;o.a=a;if(f.x)o.x=S_(String(f.x),200);WK.forEach(k=>delete o[k]);Object.assign(o,wf(f));if(lid)o.lid=lid;const g0=gOf(f);if(g0&&g0.length)o.g=g0;else delete o.g;u++;return}
   if(A.cards.length>=6000)return;A.cards.push({id:'c'+uid(),fid,deck:S_((c?c.title:cid)+(l?' › '+l.title:''),60),cid,lid,q,a,x:f.x?S_(String(f.x),200):undefined,g:(gOf(f)&&gOf(f).length)?gOf(f):undefined,...wf(f),ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''});n++});
  if(n||u){zcommit();toast(F(n)+' '+T('فلش‌کارت از فایل درس اضافه شد','flashcards added from the course file')+(u?' · '+F(u)+' '+T('به‌روز','updated'):''))}}
-H.acd4_ct=e=>{ui.ct[e.dataset.c]=e.dataset.k;rr()};
-H.acd4_goct=e=>{ui.ct[e.dataset.c]=e.dataset.k;const C=CRq();C.lessonId='';C.courseId=e.dataset.c;rr();window.scrollTo(0,0)};
+H.acd4_ct=e=>{ui.ct[e.dataset.c]=e.dataset.k;if(e.dataset.k==='fm'){ui.ffl='';ui.ffc=''}rr()};
+H.acd4_goct=e=>{try{daniCourses.nav.push()}catch(x){}ui.ct[e.dataset.c]=e.dataset.k;if(e.dataset.l)ui.ffl=e.dataset.l;else ui.ffl='';ui.ffc='';ui.ft='all';const C=CRq();C.lessonId='';C.courseId=e.dataset.c;rr();window.scrollTo(0,0)};
+H.acd4_ffx=()=>{ui.ffl='';ui.fn=30;rr()};
+H.acd4_ffc=e=>{ui.ffc=e.dataset.k||'';ui.ffl='';ui.fn=30;rr()};
 H.acd4_ft=e=>{ui.ft=e.dataset.k;ui.fn=30;rr()};
 H.acd4_fn=()=>{ui.fn=(ui.fn||30)+40;rr()};
 H.acd4_exam=e=>{const C=CRq();C.setup={courseId:e.dataset.c};try{H.acd3_go({dataset:{k:'quiz'}})}catch(x){rr()}};

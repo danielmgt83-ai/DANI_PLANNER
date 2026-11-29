@@ -1437,12 +1437,25 @@ function body(){
 const hh=(n,f)=>{H['crs_'+n]=el=>{try{const r=f(el);if(r&&r.catch)r.catch(e=>{console.error(e);msg('err',E_(storeErr(e)));CR.busy='';rerender()})}catch(e){console.error(e);toast('خطا: '+e.message,1)}}};
 hh('cview',el=>{CR.cv=CR.cv||{};CR.cv[el.dataset.c]=el.dataset.v==='ch'?'ch':'ses';try{localStorage.setItem('crs_cv',JSON.stringify(CR.cv))}catch(e){}rerender()});
 const goTab=k=>{stopStudy();if(CR.tab==='quiz'&&CR.quiz&&k!=='quiz')leaveQuiz();CR.tab=k;CR.msg=null;rerender();window.scrollTo(0,0)};
-hh('tab',el=>{const k=el.dataset.k;if(k==='quiz'&&CR.quiz){CR.tab='quiz';rerender();return}if(k!=='quiz')CR.keyId=k==='quiz'?CR.keyId:'';goTab(k)});
+/* v192: «برگشت به همان جا» — پشته‌ی بازگشت + دکمه‌ی برگشت گوشی */
+const NAV={n:0,ign:0,push(){if(CR.tab!=='courses'&&CR.tab!==undefined&&zMS.acd.tab==='courses')return;CR.stack=CR.stack||[];CR.stack.push({zt:zMS.acd.tab,tab:CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
+ mark(){try{history.pushState({dn:1},'');NAV.n++}catch(e){}},
+ pop(){if(NAV.n>0){NAV.n--;NAV.ign++;try{history.back()}catch(e){NAV.ign--}}},
+ restore(st){if(CR.quiz){try{leaveQuiz()}catch(e){}clearInterval(CR.tmr);CR.quiz=null}stopStudy();zMS.acd.tab=st.zt;CR.tab=st.tab;CR.courseId=st.c;CR.lessonId=st.l;CR.keyId='';if(st.l)CR.studyAt=Date.now();rerender();setTimeout(()=>window.scrollTo(0,st.y||0),60)},
+ back(){const st=(CR.stack||[]).pop();if(!st)return false;NAV.restore(st);return true},
+ label(){const st=(CR.stack||[])[(CR.stack||[]).length-1];if(!st)return'';const l=st.l&&CR.ix.lessons.get(st.l),c=st.c&&CR.ix.courses.get(st.c);return l?l.title:(c?c.title:'')}};
+window.addEventListener('popstate',()=>{if(NAV.ign>0){NAV.ign--;return}if(NAV.n<=0)return;NAV.n--;if(typeof page!=='undefined'&&page!=='acd'){NAV.n=0;return}
+  if((CR.stack||[]).length){NAV.restore(CR.stack.pop());return}
+  if(CR.lessonId){stopStudy();CR.lessonId='';rerender();return}
+  if(CR.courseId){CR.courseId='';rerender();return}});
+const retBar=()=>{const t=NAV.label();return(CR.stack&&CR.stack.length)?'<div class="row np crs-ret"><button class="p" data-a="crs_ret">↩ '+TT('برگشت به','Back to')+' <span dir="auto">'+E_(t||TT('جای قبلی','where you were'))+'</span></button></div>':''};
+hh('ret',()=>{if(NAV.back())NAV.pop()});
+hh('tab',el=>{CR.stack=[];const k=el.dataset.k;if(k==='quiz'&&CR.quiz){CR.tab='quiz';rerender();return}if(k!=='quiz')CR.keyId=k==='quiz'?CR.keyId:'';goTab(k)});
 hh('msgx',()=>{CR.msg=null;rerender()});
 hh('retry',()=>{if(IDB.mem&&(CR.cache.courses.length||CR.cache.progress.length)&&!confirm('داده‌ی موقتیِ فعلی (دوره‌ها و پیشرفت) هنگام تلاش مجدد پاک می‌شود. اگر پشتیبان نگرفته‌ای انصراف بده. ادامه؟'))return;CR.err='';IDB.p=null;IDB.mem=false;IDB.memErr=null;Object.keys(MEMDB).forEach(k=>delete MEMDB[k]);CR.assetCourse='';return crLoad().then(rerender)});
-hh('open',el=>{stopStudy();const c=el.dataset.c,l=el.dataset.l;CR.tab='courses';CR.courseId=c;CR.lessonId=l||'';CR.msg=null;
+hh('open',el=>{stopStudy();const c=el.dataset.c,l=el.dataset.l;{const d0=CR.courseId?(CR.lessonId?2:1):0,d1=l?2:1;if(d1>d0)NAV.mark();else if(d1<d0)NAV.pop()}CR.tab='courses';CR.courseId=c;CR.lessonId=l||'';CR.msg=null;
   return crAssets(c).then(()=>{if(l)CR.studyAt=Date.now();rerender();window.scrollTo(0,0)})});
-hh('back',()=>{stopStudy();CR.courseId='';CR.lessonId='';rerender()});
+hh('back',()=>{CR.stack=[];if(CR.courseId)NAV.pop();stopStudy();CR.courseId='';CR.lessonId='';rerender()});
 hh('chtog',el=>{CR.chOpen=CR.chOpen||{};const k=el.dataset.k,c=CR.ix.courses.get(CR.courseId),def=c?c.chapters.length<=3:true;CR.chOpen[k]=!(CR.chOpen[k]!==undefined?CR.chOpen[k]:def);rerender()});
 hh('mz',el=>{CR.mz=Math.min(2,Math.max(.7,+(CR.mz+(+el.dataset.d)*.15).toFixed(2)));try{localStorage.setItem('crs_mz',CR.mz)}catch(e){}rerender()});
 hh('zoom',el=>{const u=assetUrl(el.dataset.p);if(u)modal('<div class="crs-zm"><img src="'+u+'" alt=""></div><div class="row"><button data-a="cl">بستن</button></div>')});
@@ -1456,7 +1469,7 @@ hh('bm',el=>{const k=el.dataset.k,r=el.dataset.r,id='b_'+k+'_'+r;if(CR.quiz)touc
   return(CR.ix.bookmarks.has(id)?delUser('bookmarks',id):putUser('bookmarks',{id,kind:k,refId:r,courseId:q.courseId,at:Date.now()})).then(rerender)});
 hh('note',el=>{const t=document.getElementById('crs-note'),v=t&&t.value.trim();if(!v){toast('متن یادداشت خالی است',1);return}const l=CR.ix.lessons.get(el.dataset.l);return putUser('notes',{id:uid('n_'),courseId:l.courseId,lessonId:l.id,text:v.slice(0,5000),at:Date.now()}).then(()=>{toast('یادداشت ذخیره شد');rerender()})});
 hh('notedel',el=>{if(confirm('این یادداشت حذف شود؟'))return delUser('notes',el.dataset.id).then(rerender)});
-hh('qstart',el=>{const d=el.dataset;return startQuiz({courseId:d.c,scope:d.s,mode:d.m,diffs:d.d?[+d.d]:[1,2,3],count:d.m==='exam'?20:0,timed:false})});
+hh('qstart',el=>{const d=el.dataset;if(CR.tab==='courses')NAV.push();return startQuiz({courseId:d.c,scope:d.s,mode:d.m,diffs:d.d?[+d.d]:[1,2,3],count:d.m==='exam'?20:0,timed:false})});
 hh('resume',el=>resumeQuiz(el.dataset.id));
 hh('abandon',el=>{if(confirm('این آزمون نیمه‌تمام حذف شود؟'))return delUser('attempts',el.dataset.id).then(rerender)});
 hh('errprac',()=>{const cs=[...new Set(CR.cache.errors.filter(e=>!e.resolved).map(e=>e.courseId))];if(!cs.length){toast('اشتباه بازی نیست');return}return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0})});
@@ -1719,11 +1732,11 @@ function mount(){
     return h.replace('<div class="mrow">','<div class="mrow">'+chip)};
   const _pg=PG.acd;
   PG.acd=()=>{
-    if(zMS.acd.tab!=='courses'){if(CR.quiz){leaveQuiz();clearInterval(CR.tmr);CR.quiz=null}stopStudy();return _pg()}
-    return'<div class="c"><h3>'+BH('Academy','آکادمی')+'</h3>'+acdTabs()+'</div>'+crsView()};
+    if(zMS.acd.tab!=='courses'){if(CR.quiz){leaveQuiz();clearInterval(CR.tmr);CR.quiz=null}stopStudy();return retBar()+_pg()}
+    return retBar()+'<div class="c"><h3>'+BH('Academy','آکادمی')+'</h3>'+acdTabs()+'</div>'+crsView()};
   if(!zMS.acd.tab||zMS.acd.tab==='review')zMS.acd.tab='courses'; /* تب پیش‌فرضی که خود پلنر گذاشته (مثلاً learn) تغییر نمی‌کند */
   crLoad().then(()=>{if(inCrs())rerender()});
-  window.daniCourses={catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
+  window.daniCourses={nav:NAV,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
 }
 mount();
 })();

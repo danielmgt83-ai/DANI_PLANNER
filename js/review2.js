@@ -88,7 +88,7 @@ H.rv_unl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();toast(T('مر
 H.rv_g=e=>{setScope('group',e.dataset.c+'|'+e.dataset.g);render()};
 zMA.acd.rvsel=function(_,el){const v=el&&el.value||'';SC.id=v;SC.done=new Set();render()};
 /* از انتهای درس */
-H.rv_self=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;setScope('lesson',l);zcommit();goReview()};
+H.rv_self=e=>{const l=e.dataset.l;if(!l)return;try{daniCourses.nav.push()}catch(x){}unl()[l]=1;setScope('lesson',l);zcommit();goReview()};
 /* خروج از صفحه‌ی آکادمی = برگشت به «همه» */
 {const _r=render;render=function(){try{if(typeof page!=='undefined'&&page!=='acd'&&SC.k!=='all')setScope('all')}catch(e){}return _r.apply(this,arguments)}}
 window.daniReview2={opened,setScope,scope:SC,inGroup,go:goReview,unlock:ids=>{ids.forEach(l=>{unl()[l]=1});zcommit()}};
