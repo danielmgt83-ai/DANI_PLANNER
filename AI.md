@@ -700,3 +700,4 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v190) review2.js: scopeFull ساده؛ بسته‌های پیشنهادی (reviewGroups) از UI حذف؛ پک ۱٫۱۴.
 (v191) courses.js: stepOrder، CR.tools (⚙)، crs-cont؛ acd4.js: lessonExtra/lessonCards(tools).
 (v192) courses.js: NAV/CR.stack/crs_ret؛ acd4.js: ui.ffl/ffc فیلتر فرمول؛ review2 rv_self → nav.push.
+(v193) crs_open از تب دیگر: NAV.push({zt,tab}) + باز شدن در تب دوره‌ها.
