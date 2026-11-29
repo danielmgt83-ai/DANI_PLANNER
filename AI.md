@@ -702,6 +702,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v192) courses.js: NAV/CR.stack/crs_ret؛ acd4.js: ui.ffl/ffc فیلتر فرمول؛ review2 rv_self → nav.push.
 (v193) crs_open از تب دیگر: NAV.push({zt,tab}) + باز شدن در تب دوره‌ها.
 (v200) ویجت تقویم: wx.mo/wk؛ X.month()/week() با Canvas؛ DaniWidgetMo/Wk/L3.
+(v205) courses.js: it.gs «حدسی بود» → errors{gs:1,conf:'guess',due+2}.
 (v204) cards2.js: صدا و سرعت (A.tv/A.tr)؛ DaniNative.ttsVoices + ttsSpeak{voice}.
 (v203) courses.js chTopics(): موضوع‌های ریز هر فصل (details.crs-tp).
 (v202) ویجت مرور/هدف: wx.ar/gp/sty؛ نوع ۱۵/۱۶ در DaniWidgetX؛ ظاهر: db.set.wst {m:dark|glass|clear,a:#hex}.
