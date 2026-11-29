@@ -299,7 +299,7 @@ await test('آکادمی مبحث‌محور v150: مجموعه‌ها، پیش�
  o.free=(html().match(/solo-x/)||[]).length>0&&/بدون مجموعه/.test(html());
  H.acd4_rm({dataset:{k:zAC().cols[0].id,c:'gmat-mba'}});o.rm=zAC().cols[0].cids.length;
  H.acd4_ext({dataset:{v:'0'}});o.ext=JSON.parse(localStorage.getItem('dani_ext_index'))[0].on===false;
- C.tab='courses';C.courseId='toefl-grammar';C.lessonId='zl1';render();o.card=/فلش‌کارت‌های این مبحث/.test(html());
+ C.tab='courses';C.courseId='toefl-grammar';C.lessonId='zl1';C.tools=true;render();o.card=/فلش‌کارت‌های این مبحث/.test(html());
  document.getElementById('a4-b').value='apple | سیب\nbad line\nbook | کتاب';H.acd4_addc({dataset:{l:'zl1'}});
  o.cards=zAX().cards.filter(c=>c.lid==='zl1').length;o.chip=/🃏/.test((C.lessonId='',C.courseId='toefl-grammar',render(),html()));
  C.courseId='';page='home';render();return o});
@@ -350,7 +350,7 @@ await test('آکادمی v153: فصل‌های جدا و بازشونده، تغ
  H.crs_chtog({dataset:{k:'c1'}});h=document.getElementById('pg').innerHTML;o.opened=/مبحث ۱|مبحث 1/.test(h);
  await daniCourses.api.renameItem('ch','rt','c1','مقدمه');await daniCourses.api.renameItem('l','rt','rt-l1','تعریف حد');await daniCourses.api.renameItem('c','rt','rt','ریاضی من');
  render();h=document.getElementById('pg').innerHTML;o.rn=/مقدمه/.test(h)&&/تعریف حد/.test(h)&&/ریاضی من/.test(h)&&zAC().ren.rt.c==='ریاضی من';
- o.bld=/a4b-fq/.test(daniAcd4.lessonExtra(C.ix.lessons.get('rt-l1')));
+ o.bld=/a4b-fq/.test(daniAcd4.lessonExtra(C.ix.lessons.get('rt-l1'),true));
  page='home';render();return o});
  if(r.badges!==4||r.ren<5||!r.closed||!r.opened||!r.rn||!r.bld||!r.click)throw new Error(JSON.stringify(r))});
 
@@ -538,7 +538,7 @@ await test('آکادمی v160: کسر، دلار، SVG، حذف تکی، ادغ�
  C.courseId='t160';C.lessonId='';C.tab='courses';page='acd';zMS.acd.tab='courses';render();let h=document.getElementById('pg').innerHTML;
  o.unit=/جلسه 1|جلسه ۱/.test(h)&&/acd4_dch/.test(h)&&/acd4_cfg/.test(h);
  daniAcd4.courseTabs&&0;H.acd4_ct({dataset:{c:'t160',k:'pt'}});h=document.getElementById('pg').innerHTML;o.pth=/acd4_pgo/.test(h)&&/acd4_pdel/.test(h);
- C.lessonId='l1';render();h=document.getElementById('pg').innerHTML;o.mng=/acd4_dl/.test(h);
+ C.lessonId='l1';C.tools=true;render();h=document.getElementById('pg').innerHTML;o.mng=/acd4_dl/.test(h);C.tools=false;
  await D.api.deleteChapter&&0;page='home';render();return o});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
@@ -1009,5 +1009,13 @@ await test('v188: وضعیت کارت‌ها + کلمه‌ی ثابت',async pg=
  H.rv_tile({dataset:{k:'l'}});await w(200);const rows=document.querySelectorAll('.rvst .rw').length;H.rv_tgo({dataset:{k:'l'}});await w(300);
  const ready=!!window.daniCards2.cur()&&daniCards2.cur().id==='l1';zMA.acd.show();await w(200);const pin=!!document.querySelector('.c2sh .c2pin');return{tiles:tiles.join(','),rows,ready,pin}});
  return r.tiles==='2,1,1,1'&&r.rows===1&&r.ready&&r.pin?null:'bad '+JSON.stringify(r)});
+await test('v191: صفحه‌ی درس جمع‌وجور + ادامه طبق جلسه',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state;
+ const ch=[{id:'a',title:'A',order:1},{id:'b',title:'B',order:2}];const ls=[['L1','a'],['L2','a'],['L3','b']].map((x,i)=>({id:x[0],courseId:'q9',chapterId:x[1],title:'درس '+x[0],order:i+1,blocks:[{type:'p',text:'x'}],hash:'h',checklist:['الف','ب']}));
+ C.cache.courses=[{id:'q9',title:'T',description:'',unit:'جلسه',chapters:ch,sessions:[{id:'s1',title:'j',minutes:30,order:1,parts:[{kind:'learn',lessonIds:['L1']},{kind:'learn',lessonIds:['L3']},{kind:'learn',lessonIds:['L2']}]}],goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=[];
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.tab='courses';C.courseId='q9';C.lessonId='L1';C.tools=false;page='acd';zMS.acd.tab='courses';render();await w(400);
+ const h=document.getElementById('pg').innerHTML,o={bm:/crs_bm/.test(h.split('crs_done')[0]),tools:/crs_tools/.test(h),noBuilder:!/a4b-fq|acd4_dl/.test(h),ckd:/<details[^>]*crs-tip/.test(h),nt:/<details[^>]*crs-nt/.test(h),next:/data-l="L3"/.test(h)};
+ H.crs_done({dataset:{l:'L1'}});await w(500);o.cont=/crs-cont[\s\S]*data-l="L3"/.test(document.getElementById('pg').innerHTML);return o});
+ return r.bm&&r.tools&&r.noBuilder&&r.ckd&&r.nt&&r.next&&r.cont?null:'bad '+JSON.stringify(r)});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
