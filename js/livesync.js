@@ -104,6 +104,24 @@ function widgetSync(){
     const s0=addD(first,-wsOff(first)),cells=[];for(let k=0;k<42;k++){const d=addD(s0,k),m=gcal?P(d).getMonth():J(d)[1];cells.push({n:fa(String(dnum(d))),c:m===curM?1:0,t:d===t?1:0,k:pc(d)})}
     o.mo={t:mt,wl,cells};const ws=addD(t,-wsOff(t));o.wk=[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i);return{l:wl[i],n:fa(String(dnum(d))),t:d===t?1:0,k:pc(d)}});
     o.t_mo='Month · '+mt;o.t_wk='Week · '+T('هفته‌ی جاری','This week');o.t_l3='Calendar · '+mt;
+    /* v201: عادت‌ها (امروزی/هفتگی/حلقه‌ای/گرمایی)، Pomo، توزیع زمانی */
+    try{const hs=hItems().filter(h=>!h.arch),exp=(h,d)=>hExp(h,d),st=(h,d)=>hSt(h,d);
+      const todayL=hs.filter(h=>exp(h,t)),undone=todayL.filter(h=>st(h,t)!=='done'),pick=undone[0]||todayL[0];
+      let sk=0;if(pick&&typeof hStats==='function'){try{sk=hStats(pick).cur||0}catch(e){}}
+      o.hd=pick?{id:pick.id,n:String(pick.name||'').slice(0,26),d:st(pick,t)==='done'?1:0,sk:fa(String(sk)),e:String(pick.icon||pick.emoji||'')}:null;
+      o.hdn=fa(String(todayL.filter(h=>st(h,t)==='done').length))+' / '+fa(String(todayL.length));o.hdl=T('امروز','Today');o.hdk=T('روز پیاپی','day streak');
+      const ws=addD(t,-wsOff(t)),days=[0,1,2,3,4,5,6].map(i=>addD(ws,i));
+      o.hw=hs.slice(0,5).map(h=>({n:String(h.name||'').slice(0,16),v:days.map(d=>!exp(h,d)?'-':st(h,d)==='done'?'1':(d>t?'0':'x')).join('')}));
+      let de=0,dd=0;hs.forEach(h=>days.forEach(d=>{if(d<=t&&exp(h,d)){de++;if(st(h,d)==='done')dd++}}));o.hr={p:de?Math.round(dd/de*100):0,t:fa(String(dd))+' / '+fa(String(de)),l:T('عادت‌های این هفته','This week')};
+      const h5=[];for(let i=34;i>=0;i--){const d=addD(t,-i);let e=0,n=0;hs.forEach(h=>{if(exp(h,d)){e++;if(st(h,d)==='done')n++}});h5.push(!e?0:n===0?1:n/e<.5?2:n<e?3:4)}o.hh=h5.join('');
+      o.t_hd='Habit · '+T('عادت امروز','Today habit');o.t_hw='Habits · '+T('عادت‌های هفتگی','Weekly habits');o.t_hr='Tracker · '+T('پیگیری هفتگی','Weekly ring');o.t_hh='Habit heatmap · '+T('۵ هفته','5 weeks');
+    }catch(e){}
+    try{const p=db.set.pomo||{},run=(p.ph==='work'||p.ph==='break'||p.ph==='long')&&p.until>Date.now();
+      o.pm={on:run?1:0,until:run?p.until:0,ph:p.ph||'idle',w:fa(String(p.w||25))+':۰۰',dn:fa(String(p.dn||0)),l:run?(p.ph==='work'?'🍅 '+T('تمرکز','Focus'):'☕ '+T('استراحت','Break')):'🍅 '+T('پومودورو','Pomodoro'),go:run?'⏹':'▶'};o.t_pm='Pomo · '+T('پومودورو','Pomodoro')}catch(e){}
+    try{const dl=[...Array(7)].map((_,i)=>addD(t,i-6)),tot={};(db.entries||[]).forEach(e=>{if(e.date>=dl[0]&&e.date<=t){tot[e.actId]=(tot[e.actId]||0)+(+e.min||0)}});
+      const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,4),ser=top.map(id=>({n:nmOf(id).slice(0,14),c:colOf(id),v:dl.map(d=>(db.entries||[]).filter(e=>e.date===d&&e.actId===id).reduce((a,e)=>a+(+e.min||0),0))}));
+      const oth=dl.map(d=>(db.entries||[]).filter(e=>e.date===d&&!top.includes(e.actId)).reduce((a,e)=>a+(+e.min||0),0));if(oth.some(x=>x>0))ser.push({n:T('سایر','Other'),c:'#7F8AB8',v:oth});
+      o.td={l:dl.map(d=>{const g=P(d).getDay();return(LANGEN()?['S','M','T','W','T','F','S']:['ی','د','س','چ','پ','ج','ش'])[g]}),s:ser,tot:fa(mm(dl.reduce((a,d)=>a+((db.entries||[]).filter(e=>e.date===d).reduce((x,e)=>x+(+e.min||0),0)),0)))};o.t_td='Time · '+T('توزیع زمانی ۷ روز','7-day time split')}catch(e){}
     wx=JSON.stringify(o)}catch(e){}
   const sig=l1+'|'+l2+'|'+l3+'|'+hb+'|'+dn+du+dt+dc+qt+qp+nx+sk+'|'+wx;if(sig===wsig)return;wsig=sig;
   try{D.widgetSet({l1,l2,l3,hb,dn,du,dt,dc,qt,qp,nx,sk,wx})}catch(e){}
@@ -138,7 +156,7 @@ function widgetPop(){const D=DN();if(!native()||!D||!D.widgetPop)return;
 let lAct=false;
 function actListen(){const D=DN();if(lAct||!native()||!D||!D.addListener)return;lAct=true;
   try{D.addListener('liveAction',ev=>{const a=ev&&ev.action;try{
-    if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
+    if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='pomo'){try{page='dash';dt='today';const p=db.set.pomo||{};if((p.ph==='work'||p.ph==='break'||p.ph==='long')&&p.until>Date.now())H.pm_stop();else H.pm_go();render()}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
     lsig='';liveSync();try{render()}catch(e){}}catch(e){console.error('liveAction',e)}})}catch(e){lAct=false}}
 setInterval(()=>{actListen();liveSync();widgetSync();pinSync();widgetPop()},3000);setTimeout(actListen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetPop()});
 setTimeout(()=>{liveSync();widgetSync()},2500);

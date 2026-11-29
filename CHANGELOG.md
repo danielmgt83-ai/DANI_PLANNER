@@ -2,6 +2,11 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+## (۲۰۵) v201 — ویجت‌ها: مرحله‌ی ۴ (عادت‌ها، Pomo، زمان)
+- `js/livesync.js`: `wx.hd/hdn/hdl/hdk` (عادت امروز)، `wx.hw` (جدول هفته)، `wx.hr` (حلقه)، `wx.hh` (گرمایی ۳۵ روز)، `wx.pm` (Pomo)، `wx.td` (توزیع زمانی)؛ عمل `pomo` در `liveAction`.
+- بومی: `DaniWidgetX` نوع ۹..۱۴ (`buildH`، بوم‌های `weekHabits/ring/habitHeat/timeSplit`، Chronometer شمارش معکوس)، کلاس‌های `DaniWidgetHd/Hw/Hr/Hh/Pm/Td`، layout `dani_wx_hd/pm`، info xml، پیش‌نمایش، رشته‌ها، `apply.mjs`؛ `DaniWidgetAction` تیک عادت را فوراً در `wx.hd` اعمال می‌کند.
+- نیاز به APK تازه. نسخه 2026.11.166.
+
 ## (۲۰۴) v200 — ویجت‌ها: مرحله‌ی ۳ (تقویم)
 - `js/livesync.js`: `wx.mo` (۴۲ خانه + عنوان + حروف روزها، شمسی شنبه‌شروع/میلادی دوشنبه‌شروع)، `wx.wk` (۷ روز هفته‌ی جاری). بومی: `DaniWidgetMo/Wk` (نوع ۷/۸ در `DaniWidgetX` با نقاشی Canvas)، `DaniWidgetL3` + `dani_wl_cal` (ماه + لیست تیک‌دار)، پیش‌نمایش‌ها، رشته‌ها، `apply.mjs`. تست `v200`. نیاز به APK تازه.
 

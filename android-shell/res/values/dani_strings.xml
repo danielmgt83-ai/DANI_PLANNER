@@ -32,4 +32,16 @@
     <string name="dani_wx_wk_d">هفته‌ی جاری در یک نوار؛ امروز مشخص و نقطه برای روزهای دارای برنامه.</string>
     <string name="dani_wl3_l">Calendar + tasks · تقویم و کارها</string>
     <string name="dani_wl3_d">ماه در بالا و لیست کارهای امروز با تیک در پایین.</string>
+    <string name="dani_wx_hd_l">Habit · عادت امروز</string>
+    <string name="dani_wx_hd_d">اولین عادت مانده‌ی امروز با رگه‌ی روزها و دکمه‌ی تیک.</string>
+    <string name="dani_wx_hw_l">Habits · عادت‌های هفتگی</string>
+    <string name="dani_wx_hw_d">جدول هفته‌ی جاری برای ۵ عادت (انجام‌شده، جا‌مانده، نیامده).</string>
+    <string name="dani_wx_hr_l">Tracker · پیگیری هفتگی</string>
+    <string name="dani_wx_hr_d">حلقه‌ی درصد انجام عادت‌های این هفته.</string>
+    <string name="dani_wx_hh_l">Habit heatmap · نقشه‌ی عادت</string>
+    <string name="dani_wx_hh_d">۵ هفته‌ی اخیر؛ هر روز با رنگ درصد عادت‌های انجام‌شده.</string>
+    <string name="dani_wx_pm_l">Pomo · پومودورو</string>
+    <string name="dani_wx_pm_d">تایمر پومودورو با شمارش معکوس زنده و دکمه‌ی شروع/توقف.</string>
+    <string name="dani_wx_td_l">Time · توزیع زمانی</string>
+    <string name="dani_wx_td_d">ستون‌های ۷ روز اخیر به تفکیک فعالیت، با رنگ هر فعالیت.</string>
 </resources>

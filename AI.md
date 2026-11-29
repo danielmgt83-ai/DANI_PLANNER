@@ -702,6 +702,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v192) courses.js: NAV/CR.stack/crs_ret؛ acd4.js: ui.ffl/ffc فیلتر فرمول؛ review2 rv_self → nav.push.
 (v193) crs_open از تب دیگر: NAV.push({zt,tab}) + باز شدن در تب دوره‌ها.
 (v200) ویجت تقویم: wx.mo/wk؛ X.month()/week() با Canvas؛ DaniWidgetMo/Wk/L3.
+(v201) ویجت عادت/Pomo/زمان: wx.hd/hw/hr/hh/pm/td؛ DaniWidgetX نوع ۹..۱۴ (buildH)؛ Pomo با Chronometer و dani_live=pomo.
 (v199) ویجت لیستی: DaniWidgetL0/1/2 + DaniListService؛ داده wx.ls0/1/2؛ تیک = q «pl:تاریخ:id:1|0» (قالب PendingIntent باید Mutable باشد).
 (v198) ویجت: wx.eit/st/un/adl؛ DaniWidgetAd/St/Un؛ پیش‌نمایش‌ها res/drawable-nodpi/dani_pv_<k>.png؛ هر ویجت جدید = info xml + string <key>_l/_d + pv + apply.mjs.
 (v197) vStudy: نوار ثابت crs-sbar (تمام کردم/ادامه) جای crs-cont.

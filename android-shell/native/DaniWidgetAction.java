@@ -31,6 +31,17 @@ public class DaniWidgetAction extends BroadcastReceiver {
                     e.putString("hb", hb.toString());
                 }
             }
+            if (q.startsWith("hab:")) {
+                String[] hp = q.split(":");
+                if (hp.length >= 3) {
+                    JSONObject wx2 = new JSONObject(sp.getString("wx", "{}"));
+                    JSONObject hd = wx2.optJSONObject("hd");
+                    if (hd != null && hd.optString("id").equals(hp[1])) {
+                        hd.put("d", "1".equals(hp[2]) ? 1 : 0);
+                        e.putString("wx", wx2.toString());
+                    }
+                }
+            }
             if (q.startsWith("pl:")) {
                 String[] p = q.split(":");
                 if (p.length >= 4) {

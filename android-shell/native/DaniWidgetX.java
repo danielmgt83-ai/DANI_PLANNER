@@ -12,6 +12,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.view.View;
 import android.os.Build;
 import android.widget.RemoteViews;
 
@@ -43,11 +44,11 @@ public class DaniWidgetX extends AppWidgetProvider {
 
     static RemoteViews build(Context c, int type) {
         SharedPreferences sp = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
-        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo", "dani_wx_ad", "dani_wx_st", "dani_wx_un", "dani_wx_mo", "dani_wx_mo"};
+        String[] lay = {"dani_wx_ei", "dani_wx_cd", "dani_wx_hm", "dani_wx_fo", "dani_wx_ad", "dani_wx_st", "dani_wx_un", "dani_wx_mo", "dani_wx_mo", "dani_wx_hd", "dani_wx_mo", "dani_wx_mo", "dani_wx_mo", "dani_wx_pm", "dani_wx_mo"};
         RemoteViews v = new RemoteViews(c.getPackageName(), rid(c, lay[type], "layout"));
         JSONObject o = new JSONObject();
         try { o = new JSONObject(sp.getString("wx", "{}")); } catch (Exception ignored) { }
-        String[] ti = {"ei", "cd", "hm", "fo", "ad", "st", "un", "mo", "wk"};
+        String[] ti = {"ei", "cd", "hm", "fo", "ad", "st", "un", "mo", "wk", "hd", "hw", "hr", "hh", "pm", "td"};
         txt(c, v, "wx_t", o.optString("t_" + ti[type], ""));
         if (type == 0) {
             JSONArray n = o.optJSONArray("ei"), l = o.optJSONArray("el");
@@ -93,6 +94,8 @@ public class DaniWidgetX extends AppWidgetProvider {
             if (imgId != 0) {
                 try { v.setImageViewBitmap(imgId, type == 7 ? month(o, 560, 520) : week(o, 560, 200)); } catch (Throwable ignored) { }
             }
+        } else if (type >= 9) {
+            buildH(c, v, o, type);
         } else if (type == 6) {
             txt(c, v, "wx_un", o.optString("un", "0"));
             txt(c, v, "wx_ul", o.optString("ul", ""));
@@ -158,6 +161,171 @@ public class DaniWidgetX extends AppWidgetProvider {
         return bm;
     }
 
+    /* v201: عادت‌ها، Pomo، توزیع زمانی */
+    private static void buildH(Context c, RemoteViews v, JSONObject o, int type) {
+        int imgId = rid(c, "wx_img", "id");
+        try {
+            if (type == 9) {
+                JSONObject hd = o.optJSONObject("hd");
+                if (hd == null) {
+                    txt(c, v, "wx_hn", "—");
+                    txt(c, v, "wx_hs", o.optString("hdn", ""));
+                    txt(c, v, "wx_hb", "");
+                } else {
+                    boolean d = hd.optInt("d", 0) == 1;
+                    txt(c, v, "wx_hn", (d ? "✅ " : "") + hd.optString("n", ""));
+                    txt(c, v, "wx_hs", "🔥 " + hd.optString("sk", "0") + " " + o.optString("hdk", "") + " · " + o.optString("hdn", ""));
+                    txt(c, v, "wx_hb", d ? "↩" : "✓");
+                    int bid = rid(c, "wx_hb", "id");
+                    if (bid != 0) v.setOnClickPendingIntent(bid, DaniWidget.q(c, "hab:" + hd.optString("id") + ":" + (d ? "0" : "1"), 7790));
+                }
+            } else if (type == 10 && imgId != 0) {
+                v.setImageViewBitmap(imgId, weekHabits(o.optJSONArray("hw"), 560, 360));
+            } else if (type == 11 && imgId != 0) {
+                v.setImageViewBitmap(imgId, ring(o.optJSONObject("hr"), 420));
+            } else if (type == 12 && imgId != 0) {
+                v.setImageViewBitmap(imgId, habitHeat(o.optString("hh", ""), 560, 240));
+            } else if (type == 13) {
+                JSONObject pm = o.optJSONObject("pm");
+                int pt = rid(c, "wx_pt", "id"), ch = rid(c, "wx_ch", "id"), go = rid(c, "wx_go", "id");
+                if (pm != null) {
+                    txt(c, v, "wx_t", pm.optString("l", "") + " · " + pm.optString("dn", "0"));
+                    txt(c, v, "wx_go", pm.optString("go", "▶"));
+                    boolean on = pm.optInt("on", 0) == 1;
+                    if (on) {
+                        long until = pm.optLong("until", 0);
+                        long base = android.os.SystemClock.elapsedRealtime() + Math.max(0, until - System.currentTimeMillis());
+                        if (ch != 0) {
+                            v.setViewVisibility(ch, View.VISIBLE);
+                            v.setChronometer(ch, base, null, true);
+                            if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(ch, true);
+                        }
+                        if (pt != 0) v.setViewVisibility(pt, View.GONE);
+                    } else {
+                        if (ch != 0) v.setViewVisibility(ch, View.GONE);
+                        if (pt != 0) { v.setViewVisibility(pt, View.VISIBLE); v.setTextViewText(pt, pm.optString("w", "")); }
+                    }
+                }
+                Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                if (li != null && go != 0) {
+                    Intent st = new Intent(li);
+                    st.setAction("dani.widget.pomo");
+                    st.putExtra("dani_live", "pomo");
+                    st.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    v.setOnClickPendingIntent(go, PendingIntent.getActivity(c, 7791, st, flags()));
+                }
+            } else if (type == 14 && imgId != 0) {
+                v.setImageViewBitmap(imgId, timeSplit(o.optJSONObject("td"), 560, 420));
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static Bitmap weekHabits(JSONArray hw, int w, int h) {
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        if (hw == null) return bm;
+        int n = Math.min(5, hw.length());
+        float rowH = (float) h / 5f, x0 = 200f, cw = (w - x0) / 7f;
+        Paint nm = tp("#FFFFFF", 26f), dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        nm.setTextAlign(Paint.Align.LEFT);
+        for (int r = 0; r < n; r++) {
+            JSONObject o = hw.optJSONObject(r);
+            if (o == null) continue;
+            float cy = rowH * r + rowH / 2f;
+            String nmS = o.optString("n", "");
+            cv.drawText(nmS.length() > 9 ? nmS.substring(0, 9) + "…" : nmS, 6f, cy + 9f, nm);
+            String v = o.optString("v", "-------");
+            for (int i = 0; i < 7 && i < v.length(); i++) {
+                char ch = v.charAt(i);
+                float cx = x0 + cw * i + cw / 2f;
+                if (ch == '1') dot.setColor(Color.parseColor("#6D6DF0"));
+                else if (ch == 'x') dot.setColor(Color.parseColor("#55E5484D"));
+                else if (ch == '0') dot.setColor(Color.parseColor("#3A3A55"));
+                else dot.setColor(Color.parseColor("#16FFFFFF"));
+                cv.drawCircle(cx, cy, ch == '-' ? 6f : 15f, dot);
+            }
+        }
+        return bm;
+    }
+
+    private static Bitmap ring(JSONObject hr, int s) {
+        Bitmap bm = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        if (hr == null) return bm;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(36f);
+        p.setColor(Color.parseColor("#2A2F5E"));
+        RectF r = new RectF(40f, 40f, s - 40f, s - 40f);
+        cv.drawArc(r, 0f, 360f, false, p);
+        p.setColor(Color.parseColor("#8AB4FF"));
+        p.setStrokeCap(Paint.Cap.ROUND);
+        cv.drawArc(r, -90f, 360f * Math.min(100, hr.optInt("p", 0)) / 100f, false, p);
+        cv.drawText(hr.optInt("p", 0) + "%", s / 2f, s / 2f + 4f, tp("#FFFFFF", 78f));
+        cv.drawText(hr.optString("t", ""), s / 2f, s / 2f + 64f, tp("#C9D1FF", 34f));
+        return bm;
+    }
+
+    private static Bitmap habitHeat(String hh, int w, int h) {
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        int[] col = {0x22FFFFFF, 0x553B82F6, 0x883B82F6, 0xCC3B82F6, 0xFF8AB4FF};
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float cw = (float) w / 7f, ch = (float) h / 5f;
+        for (int i = 0; i < 35 && i < hh.length(); i++) {
+            int lv = hh.charAt(i) - '0';
+            if (lv < 0 || lv > 4) lv = 0;
+            p.setColor(col[lv]);
+            int c = i % 7, r = i / 7;
+            cv.drawRoundRect(new RectF(cw * c + 4f, ch * r + 4f, cw * (c + 1) - 4f, ch * (r + 1) - 4f), 10f, 10f, p);
+        }
+        return bm;
+    }
+
+    private static Bitmap timeSplit(JSONObject td, int w, int h) {
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        if (td == null) return bm;
+        JSONArray ser = td.optJSONArray("s"), lab = td.optJSONArray("l");
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint t = tp("#B8C2E6", 24f);
+        float slot = (float) w / 7f, bw = slot * 0.56f, base = h - 100f, top = 20f;
+        int ns = ser != null ? ser.length() : 0;
+        int mx = 1;
+        for (int d = 0; d < 7; d++) {
+            int sum = 0;
+            for (int k = 0; k < ns; k++) { JSONObject so = ser.optJSONObject(k); JSONArray v = so != null ? so.optJSONArray("v") : null; if (v != null) sum += v.optInt(d, 0); }
+            mx = Math.max(mx, sum);
+        }
+        for (int d = 0; d < 7; d++) {
+            float cx = slot * d + slot / 2f, y = base;
+            for (int k = 0; k < ns; k++) {
+                JSONObject so = ser.optJSONObject(k);
+                JSONArray v = so != null ? so.optJSONArray("v") : null;
+                int m = v != null ? v.optInt(d, 0) : 0;
+                if (m <= 0) continue;
+                float bh = (base - top) * m / mx;
+                try { p.setColor(Color.parseColor(so.optString("c", "#438DF5"))); } catch (Exception e) { p.setColor(Color.parseColor("#438DF5")); }
+                cv.drawRect(new RectF(cx - bw / 2f, y - bh, cx + bw / 2f, y), p);
+                y -= bh;
+            }
+            cv.drawText(lab != null ? lab.optString(d, "") : "", cx, base + 30f, t);
+        }
+        float lx = 10f, ly = h - 22f;
+        Paint lt = tp("#FFFFFF", 22f);
+        lt.setTextAlign(Paint.Align.LEFT);
+        for (int k = 0; k < ns && k < 5; k++) {
+            JSONObject so = ser.optJSONObject(k);
+            if (so == null) continue;
+            try { p.setColor(Color.parseColor(so.optString("c", "#438DF5"))); } catch (Exception e) { p.setColor(Color.parseColor("#438DF5")); }
+            cv.drawCircle(lx + 8f, ly - 7f, 8f, p);
+            String nm = so.optString("n", "");
+            cv.drawText(nm, lx + 24f, ly, lt);
+            lx += 34f + lt.measureText(nm);
+        }
+        return bm;
+    }
+
     private static Paint tp(String col, float sz) {
         Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
         t.setColor(Color.parseColor(col));
@@ -218,8 +386,8 @@ public class DaniWidgetX extends AppWidgetProvider {
 
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class, DaniWidgetAd.class, DaniWidgetSt.class, DaniWidgetUn.class, DaniWidgetMo.class, DaniWidgetWk.class};
-        for (int t = 0; t < 9; t++) {
+        Class<?>[] cl = {DaniWidgetEi.class, DaniWidgetCd.class, DaniWidgetHm.class, DaniWidgetFo.class, DaniWidgetAd.class, DaniWidgetSt.class, DaniWidgetUn.class, DaniWidgetMo.class, DaniWidgetWk.class, DaniWidgetHd.class, DaniWidgetHw.class, DaniWidgetHr.class, DaniWidgetHh.class, DaniWidgetPm.class, DaniWidgetTd.class};
+        for (int t = 0; t < 15; t++) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, cl[t]));
             for (int id : ids) m.updateAppWidget(id, build(c, t));
         }
