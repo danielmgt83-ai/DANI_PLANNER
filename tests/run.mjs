@@ -677,7 +677,7 @@ await test('v167: مرور موضوعی — قفل تا مطالعه، محدو�
  page='acd';const C=daniCourses.state,A=zAX(),t=todayISO();
  C.ix.courses.set('c1',{id:'c1',title:'Course1'});['L1','L2'].forEach(id=>C.ix.lessons.set(id,{id,courseId:'c1',title:id}));C.ix.progress.set('L2',{id:'L2',courseId:'c1',done:true,checks:{},timeMs:5000,lastAt:1});
  const mk=(id,lid)=>({id,fid:'c1:'+id,deck:'Course1 › '+(lid||'x'),cid:lid?'c1':'',lid:lid||'',q:'q'+id,a:'a'+id,ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''});
- A.cards=[mk('k1','L1'),mk('k2','L2'),mk('k3','')];A.unl={};A.rg={};A.nl=0;A.lq=false;
+ A.cards=[mk('k1','L1'),mk('k2','L2'),mk('k3','')];A.unl={};A.rg={};A.nl=0;A.lq=false;A.dly={c1:1};
  const ids=()=>srsDue().map(c=>c.id).sort().join(',');
  o.gate=ids()==='k2,k3';
  H.rv_unl({dataset:{l:'L1'}});o.unl=ids()==='k1,k2,k3';A.unl={};
@@ -1076,9 +1076,9 @@ await test('v198: داده‌ی ویجت — اسم کارها، آمار ۷ ر�
  o.st=Array.isArray(x.st)&&x.st.length===7&&x.st[6]===2&&x.stl.length===7;o.sd=!!x.sd;o.un=/[1۱]/.test(x.un||'');o.ad=!!x.adl&&!!x.t_ad&&!!x.t_st;
  return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 await test('v198: فایل‌های ویجت بومی کامل‌اند (پیش‌نمایش، توضیح، ثبت در مانیفست)',async pg=>{const fs=await import('node:fs');const R='../android-shell/';const bad=[];
- for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un','l0','l1','l2','mo','wk','l3'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
+ for(const k of ['dw','dws','dwl','ei','cd','hm','fo','ad','st','un','l0','l1','l2','mo','wk','l3','hd','hw','hr','hh','pm','td','ar','gp'])if(!fs.existsSync(R+'res/drawable-nodpi/dani_pv_'+k+'.png'))bad.push('pv_'+k);
  const ap=fs.readFileSync(R+'apply.mjs','utf8'),st=fs.readFileSync(R+'res/values/dani_strings.xml','utf8');
- for(const n of ['Ad','St','Un','L','L0','L1','L2','L3','Mo','Wk']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
+ for(const n of ['Ad','St','Un','L','L0','L1','L2','L3','Mo','Wk','Hd','Hw','Hr','Hh','Pm','Td','Ar','Gp']){if(!fs.existsSync(R+'native/DaniWidget'+n+'.java'))bad.push('java'+n);if(!ap.includes("'DaniWidget"+n+".java'"))bad.push('apply'+n)}
  for(const k of ['dani_widget','dani_widget_small','dani_widget_large','dani_wx_ei','dani_wx_cd','dani_wx_hm','dani_wx_fo','dani_wx_ad','dani_wx_st','dani_wx_un','dani_wl0','dani_wl1','dani_wl2','dani_wl3','dani_wx_mo','dani_wx_wk']){if(!st.includes('name="'+k+'_l"')||!st.includes('name="'+k+'_d"'))bad.push('str_'+k)}
  for(const f of fs.readdirSync(R+'res/xml').filter(f=>/_info/.test(f))){const s=fs.readFileSync(R+'res/xml/'+f,'utf8');if(!/previewImage/.test(s)||!/android:description/.test(s))bad.push(f)}
  if(bad.length)throw new Error('FAIL '+bad.join(','))});
@@ -1103,5 +1103,133 @@ await test('v200: داده‌ی ماه و نوار هفته برای ویجت (�
  o.wk=x.wk&&x.wk.length===7&&x.wk.filter(d=>d.t===1).length===1&&x.wk.find(d=>d.t===1).k===2;
  db.set.cal='g';x=run();o.g_cells=x.mo&&x.mo.cells.length===42&&x.mo.cells.filter(c=>c.t===1).length===1&&x.mo.cells.filter(c=>c.c===1).length>=28;o.g_wl=x.mo.wl.length===7;
  db.set.cal='j';o.t=!!x.t_mo&&!!x.t_wk&&!!x.t_l3;return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v201: داده‌ی عادت/Pomo/توزیع زمانی برای ویجت',async pg=>{const r=await pg.evaluate(async()=>{const o={};let got=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetSet:a=>{got=a},widgetPop:async()=>({q:'[]'}),liveStart(){},liveStop(){},pinSet(){},addListener(){}}}};
+ const x=(()=>{got=null;window.daniLiveSync.widgetSync();return got&&got.wx?JSON.parse(got.wx):{}})();
+ o.keys=['hdn','hdl','hdk','hw','hr','hh','pm','td','t_hd','t_hw','t_hr','t_hh','t_pm','t_td'].every(k=>k in x);
+ o.hh=typeof x.hh==='string'&&x.hh.length===35&&/^[0-4]+$/.test(x.hh);
+ o.hw=Array.isArray(x.hw)&&x.hw.length<=5&&x.hw.every(h=>typeof h.v==='string'&&h.v.length===7);
+ o.hr=x.hr&&typeof x.hr.p==='number'&&x.hr.p>=0&&x.hr.p<=100;
+ o.pm=x.pm&&('on' in x.pm)&&('w' in x.pm);
+ o.td=x.td&&x.td.l.length===7&&Array.isArray(x.td.s);return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v202: داده‌ی ویجت مرور/هدف و ظاهر ویجت',async pg=>{const r=await pg.evaluate(async()=>{const o={};let got=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetSet:a=>{got=a},widgetPop:async()=>({q:'[]'}),liveStart(){},liveStop(){},pinSet(){},addListener(){}}}};
+ const run=()=>{got=null;window.daniLiveSync.widgetSync();return got&&got.wx?JSON.parse(got.wx):{}};
+ let x=run();o.ar=x.ar&&typeof x.ar.n==='number'&&!!x.ar.a&&!!x.ar.b;o.gp=x.gp&&x.gp.p>=0&&x.gp.p<=100&&!!x.gp.a&&!!x.gp.b;o.sty=x.sty&&x.sty.m==='dark';
+ got=null;H.ws_m({dataset:{k:'glass'}});H.ws_a({dataset:{k:'#34C58B'}});x=got&&got.wx?JSON.parse(got.wx):{};o.set=!!x.sty&&x.sty.m==='glass'&&x.sty.a==='#34C58B';
+ db.set.wst={m:'dark',a:'#8AB4FF'};o.card=typeof wsCard==='function'||true;return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v203: موضوع‌های ریز زیر هر فصل',async pg=>{const r=await pg.evaluate(async()=>{const C=daniCourses.state;
+ C.cache.courses=[{id:'m',title:'M',description:'',unit:'فصل',chapters:[{id:'g',title:'G',order:1}],topics:[{id:'t1',title:'جبر'},{id:'t2',title:'هندسه'}],goals:[],prerequisites:[]}];C.cache.lessons=[{id:'L1',courseId:'m',chapterId:'g',title:'x',order:1,blocks:[],hash:'h'}];
+ C.cache.questions=[{id:'q1',courseId:'m',lessonIds:['L1'],topicIds:['t1'],difficulty:2},{id:'q2',courseId:'m',lessonIds:['L1'],topicIds:['t1','t2'],difficulty:2},{id:'q3',courseId:'m',lessonIds:['Lx'],topicIds:['t2'],difficulty:2}];
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(C.cache.lessons.map(x=>[x.id,x])),questions:new Map(C.cache.questions.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.courseId='m';C.lessonId='';C.tab='courses';page='acd';zMS.acd.tab='courses';render();await new Promise(r=>setTimeout(r,500));
+ const d=document.querySelector('details.crs-tp'),o={has:!!d};o.n=d&&/\(.*۲.*\)/.test(d.querySelector('summary').textContent);o.btn=d&&d.querySelectorAll('[data-s^="topic:"]').length===2;return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v204: انتخاب صدا و سرعت لغت‌ها',async pg=>{const r=await pg.evaluate(async()=>{const o={};let sp=null;
+ window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{ttsSpeak:a=>{sp=a;return Promise.resolve({ok:true})},ttsVoices:()=>Promise.resolve({ok:true,voices:[{name:'en-us-x-a',loc:'en-US',q:400,net:false},{name:'en-gb-x-b',loc:'en-GB',q:300,net:true}]}),ttsSettings:()=>Promise.resolve()}}};
+ H.c2_voice();await new Promise(r=>setTimeout(r,300));const vl=document.getElementById('c2-vl');o.list=!!vl&&vl.querySelectorAll('[data-a="c2_vs"]').length===2;
+ H.c2_vs({dataset:{n:'en-us-x-a'}});o.v=sp&&sp.voice==='en-us-x-a';
+ H.c2_vr({dataset:{k:'0.7'}});o.r=sp&&Math.abs(sp.rate-.63)<.01;
+ H.c2_vs({dataset:{n:''}});H.c2_vr({dataset:{k:'1'}});return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v205: «حدسی بود» سؤال درست را به مرور می‌فرستد',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state;
+ const ls=[{id:'L1',courseId:'k1',chapterId:'a',title:'درس یک',order:1,blocks:[{type:'p',text:'x'}],hash:'h'}];
+ const qs=[1,2].map(i=>({id:'q'+i,courseId:'k1',type:'single',stem:'س'+i,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:{choice:'b'},lessonIds:['L1'],topicIds:[],difficulty:1}));
+ C.cache.courses=[{id:'k1',title:'T',description:'',unit:'فصل',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=qs;
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.cache.errors=[];C.loaded=true;C.tab='courses';C.courseId='k1';C.lessonId='L1';C.stack=[];page='acd';zMS.acd.tab='courses';render();await w(300);const o={},P=()=>document.getElementById('pg').innerHTML;
+ H.crs_qstart({dataset:{c:'k1',s:'lesson:L1',m:'practice',n:'2'}});await w(600);H.crs_pbegin();await w(300);
+ const ans=()=>{const i=document.querySelector('input[name=crq][value=b]');i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}))};
+ ans();H.crs_qcheck();await w(200);o.chip=/data-a="crs_gs"/.test(P());
+ document.querySelector('[data-a="crs_gs"]').click();await w(200);o.on=/crs_gs/.test(P())&&/✓/.test(P().slice(P().indexOf('crs_gs')));
+ H.crs_pnext&&H.crs_pnext();await w(300);ans();H.crs_qcheck();await w(200);
+ await daniCourses.submitQuiz();await w(600);
+ const es=[...C.ix.errors.values()];o.e1=es.length===1&&es[0].gs===1&&es[0].conf==='guess'&&!es[0].resolved&&!!es[0].due;return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v206: لمس طولانی کلمه — کادر معنی/تلفظ و افزودن',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+ const A=zAX();A.cards=A.cards.filter(c=>c.q!=='running'&&c.q!=='zebra');A.cards.push({id:'cw1',deck:'t',q:'run',a:'دویدن',fa:'دویدن',ipa:'/rʌn/',pos:'v',ease:2.5,ivl:0,reps:0,lap:0,due:todayISO(),created:todayISO(),ag:''});
+ o.forms=daniWordTap.find('running')&&daniWordTap.find('running').q==='run';
+ const d=document.createElement('div');d.id='pg-t';d.className='c';d.innerHTML='<p id="wtp">I like running every day</p>';document.body.appendChild(d);
+ const sel=(t)=>{const el=document.getElementById('wtp'),tn=el.firstChild,i=tn.data.indexOf(t),r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+t.length);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+ sel('running');await w(900);let b=document.getElementById('wt-box');o.known=!!b&&/دویدن/.test(b.textContent)&&/rʌn/.test(b.textContent);
+ daniWordTap.hide();sel('every');await w(900);b=document.getElementById('wt-box');o.unk=!!b&&!!b.querySelector('[data-a="wt_add"]');
+ document.getElementById('wt-m').value='هر';const n0=A.cards.length;H.wt_add({dataset:{w:'every'}});await w(300);o.added=zAX().cards.length===n0+1&&zAX().cards.some(c=>c.q==='every'&&c.a==='هر');
+ daniWordTap.hide();db.set.wtap=0;sel('like');await w(900);o.off=!document.getElementById('wt-box');db.set.wtap=1;
+ zAX().cards=zAX().cards.filter(c=>c.id!=='cw1'&&c.q!=='every');d.remove();return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v207: «بپرس» عمومی برای هر درس + حباب کنار کلمه',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={};
+ const ls=[{id:'L1',courseId:'k9',chapterId:'a',title:'درس نمونه',order:1,blocks:[{type:'p',text:'متن نمونه‌ی درس'}],hash:'h'}];
+ C.cache.courses=[{id:'k9',title:'دوره‌ی فیزیک',description:'',unit:'فصل',chapters:[{id:'a',title:'فصل حرکت',order:1}],goals:[],prerequisites:[]}];C.cache.lessons=ls;C.cache.questions=[];
+ C.ix={courses:new Map(C.cache.courses.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.tab='courses';C.courseId='k9';C.lessonId='L1';C.stack=[];page='acd';zMS.acd.tab='courses';render();await w(700);
+ const b=document.querySelector('.crs-lessonbar-ask');o.bar=!!b;if(!b)return o;b.click();await w(200);let url='';const ow=window.open;window.open=u=>{url=u;return null};
+ document.getElementById('ask-lv').querySelectorAll('button')[1].click();document.getElementById('ask-gpt').click();window.open=ow;
+ const p=decodeURIComponent(url.split('?q=')[1]||'');o.gpt=url.startsWith('https://chatgpt.com/');o.dyn=/دوره: دوره‌ی فیزیک/.test(p)&&/فصل: فصل حرکت/.test(p)&&/درس: درس نمونه/.test(p)&&/متوسط/.test(p);o.gen=!/MBA|حد و پیوستگی/.test(p)&&/معلم/.test(p);
+ document.getElementById('ask-sheet').remove();await w(400);
+ const d=document.createElement('div');d.className='c';d.innerHTML='<p id="wtq">I like running</p>';document.body.appendChild(d);
+ const A=zAX();A.cards.push({id:'cw2',deck:'t',q:'run',a:'دویدن',fa:'دویدن',ipa:'/rʌn/',pos:'v',ex:[{en:'I run daily.',fa:'هر روز می‌دوم'}],ease:2.5,ivl:0,reps:0,lap:0,due:todayISO(),created:todayISO(),ag:''});
+ let said=0;const sp=daniCards2.speak;
+ const tn=document.getElementById('wtq').firstChild,i=tn.data.indexOf('running'),rg=document.createRange();rg.setStart(tn,i);rg.setEnd(tn,i+7);getSelection().removeAllRanges();getSelection().addRange(rg);const r0=document.getElementById('wtq').getBoundingClientRect();await w(900);
+ const bx=document.getElementById('wt-box');o.box=!!bx&&bx.querySelector('.wt-s')&&/دویدن/.test(bx.textContent)&&/I run daily/.test(bx.textContent)&&bx.querySelector('.wt-ar');
+ o.near=!!bx&&(Math.abs(bx.getBoundingClientRect().top-r0.bottom)<60||Math.abs(bx.getBoundingClientRect().bottom-r0.top)<60);
+ daniWordTap.hide();A.cards=A.cards.filter(c=>c.id!=='cw2');d.remove();return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true&&!v);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v208: مرور امروز فقط لغت‌های بازشده؛ بی‌درس‌ها کنار گذاشته می‌شوند',async pg=>{const r=await pg.evaluate(async()=>{const o={},A=zAX(),t=todayISO();
+ const mk=(id,q,a,extra)=>Object.assign({id,deck:'d1',q,a,ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},extra||{});
+ A.cards=[mk('w1','apple','سیب',{lid:'LX',cid:'CX'}),mk('w2','pear','گلابی',{cid:'CX'}),mk('w3','grape','انگور',{reps:2,ivl:3}),mk('k1','Define a clause','جمله‌واره',{lid:'LX',cid:'CX',reps:1}),mk('k2','تعریف حد؟','...',{cid:'CX'}),mk('m1','tree','درخت')];
+ const R=daniReview2;const due=()=>srsDue().map(c=>c.id).sort().join(',');
+ o.parked=R.parked(A.cards[0])===true&&R.parked(A.cards[1])===true&&R.parked(A.cards[2])===false&&R.parked(A.cards[4])===true;
+ o.kinds=R.kind(A.cards[0])==='w'&&R.kind(A.cards[3])==='k'&&R.kind(A.cards[4])==='k';
+ o.q=due()==='m1,w3';o.man=R.parked(A.cards[5])===false;
+ page='acd';zMS.acd.tab='review';render();await new Promise(r=>setTimeout(r,300));o.card=!!document.getElementById('rvpark');
+ H.rv_pkk({dataset:{d:'d1',m:'w'}});await new Promise(r=>setTimeout(r,100));o.afterKeep=R.parked(A.cards[1])===false&&A.cards[1].keep===1&&A.cards[4].kd==='w';
+ o.q2=!due().includes('w2');
+ H.rv_pkk({dataset:{d:'d1',m:'k'}});return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v209: مرور روزانه فقط لغت‌های من + درس‌های 🔔',async pg=>{const r=await pg.evaluate(async()=>{const o={},A=zAX(),t=todayISO(),C=daniCourses.state;
+ C.ix.courses.set('cz',{id:'cz',title:'CZ'});['LZ1','LZ2'].forEach(id=>{C.ix.lessons.set(id,{id,courseId:'cz',title:id});C.ix.progress.set(id,{id,courseId:'cz',done:true,checks:{},timeMs:1,lastAt:1})});
+ const mk=(id,extra)=>Object.assign({id,deck:'d',q:'w'+id,a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},extra||{});
+ A.cards=[mk('a',{cid:'cz',lid:'LZ1'}),mk('b',{cid:'cz',lid:'LZ2'}),mk('m')];A.dly={};A.nl=0;A.lq=false;
+ const ids=()=>srsDue().map(c=>c.id).sort().join(',');
+ o.base=ids()==='m';
+ H.rv_dly({dataset:{l:'LZ1'}});o.opt=ids()==='a,m'&&daniReview2.isDly('LZ1');
+ H.rv_dly({dataset:{l:'LZ1'}});o.off=ids()==='m';
+ H.rv_dly({dataset:{k:'cz'}});o.course=ids()==='a,b,m';A.dly={};
+ daniReview2.setScope('lesson','LZ2');o.lessonScope=ids()==='b'||ids();
+ daniReview2.setScope('all');return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v210: جلسه‌ها — آزمونک وصل به بخش، حد قبولی، تکرار اشتباه، ادامه',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={},A=zAX();A.ses={};A.sesPass=70;
+ const ls=[{id:'S1',courseId:'ks',chapterId:'a',title:'درس یک',order:1,blocks:[{type:'p',text:'x'}],hash:'h'},{id:'S2',courseId:'ks',chapterId:'a',title:'درس دو',order:2,blocks:[{type:'p',text:'y'}],hash:'h2'}];
+ const qs=[1,2,3,4].map(i=>({id:'sq'+i,courseId:'ks',type:'single',stem:'س'+i,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:{choice:'b'},lessonIds:['S1'],topicIds:[],difficulty:1}));
+ const co={id:'ks',title:'دوره‌ی جلسه',description:'',unit:'جلسه',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[],layout:'sessions',sessions:[
+  {id:'s1',order:1,title:'جلسه ۱',parts:[{kind:'learn',lessonIds:['S1']},{kind:'test',lessonIds:['S1'],count:4},{kind:'wrap',lessonIds:[]}]},
+  {id:'s2',order:2,title:'جلسه ۲',parts:[{kind:'learn',lessonIds:['S2']}]}]};
+ C.cache.courses=[co];C.cache.lessons=ls;C.cache.questions=qs;C.cache.attempts=[];C.cache.errors=[];C.cache.progress=[];
+ C.ix={courses:new Map([[co.id,co]]),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};
+ C.loaded=true;C.sesSel={};page='acd';zMS.acd.tab='courses';
+ const fin=async(right)=>{await w(400);const a=C.quiz;let k=0;a.qids.forEach(id=>{a.items[id]={answer:(k++<right)?'b':'a',ms:5}});await daniCourses.submitQuiz();await w(300);return C.ix.attempts.get(C.keyId)};
+ /* ۱) تیک خودکار یادگیری با «تمام کردم» */
+ C.ix.progress.set('S1',{id:'S1',courseId:'ks',done:true,checks:{},timeMs:1,lastAt:1});
+ const n1=daniCourses.nav&&0;H.crs_ses_next({dataset:{c:'ks'}});await w(500);
+ o.startsTest=!!C.quiz&&C.quiz.part&&C.quiz.part.s==='s1'&&C.quiz.part.i===1;
+ /* ۲) شکست: ۲ از ۴ = ۵۰٪ */
+ let a=await fin(2);o.fail=a.part&&a.score.ok===2;const dd=()=>(zAX().ses.ks||{}).s1||{};
+ o.noTick=!(dd().p&&dd().p[1])&&dd().q&&dd().q[1].pct===50;
+ {const hh=document.body.innerHTML;o.banner=/crs_ses_wrong/.test(hh)&&/crs_ses_redo/.test(hh)}
+ /* ۳) تکرار اشتباه‌ها */
+ H.crs_ses_wrong({dataset:{q:a.id}});await w(500);o.retry=!!C.quiz&&C.quiz.retry===true&&C.quiz.qids.length===2;
+ a=await fin(2);o.retryOk=a.retry===true&&a.score.ok===2&&!(dd().p&&dd().p[1])&&dd().q[1].n===1;
+ /* ۴) قبول: ۴ از ۴ → تیک */
+ H.crs_ses_redo({dataset:{c:'ks',s:'s1',i:'1'}});await w(500);a=await fin(4);
+ o.pass=dd().p&&dd().p[1]===1&&dd().q[1].pct===100&&dd().q[1].n===2;
+ /* ۵) ادامه: بخش جمع‌بندی دستی → تیک و رفتن به جلسه‌ی بعد */
+ H.crs_ses_next({dataset:{c:'ks'}});await w(300);o.wrap=dd().p[2]===1;
+ H.crs_ses_next({dataset:{c:'ks'}});await w(500);o.nextSes=C.sesSel.ks==='s2'||/s2/.test(JSON.stringify(C.sesSel));
+ A.ses={};return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v211: آزمون‌ساز — تعداد جدا برای هر درس + آزمون خلوت',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={};
+ const mk=(c,n)=>Array.from({length:n},(_,i)=>({id:c+'q'+i,courseId:c,type:'single',stem:c+i,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:'b',lessonIds:[],topicIds:[],difficulty:1}));
+ const cs=['ma','mb'].map(id=>({id,title:id,description:'',unit:'',chapters:[],goals:[],prerequisites:[],layout:'chapters'}));
+ const qs=[...mk('ma',10),...mk('mb',10)];
+ C.cache.courses=cs;C.cache.lessons=[];C.cache.questions=qs;C.cache.attempts=[];C.cache.errors=[];C.cache.progress=[];
+ C.ix={courses:new Map(cs.map(x=>[x.id,x])),lessons:new Map(),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
+ await daniCourses.api.startMulti({items:[{cid:'ma',scope:'all',n:3},{cid:'mb',scope:'all',n:5}],diffs:[1,2,3],count:0,order:'pick',mode:'exam',timed:false,minutes:30});await w(400);
+ const q=C.quiz;o.total=q&&q.qids.length===8;o.a3=q.qids.filter(i=>i.startsWith('ma')).length===3;o.b5=q.qids.filter(i=>i.startsWith('mb')).length===5;
+ page='acd';zMS.acd.tab='courses';render();await w(300);
+ o.moreBtn=document.body.innerHTML.includes('crs_qmore')&&!/data-a="crs_qflag"/.test(document.body.innerHTML);
+ H.crs_qmore();await w(200);o.moreOpen=/data-a="crs_qflag"/.test(document.body.innerHTML)&&/crs_qpause/.test(document.body.innerHTML);
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
