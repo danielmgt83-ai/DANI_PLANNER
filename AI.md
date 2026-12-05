@@ -702,6 +702,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v192) courses.js: NAV/CR.stack/crs_ret؛ acd4.js: ui.ffl/ffc فیلتر فرمول؛ review2 rv_self → nav.push.
 (v193) crs_open از تب دیگر: NAV.push({zt,tab}) + باز شدن در تب دوره‌ها.
 (v200) ویجت تقویم: wx.mo/wk؛ X.month()/week() با Canvas؛ DaniWidgetMo/Wk/L3.
+(v208) review2.js: kind/parked/keep/kd؛ مرور «همه» فقط لغت؛ rv_pk/rv_pkk/rv_pkd.
 (v207) courses.js ask-sheet: promptText عمومی با info()/lvl؛ wordtap.js حباب کنار کلمه + wtsnd.
 (v206) js/wordtap.js: selectionchange → کادر کلمه (db.set.wtap)؛ H.wt_say/wt_add/wt_tog.
 (v205) courses.js: it.gs «حدسی بود» → errors{gs:1,conf:'guess',due+2}.
