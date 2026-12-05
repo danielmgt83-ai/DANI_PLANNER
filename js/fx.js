@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.175';
+const VER='2026.11.176';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🎯','آزمون‌ساز: کنار هر درس در «ترتیب آزمون» می‌توانی تعداد سؤال همان درس را بنویسی (مثلاً جیمت ۲۰، ریاضی ۳۰، انگلیسی ۶۰). صفحه‌ی آزمون هم خلوت شد: علامت، نشانک، اندازه‌ی فونت، اطمینان، ذخیره و رها کردن پشت «⋯» رفتند.','Exam builder: set a question count per subject in the order list (e.g. 20/30/60). The exam screen is decluttered — flag, bookmark, font size, confidence, save and discard now live behind ⋯.'],
  ['🧭','جلسه‌ها زنده شدند: آزمونک/تمرین هر بخش به همان بخش وصل است؛ درصد کنار بخش می‌آید، با رسیدن به حد قبولی (پیش‌فرض ۷۰٪، قابل تغییر با 🎯) بخش خودکار تیک می‌خورد، اشتباه‌ها را می‌توانی دوباره بزنی، و دکمه‌ی «▶ ادامه» تو را بخش‌به‌بخش و جلسه‌به‌جلسه جلو می‌برد. «تمام کردم» درس هم بخش یادگیری را تیک می‌زند.','Sessions are alive: each quiz/practice is linked to its part; the % shows beside it, reaching the pass mark (default 70%, change with 🎯) ticks it automatically, you can redo mistakes, and “▶ Continue” walks you part by part and session by session. “Finish” on a lesson ticks the Learn part.'],
  ['🔔','«مرور امروز» دیگر با کارت‌های درس‌ها شلوغ نمی‌شود: فقط «لغت‌های من» (کارت‌هایی که خودت اضافه کرده‌ای) و درس‌هایی که 🔔 «در مرور روزانه» زده‌ای. بقیه‌ی کارت‌های هر درس داخل همان درس، در «خودت را بسنج»، مرور می‌شوند.','Today’s review is no longer flooded by lesson cards: only “my words” (cards you added) and lessons you marked 🔔 “In daily review”. Other lesson cards are reviewed inside the lesson via “Test yourself”.'],
  ['🧹','مرور امروز تمیز شد: فقط «لغت‌ها» می‌آیند؛ کارت‌های مفهومی فقط داخل درس/دوره و وقتی خودت بخواهی؛ کارت‌های بدون درس (قدیمی) کنار گذاشته می‌شوند و در یک کارت «بررسی» برای هر گروه تصمیم می‌گیری (لغت‌اند / مفهومی‌اند / حذف).','Today’s review is clean: only words; concept cards only inside their lesson/course on demand; old lesson-less cards are set aside and you decide per group (words / concepts / delete).'],
