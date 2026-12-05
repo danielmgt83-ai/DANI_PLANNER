@@ -1040,13 +1040,39 @@ function catalogText(){const out=['DANI-CATALOG v1 — فهرست دوره‌ه�
 function sesData(cid){const A=zAX();if(!A.ses||typeof A.ses!=='object'||Array.isArray(A.ses))A.ses={};if(!A.ses[cid]||typeof A.ses[cid]!=='object')A.ses[cid]={};return A.ses[cid]}
 const partDone=(c,sid,i,p)=>{const d=sesData(c.id)[sid];if(d&&d.p&&d.p[i])return true;return p.kind==='learn'&&p.lessonIds.length>0&&p.lessonIds.every(l=>{const g=CR.ix.progress.get(l);return g&&g.done})};
 const sesDone=(c,x)=>x.parts.length>0&&x.parts.every((p,i)=>partDone(c,x.id,i,p));
+/* v210: آزمونک/تمرین جلسه ↔ بخش: حد قبولی، تیک خودکار، تکرار اشتباه‌ها، ادامه */
+const sesPass=(c,p)=>{const A=zAX(),v=+((p&&p.pass)||(c&&c.passPct)||A.sesPass||70);return v>=1&&v<=100?v:70};
+const partRes=(c,sid,i)=>{const d=sesData(c.id)[sid];return d&&d.q&&d.q[i]||null};
+const sesFind=a=>{const pt=a&&a.part;if(!pt)return null;const c=CR.ix.courses.get(pt.c),x=c&&(c.sessions||[]).find(y=>y.id===pt.s),p=x&&x.parts[pt.i];return p?{c,x,p,i:+pt.i}:null};
+async function sesRecord(a){const f=sesFind(a);if(!f||a.retry)return;const s=a.score||{ok:0,total:0};if(!s.total)return;const pct=Math.round(s.ok/s.total*100),pass=sesPass(f.c,f.p),d=sesData(f.c.id),e=d[f.x.id]=d[f.x.id]||{p:{}};e.p=e.p||{};e.q=e.q||{};const o=e.q[f.i]||{n:0};e.q[f.i]={pct,ok:s.ok,total:s.total,aid:a.id,at:Date.now(),n:(o.n||0)+1,pass};if(pct>=pass)e.p[f.i]=1;e.t=Date.now();zcommit()}
+const MANUAL={read:1,watch:1,wrap:1};
+function sesNextPart(c){const ss=(c.sessions||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));CR.sesSel=CR.sesSel||{};let cur=ss.find(x=>x.id===CR.sesSel[c.id])||ss.find(x=>!sesDone(c,x))||ss[ss.length-1];if(!cur)return null;
+  let i=cur.parts.findIndex((p,k)=>!partDone(c,cur.id,k,p));
+  if(i<0){const nx=ss.slice(ss.indexOf(cur)+1).find(x=>!sesDone(c,x))||ss.find(x=>!sesDone(c,x));if(!nx)return{done:true,ses:cur};cur=nx;i=cur.parts.findIndex((p,k)=>!partDone(c,cur.id,k,p))}
+  return{ses:cur,i,p:cur.parts[i]}}
+function sesGo(cid,sid,i){CR.courseId=cid;try{H.crs_ses_go({dataset:{c:cid,s:sid,i:String(i)}})}catch(e){console.error(e)}}
+function sesAdvance(cid){const c=CR.ix.courses.get(cid);if(!c)return;CR.courseId=cid;CR.keyId='';CR.quiz=null;const n=sesNextPart(c);
+  if(!n){rerender();return}
+  if(n.done){toast(TT('همه‌ی جلسه‌ها تمام شد 🎉','All sessions done 🎉'));CR.tab='courses';CR.lessonId='';rerender();return}
+  CR.sesSel=CR.sesSel||{};if(CR.sesSel[cid]!==n.ses.id){CR.sesSel[cid]=n.ses.id;toast(TT('جلسه‌ی بعد: ','Next session: ')+n.ses.title)}
+  if(MANUAL[n.p.kind]){CR.tab='courses';CR.lessonId='';rerender();return}
+  sesGo(cid,n.ses.id,n.i)}
+function sesBanner(a){const f=sesFind(a);if(!f)return'';const s=a.score||{ok:0,total:0},pct=s.total?Math.round(s.ok/s.total*100):0,pass=sesPass(f.c,f.p),ci=E_(f.c.id),wr=a.qids.filter(id=>effOk(a.items[id]||{})===false).length;
+  const ok=a.retry?wr===0:pct>=pass;
+  return'<div class="c" style="border:2px solid '+(ok?'#16a34a':'#dc2626')+'"><div class="row"><b class="sp">'+(ok?'✅ ':'❌ ')+(a.retry?TT('اشتباه‌ها: ','Mistakes: ')+faN(s.ok)+' / '+faN(s.total):faN(pct)+'٪ — '+(ok?TT('قبول شدی','Passed'):TT('کمتر از حد قبولی (','Below pass mark (')+faN(pass)+'٪)'))+'</b></div>'
+   +'<p class="m">'+(a.retry?(ok?TT('همه‌ی اشتباه‌ها را درست زدی.','You fixed every mistake.'):TT('هنوز ','Still ')+faN(wr)+TT(' اشتباه مانده.',' wrong.')):(ok?TT('این بخش تیک خورد.','This part is ticked.'):TT('برای تیک‌خوردن به ','To tick this part reach ')+faN(pass)+'٪ '+TT('برس؛ اول اشتباه‌ها را دوباره بزن.','— first redo your mistakes.')))+'</p>'
+   +'<div class="row">'+(ok?'<button class="p" data-a="crs_ses_next" data-c="'+ci+'">▶ '+TT('ادامه','Continue')+'</button>':'')+(wr?'<button class="'+(ok?'':'p')+'" data-a="crs_ses_wrong" data-q="'+E_(a.id)+'">✍️ '+TT('اشتباه‌ها را دوباره بزن','Redo mistakes')+' ('+faN(wr)+')</button>':'')+(ok&&!a.retry?'':'<button data-a="crs_ses_redo" data-c="'+ci+'" data-s="'+E_(f.x.id)+'" data-i="'+f.i+'">🔁 '+TT('آزمونک دوباره','Retry quiz')+'</button>')+(a.retry&&ok?'':'')+'</div></div>'}
 function sessionCard(c,allOpen){const ss=(c.sessions||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));if(!ss.length)return'';
  CR.sesSel=CR.sesSel||{};const nx=ss.find(x=>!sesDone(c,x))||ss[ss.length-1],cur=ss.find(x=>x.id===CR.sesSel[c.id])||nx,k=ss.indexOf(cur)+1,done=sesDone(c,cur),ci=E_(c.id);
  const IC={review:'🔁',learn:'📖',read:'📚',watch:'🎬',cards:'🃏',practice:'✍️',test:'📝',wrap:'🏁'},KT={review:TT('مرور خطاها','Review mistakes'),learn:TT('یادگیری','Learn'),read:TT('مطالعه','Read'),watch:TT('ویدئو','Watch'),cards:TT('فلش‌کارت','Flashcards'),practice:TT('تمرین','Practice'),test:TT('آزمونک','Quiz'),wrap:TT('جمع‌بندی','Wrap-up')};
  const tot=cur.minutes||cur.parts.reduce((a,p)=>a+(p.minutes||0),0);
  let h='<div class="c crs-ses"><div class="row"><b dir="auto" class="sp">'+(done?'✅ ':'▶ ')+(cur.type==='mock'?'📝 '+TT('آزمون آزمایشی','Mock exam'):cur.type==='recap'?'🔁 '+TT('جلسه‌ی مرور','Recap session'):TT('جلسه','Session'))+' '+faN(k)+' / '+faN(ss.length)+' — '+E_(cur.title)+'</b><span class="m">'+(tot?'~'+faN(tot)+' '+TT('دقیقه','min'):'')+'</span></div>'+(cur.why?'<p class="m" dir="auto">'+E_(cur.why)+'</p>':'');
  cur.parts.forEach((p,i)=>{const d=partDone(c,cur.id,i,p),at=' data-c="'+ci+'" data-s="'+E_(cur.id)+'" data-i="'+i+'"';
-  h+='<div class="cwr"><span dir="auto"><button class="chip sm'+(d?' on':'')+'" data-a="crs_ses_tick"'+at+' aria-label="'+TT('انجام شد','Done')+'">'+(d?'☑':'☐')+'</button> '+IC[p.kind]+' <b>'+KT[p.kind]+'</b>'+(p.title?' · '+E_(p.title):'')+(p.minutes?' <small class="m">'+faN(p.minutes)+' '+TT('دق','min')+'</small>':'')+(p.ref?'<div class="m">'+E_(p.ref)+'</div>':'')+(p.text?'<div class="m">'+E_(p.text)+'</div>':'')+'</span>'+((p.kind==='wrap'||p.kind==='read'||p.kind==='watch')?'':'<button class="chip sm" data-a="crs_ses_go"'+at+'>'+TT('شروع','Start')+'</button>')+'</div>'});
+  const rs=(p.kind==='test'||p.kind==='practice')?partRes(c,cur.id,i):null;
+  h+='<div class="cwr"><span dir="auto"><button class="chip sm'+(d?' on':'')+'" data-a="crs_ses_tick"'+at+' aria-label="'+TT('انجام شد','Done')+'">'+(d?'☑':'☐')+'</button> '+IC[p.kind]+' <b>'+KT[p.kind]+'</b>'+(rs?' <span class="badge" style="background:'+(rs.pct>=rs.pass?'#16a34a':'#dc2626')+'">'+faN(rs.pct)+'٪'+(rs.n>1?' · '+faN(rs.n)+'×':'')+'</span>':'')+(p.title?' · '+E_(p.title):'')+(p.minutes?' <small class="m">'+faN(p.minutes)+' '+TT('دق','min')+'</small>':'')+(p.ref?'<div class="m">'+E_(p.ref)+'</div>':'')+(p.text?'<div class="m">'+E_(p.text)+'</div>':'')+'</span>'+((p.kind==='wrap'||p.kind==='read'||p.kind==='watch')?'':'<button class="chip sm" data-a="crs_ses_go"'+at+'>'+TT('شروع','Start')+'</button>')+'</div>'});
+ const nn=sesNextPart(c);
+ if(nn&&!nn.done){const np=nn.p,man=!!MANUAL[np.kind];h+='<div class="row" style="margin-top:8px"><button class="p sp" data-a="crs_ses_next" data-c="'+ci+'">'+(man?'☑ '+KT[np.kind]+' '+TT('انجام شد ← بعدی','done → next'):'▶ '+TT('ادامه','Continue')+': '+IC[np.kind]+' '+KT[np.kind])+'</button><button class="chip sm" data-a="crs_ses_pass" data-c="'+ci+'" title="'+TT('حد قبولی آزمونک','Quiz pass mark')+'">🎯 '+faN(sesPass(c,null))+'٪</button></div>'}
+ else if(nn&&nn.done)h+='<p class="m">🎉 '+TT('همه‌ی جلسه‌ها تمام شد.','All sessions finished.')+'</p>';
  h+='<details style="margin-top:6px"'+(allOpen?' open':'')+'><summary class="m">'+TT('همه‌ی جلسه‌ها','All sessions')+'</summary>'+ss.map((x,j)=>'<div class="cwr"><span dir="auto">'+(sesDone(c,x)?'✅ ':'⬜ ')+faN(j+1)+'. '+E_(x.title)+'</span><button class="chip sm'+(x.id===cur.id?' on':'')+'" data-a="crs_ses_pick" data-c="'+ci+'" data-s="'+E_(x.id)+'">'+TT('باز کن','Open')+'</button></div>').join('')+'</details></div>';
  return h}
 function vCourse(){
@@ -1197,6 +1223,7 @@ function pool1(cid,scope,diffs){
   else if(scope.startsWith('exam:'))Q=Q.filter(q=>normExam(q.exam)===normExam(scope.slice(5)));
   else if(scope.startsWith('chapter:')){const ids=new Set(lessonsOf(cid).filter(l=>l.chapterId===scope.slice(8)).map(l=>l.id));Q=Q.filter(q=>q.lessonIds.some(i=>ids.has(i)))}
   else if(scope.startsWith('lesson:'))Q=Q.filter(q=>q.lessonIds.includes(scope.slice(7)));
+  else if(scope.startsWith('ids:')){const S=new Set(scope.slice(4).split(','));Q=Q.filter(q=>S.has(q.id))}
   else if(scope.startsWith('topic:'))Q=Q.filter(q=>q.topicIds.includes(scope.slice(6)));
   else if(scope==='wrong'){const w=new Set(CR.cache.errors.filter(e=>!e.resolved&&e.courseId===cid).map(e=>e.qid));Q=Q.filter(q=>w.has(q.id))}
   else if(scope==='flagged'){const f=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)f.add(q)}));Q=Q.filter(q=>f.has(q.id))}
@@ -1212,7 +1239,7 @@ async function startQuiz(o){
   if(!Q.length){msg('err','سؤالی با این شرایط پیدا نشد. دامنه یا سطح دشواری را عوض کنید.');CR.tab='quiz';rerender();return}
   let ids=(o.shuffle===false?Q:shuffle(Q)).map(q=>q.id);if(o.count>0)ids=ids.slice(0,o.count);
   ids=groupPass(ids);
-  const a={id:uid('a_'),courseId:o.courseId,pen:o.pen!=null?o.pen:null,mode:o.mode||'exam',timed:!!o.timed,limitSec:o.timed?Math.max(1,o.minutes||30)*60:0,startedAt:Date.now(),finishedAt:0,status:'active',qids:ids,items:{},used:0,scope:Array.isArray(o.scope)?o.scope.join(','):(o.scope||'all'),neg:!!o.neg,konkur:!!o.konkur};
+  const a={id:uid('a_'),courseId:o.courseId,pen:o.pen!=null?o.pen:null,mode:o.mode||'exam',timed:!!o.timed,limitSec:o.timed?Math.max(1,o.minutes||30)*60:0,startedAt:Date.now(),finishedAt:0,status:'active',qids:ids,items:{},used:0,scope:Array.isArray(o.scope)?o.scope.join(','):(o.scope||'all'),neg:!!o.neg,konkur:!!o.konkur,part:o.part||null,retry:!!o.retry};
   await crAssets(o.courseId);
   CR.quiz=a;CR.qi=0;CR.qStart=Date.now();CR.resumedAt=Date.now();CR.tab='quiz';CR.keyId='';CR.msg=null;
   await putUser('attempts',a);armTimer();rerender();
@@ -1254,7 +1281,7 @@ async function submitQuiz(auto){
   a.qids.forEach(id=>{const q=CR.ix.questions.get(id),it=a.items[id]||(a.items[id]={answer:null,ms:0,flag:false});if(!q)return;const g=grade(QR(q,it),it.answer);it.ok=g.ok;it.skipped=!!g.skipped;if(g.auto){tot++;if(g.ok||it.ov==='know')ok++;else if(g.skipped)blank++;else wrong++}else pend++});
   a.status='done';a.finishedAt=Date.now();a.score={ok,total:tot,pending:pend,wrong,blank,neg:!!a.neg,pen:a.pen!=null?a.pen:null};
   CR.quiz=null;CR.keyId=a.id;
-  await putUser('attempts',a);await recordErrors(a);
+  await putUser('attempts',a);await recordErrors(a);try{await sesRecord(a)}catch(e){}
   rerender();
 }
 function selfGrade(qid,v){const a=CR.ix.attempts.get(CR.keyId);if(!a)return;const it=a.items[qid]||(a.items[qid]={});it.self=v;putUser('attempts',a).then(()=>recordErrors(a)).then(rerender).catch(e=>toast(storeErr(e),1))}
@@ -1327,6 +1354,7 @@ function vKey(){
   const a=CR.ix.attempts.get(CR.keyId);if(!a){CR.keyId='';return vQuizSetup()}
   const c=CR.ix.courses.get(a.courseId),sc=a.score||{ok:0,total:0,pending:0},ms=a.qids.reduce((s,id)=>s+((a.items[id]||{}).ms||0),0);
   let h='<div class="c"><div class="row"><h3 class="sp">پاسخ‌نامه‌ی تشریحی — '+E_(c?c.title:'')+'</h3><button data-a="crs_qnew">آزمون تازه</button></div><div class="big">'+(sc.total?faN(sc.ok)+' / '+faN(sc.total):'—')+'</div><div class="m" style="text-align:center">'+(sc.total?'درصد پاسخ‌های قابل تصحیح خودکار: '+faN(Math.round(sc.ok/sc.total*100))+'٪':'')+(sc.neg&&sc.total?' · درصد با نمره‌ی منفی (هر غلط '+(sc.pen!=null?faN(+(sc.pen).toFixed(2)):'⅓')+' نمره): '+faN(Math.round((sc.ok-(sc.wrong||0)*(sc.pen!=null?sc.pen:1/3))/sc.total*100))+'٪ · درست '+faN(sc.ok)+' · غلط '+faN(sc.wrong||0)+' · نزده '+faN(sc.blank||0):'')+(sc.pending?' · '+faN(sc.pending)+' سؤال تشریحی نیازمند خودارزیابی':'')+' · مجموع زمان '+faN(Math.round(ms/1000))+' ثانیه</div><div class="row" style="margin-top:8px"><button data-a="crs_errprac">تمرین اشتباهات باز</button><button data-a="crs_tab" data-k="errors">دفترچه‌ی خطا</button></div></div>';
+  h+=sesBanner(a);
   h+='<div class="crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'">';
   a.qids.forEach((id,i)=>{let q=CR.ix.questions.get(id);const it=a.items[id]||{};if(!q){h+='<div class="c">سؤال '+E_(id)+' دیگر نصب نیست.</div>';return}
     const ok=effOk(it),er=CR.ix.errors.get('e_'+id);
@@ -1559,7 +1587,11 @@ hh('ses_go',el=>{const c=CR.ix.courses.get(el.dataset.c),x=c&&(c.sessions||[]).f
   if(p.kind==='learn'){const l=ids.find(i=>{const g=CR.ix.progress.get(i);return!(g&&g.done)})||ids[0];if(l)H.crs_open({dataset:{c:lc(l),l}});return}
   if(p.kind==='cards'){if(window.daniReview2&&window.daniReview2.go){window.daniReview2.unlock(ids);window.daniReview2.setScope('lessons',ids.join(','));window.daniReview2.go()}return}
   if(p.kind==='review'){CR.courseId=c.id;CR.tab='errors';rerender();return}
-  if(p.kind==='practice'||p.kind==='test'){const cc=ids.length?lc(ids[0]):c.id,same=ids.filter(i=>lc(i)===cc);return startQuiz({courseId:cc,scope:same.length?same.map(i=>'lesson:'+i):'all',diffs:[1,2,3,4,5],count:p.count||10,mode:p.kind==='test'?'exam':'practice',timed:p.kind==='test',minutes:p.minutes||10})}});
+  if(p.kind==='practice'||p.kind==='test'){const cc=ids.length?lc(ids[0]):c.id,same=ids.filter(i=>lc(i)===cc);return startQuiz({courseId:cc,scope:same.length?same.map(i=>'lesson:'+i):'all',diffs:[1,2,3,4,5],count:p.count||10,mode:p.kind==='test'?'exam':'practice',timed:p.kind==='test',minutes:p.minutes||10,part:{c:c.id,s:x.id,i:+el.dataset.i}})}});
+hh('ses_next',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const n=sesNextPart(c);if(n&&!n.done&&MANUAL[n.p.kind]){const d=sesData(c.id),e=d[n.ses.id]=d[n.ses.id]||{p:{}};e.p=e.p||{};e.p[n.i]=1;e.t=Date.now();zcommit()}sesAdvance(c.id)});
+hh('ses_redo',el=>{sesGo(el.dataset.c,el.dataset.s,+el.dataset.i)});
+hh('ses_wrong',el=>{const a=CR.ix.attempts.get(el.dataset.q);if(!a)return;const ids=a.qids.filter(id=>effOk(a.items[id]||{})===false);if(!ids.length)return;return startQuiz({courseId:a.courseId,scope:'ids:'+ids.join(','),diffs:[],count:0,mode:'practice',part:a.part,retry:true})});
+hh('ses_pass',el=>{const A=zAX(),v=prompt(TT('حد قبولی آزمونک (درصد، ۱ تا ۱۰۰):','Quiz pass mark (percent 1–100):'),String(A.sesPass||70));if(v==null)return;const n=Math.round(+v);if(!(n>=1&&n<=100)){toast(TT('عدد بین ۱ تا ۱۰۰','Number 1–100'),1);return}A.sesPass=n;zcommit();rerender()});
 hh('frn',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const fs=filesOf(c).map(f=>({...f})),f=fs.find(x=>x.id===el.dataset.f);if(!f)return;const n=prompt('نام فایل',f.name);if(n==null)return;const nm=n.trim().slice(0,40);if(!nm)return;f.name=nm;delete f.legacy;return guard(()=>saveCourse({...c,files:fs}),'نام فایل عوض شد')});
 hh('frd',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const fs=filesOf(c).map(f=>({...f})),f=fs.find(x=>x.id===el.dataset.f);if(!f)return;
   const sl=new Set(lessonsOf(c.id).map(l=>l.id)),sq=new Set(questionsOf(c.id).map(q=>q.id)),nl=(f.lessons||[]).filter(i=>sl.has(i)).length,nq=(f.questions||[]).filter(i=>sq.has(i)).length;
