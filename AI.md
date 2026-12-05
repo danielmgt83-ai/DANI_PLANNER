@@ -719,3 +719,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v194) courses.js: vPrac/pracIntro/crs_pbegin/qmore/pskip/pnext (تمرین تک‌سؤالی با نوار ثابت)؛ آزمون همان vQuizRun قدیمی؛ NAV.push.rq → ادامه‌ی تمرین بعد از «مطالب مرتبط».
 
 (v210) courses.js: sesRecord/sesPass/sesNextPart/sesAdvance/sesBanner — آزمونک جلسه ↔ تیک بخش با حد قبولی، تکرار اشتباه (ids:)، ادامه.
+
+(v211) acd4.js S.cnt/items[].n + courses.js startMulti useN: تعداد هر درس در آزمون‌ساز؛ vQuizRun ⋯ (qmore) برای دکمه‌های کم‌کاربرد.
