@@ -17,12 +17,15 @@ const wordish=c=>{try{if(window.daniCards2&&window.daniCards2.isWord(c))return t
 const kind=c=>c.kd==='w'||c.kd==='k'?c.kd:(wordish(c)?'w':'k');
 const noLesson=c=>{if(!c.lid)return true;const C=CRs();return !!(C&&C.loaded&&!C.ix.lessons.get(c.lid))};
 const parked=c=>!c.keep&&!!(c.cid||c.lid)&&noLesson(c)&&!(c.reps>0||c.last);
+/* v209: مرور روزانه = «لغت‌های من» (کارت‌های دستی/بدون درس) + کارت‌های درس/دوره‌ای که خودت 🔔 زده‌ای؛ بقیه‌ی کارت‌های درس فقط داخل همان درس مرور می‌شوند */
+const dly=()=>{const A=zAX();if(!A.dly||typeof A.dly!=='object'||Array.isArray(A.dly))A.dly={};return A.dly};
+const inDaily=c=>!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid])||!!(c.cid&&dly()[c.cid]);
 function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
-function inScope(c){if(SC.k==='all')return kind(c)==='w';if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
+function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 const _d=srsDue;
 srsDue=function(){
- if(SC.k==='all')return _d().filter(opened).filter(c=>kind(c)==='w');
+ if(SC.k==='all')return _d().filter(opened).filter(inDaily);
  const due=_d(),rank=new Map(due.map((c,i)=>[c.id,i]));
  const l=zAX().cards.filter(srsOk).filter(c=>inScope(c)&&opened(c)&&!SC.done.has(c.id));
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
@@ -55,7 +58,7 @@ function scopeFull(){const s=stats(),A=zAX(),C=s.C;
  const cname=cid=>{try{const k=C.ix.courses.get(cid);return k?k.title:(cid||T('سایر کارت‌ها','Other cards'))}catch(e){return cid||''}};
  const cs=[];s.all.forEach(c=>{const k=c.cid||'';if(cs.indexOf(k)<0)cs.push(k)});
  const row=(on,act,attrs,txt,n,dim)=>'<button class="rvr'+(on?' on':'')+(dim?' dim':'')+'" data-a="'+act+'" '+attrs+'><span dir="auto">'+txt+'</span><small>'+fa(n)+'</small></button>';
- let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('همه‌ی کارت‌های بازشده','All opened cards'),s.op.length);
+ let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('مرور روزانه (لغت‌های من + درس‌های 🔔)','Daily review (my words + 🔔 lessons)'),s.op.length);
  cs.forEach(cid=>{const ls=[];s.by.forEach((o,lid)=>{if((o.cid||'')===cid)ls.push([lid,o])});const n=s.all.filter(c=>(c.cid||'')===cid&&opened(c)).length;
   h+='<div class="rvch">'+row(SC.k==='course'&&SC.id===cid,'rv_pc','data-c="'+E(cid)+'"',E(cname(cid)),n)
    +ls.map(([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)}).join('')+'</div>'});
@@ -93,6 +96,7 @@ function parkSheet(){const A=zAX(),G=new Map();A.cards.filter(srsOk).filter(park
  let h='<div style="max-width:440px">'+daniH('🧹','کارت‌های بدون درس','Cards without a lesson')+'<p class="m">'+T('این کارت‌ها به هیچ درسی وصل نیستند، پس وارد مرور امروز نمی‌شوند. برای هر گروه تصمیم بگیر؛ چیزی خودکار پاک نمی‌شود.','These cards are not linked to a lesson, so they stay out of today’s review. Decide per group; nothing is deleted automatically.')+'</p>';
  [...G].forEach(([k,n])=>{h+='<div class="c"><b dir="auto">'+E(k||T('بدون دسته','No deck'))+'</b> <span class="m">· '+fa(n)+'</span><div class="row" style="margin-top:6px"><button class="chip sm" data-a="rv_pkk" data-d="'+E(k)+'" data-m="w">'+T('لغت‌اند، وارد مرور شوند','Words: review them')+'</button><button class="chip sm" data-a="rv_pkk" data-d="'+E(k)+'" data-m="k">'+T('مفهومی‌اند، فقط نگه‌دار','Concepts: just keep')+'</button><button class="chip sm d" data-a="rv_pkd" data-d="'+E(k)+'">🗑 '+T('حذف','Delete')+'</button></div></div>'});
  return h+'<div class="row"><button class="chip sm" data-a="ob_close">'+T('بستن','Close')+'</button></div></div>'}
+H.rv_dly=e=>{const l=e.dataset.l,k=e.dataset.k||l;if(!k)return;const d=dly();if(d[k])delete d[k];else{d[k]=1;if(l)unl()[l]=1}zcommit();toast(d[k]?T('کارت‌های این درس وارد مرور روزانه شد','Cards of this lesson joined the daily review'):T('از مرور روزانه برداشته شد؛ فقط داخل درس مرور می‌شود','Removed from daily review; it stays inside the lesson'));render()};
 H.rv_pk=()=>{modal(parkSheet())};
 H.rv_pkk=e=>{const d=e.dataset.d||'';let n=0;zAX().cards.filter(srsOk).filter(parked).forEach(c=>{if((c.deck||'')===d){c.keep=1;c.kd=e.dataset.m==='k'?'k':'w';n++}});zcommit();toast(fa(n)+' '+T('کارت ثبت شد','cards updated'));try{closeM()}catch(x){}if(zAX().cards.filter(srsOk).some(parked))H.rv_pk()};
 H.rv_pkd=e=>{const d=e.dataset.d||'',L=zAX().cards.filter(srsOk).filter(c=>parked(c)&&(c.deck||'')===d);if(!L.length)return;if(!confirm(T('حذف '+L.length+' کارتِ این گروه؟ برگشت ندارد.','Delete '+L.length+' cards of this group? This cannot be undone.')))return;const ids=new Set(L.map(c=>c.id));zAX().cards=zAX().cards.filter(c=>!ids.has(c.id));zcommit();try{closeM()}catch(x){}if(zAX().cards.filter(srsOk).some(parked))H.rv_pk()};
@@ -106,5 +110,5 @@ zMA.acd.rvsel=function(_,el){const v=el&&el.value||'';SC.id=v;SC.done=new Set();
 H.rv_self=e=>{const l=e.dataset.l;if(!l)return;try{daniCourses.nav.push()}catch(x){}unl()[l]=1;setScope('lesson',l);zcommit();goReview()};
 /* خروج از صفحه‌ی آکادمی = برگشت به «همه» */
 {const _r=render;render=function(){try{if(typeof page!=='undefined'&&page!=='acd'&&SC.k!=='all')setScope('all')}catch(e){}return _r.apply(this,arguments)}}
-window.daniReview2={kind,parked,opened,setScope,scope:SC,inGroup,go:goReview,unlock:ids=>{ids.forEach(l=>{unl()[l]=1});zcommit()}};
+window.daniReview2={isDaily:inDaily,isDly:k=>!!dly()[k],kind,parked,opened,setScope,scope:SC,inGroup,go:goReview,unlock:ids=>{ids.forEach(l=>{unl()[l]=1});zcommit()}};
 })();
