@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.171';
+const VER='2026.11.172';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['💬','«سؤال از این درس»: متن حالا برای هر درسی کار می‌کند (نام دوره/فصل/درس خودکار، سطح تو، روش پاسخ‌دادن مثل یک معلم) و در Claude یا ChatGPT باز می‌شود. کلمه‌ی انتخاب‌شده هم حباب کنار خودش دارد (معنی، تلفظ، مثال، 🔊 شنیدن دوباره).','Ask-about-lesson now works for any course (auto course/chapter/lesson, your level, teacher-style answer format) and opens in Claude or ChatGPT. A selected word now gets a bubble next to it (meaning, IPA, example, 🔊 replay).'],
  ['👆','روی هر کلمه‌ی انگلیسی (درس، سؤال، کارت) انگشتت را نگه دار تا انتخاب شود: کادر کوچک معنی و تلفظ (اگر در کارت‌هایت باشد)، دکمه‌ی صدا و افزودن به کارت‌ها. خاموش‌کردن: «صدا و سرعت» ← «لمس طولانی کلمه».','Long-press any English word (lessons, questions, cards): a small box shows meaning & IPA (if in your cards), a play button and Add-to-cards. Turn off: Voice & speed → Long-press a word.'],
  ['🎲','در تمرین، بعد از جواب درست دکمه‌ی کوچک «حدسی بود»: همان سؤال ۲ روز بعد برای مرور برمی‌گردد (در دفتر خطا با برچسب «حدسی»).','In practice, after a right answer a small “Guessed” chip: the question comes back for review in 2 days (tagged “guessed” in the error notebook).'],
  ['🗣','انتخاب صدا و سرعت برای خواندن لغت‌ها: در فلش‌کارت‌ها دکمه‌ی «صدا و سرعت»؛ فهرست صداهای انگلیسی نصب‌شده روی گوشی، شنیدن نمونه و سرعت ۰٫۷ تا ۱٫۱۵. نیازمند APK تازه.','Voice & speed picker for card audio: list of installed English voices, preview, speed 0.7–1.15×. Needs a new APK.'],

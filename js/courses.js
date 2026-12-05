@@ -1839,24 +1839,29 @@ mount();
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
   var sheet=null,cur='';
   function chips(){return [
-    [T('این را ساده‌تر و قدم‌به‌قدم توضیح بده','Explain this more simply, step by step'),'این را ساده‌تر و قدم‌به‌قدم توضیح بده'],
-    [T('چرا این درست است؟ دلیلش را بگو','Why is this true? Give the reason'),'چرا این درست است؟ دلیلش را بگو'],
-    [T('یک مثال دیگر با عدد متفاوت حل کن','Solve another example with different numbers'),'یک مثال دیگر با عدد متفاوت حل کن'],
-    [T('کجا ممکن است اشتباه کنم؟ دام‌ها را بگو','Where might I go wrong? List the traps'),'کجا ممکن است اشتباه کنم؟ دام‌ها را بگو'],
-    [T('سؤال تستی مشابه بده تا امتحان کنم','Give me a similar test question'),'سؤال تستی مشابه بده تا امتحان کنم']]}
+    [T('ساده و قدم‌به‌قدم توضیح بده','Explain simply, step by step'),'این بخش را از صفر، ساده و قدم‌به‌قدم توضیح بده.'],
+    [T('با یک مثال روزمره','With an everyday example'),'این بخش را با یک مثال ملموس و روزمره توضیح بده.'],
+    [T('چرا درست است؟','Why is it true?'),'چرا این درست است؟ دلیل یا استدلالش را بگو.'],
+    [T('اشتباهات رایج','Common mistakes'),'کجا ممکن است اشتباه کنم؟ اشتباهات و دام‌های رایج را بگو.'],
+    [T('خلاصه‌ی ۵ خطی','5-line summary'),'این بخش را در ۵ خط خلاصه کن تا به‌خاطر بسپارم.'],
+    [T('از من بپرس و تصحیح کن','Quiz me'),'چند سؤال کوتاه تمرینی بپرس (یکی‌یکی) و بعد از جواب من تصحیح کن.']]}
+  var lvl=0;
+  function info(){var o={course:'',chapter:'',lesson:title(),lang:''};try{var S=window.daniCourses.state,c=S.ix.courses.get(S.courseId),l=S.ix.lessons.get(S.lessonId);if(c){o.course=c.title||'';o.lang=c.language||''}if(l){o.lesson=l.title||o.lesson;var ch=(c&&c.chapters||[]).find(function(x){return x.id===l.chapterId});if(ch)o.chapter=ch.title||''}}catch(e){}return o}
   function build(){
     sheet=el('div');sheet.id='ask-sheet';
-    sheet.innerHTML='<div class="box" dir="'+T('rtl','ltr')+'"><h4>❓ '+T('از Claude بپرس','Ask Claude')+'</h4><div style="color:var(--m);font-size:.85em">'+T('این بخش همراه سؤالت آماده می‌شود؛ یک‌بار بزن و در Claude جواب بگیر.','This section is packed with your question. Tap once and get the answer in Claude.')+'</div><div class="ctx" id="ask-ctx"></div><div class="chips" id="ask-chips"></div><textarea id="ask-q" placeholder="'+T('سؤال خودت را بنویس (اختیاری)…','Write your question (optional)…')+'"></textarea><div class="acts"><button class="go" id="ask-go">'+T('باز کردن در Claude ↗','Open in Claude ↗')+'</button><button class="cp" id="ask-cp">'+T('فقط کپی','Copy only')+'</button><button class="x" id="ask-x">'+T('بستن','Close')+'</button></div><div id="ask-msg" style="margin-top:8px;font-size:.85em;color:var(--m)"></div></div>';
+    sheet.innerHTML='<div class="box" dir="'+T('rtl','ltr')+'"><h4>❓ '+T('از Claude بپرس','Ask Claude')+'</h4><div style="color:var(--m);font-size:.85em">'+T('این بخش همراه سؤالت آماده می‌شود؛ یک‌بار بزن و در Claude جواب بگیر.','This section is packed with your question. Tap once and get the answer in Claude.')+'</div><div class="ctx" id="ask-ctx"></div><div class="chips" id="ask-chips"></div><div class="chips" id="ask-lv"><span style="color:var(--m);font-size:.85em;align-self:center">'+T('سطح من:','My level:')+'</span></div><textarea id="ask-q" placeholder="'+T('سؤال خودت را بنویس (اختیاری)…','Write your question (optional)…')+'"></textarea><div class="acts"><button class="go" id="ask-go">'+T('باز کردن در Claude ↗','Open in Claude ↗')+'</button><button class="cp" id="ask-gpt">ChatGPT ↗</button><button class="cp" id="ask-cp">'+T('فقط کپی','Copy only')+'</button><button class="x" id="ask-x">'+T('بستن','Close')+'</button></div><div id="ask-msg" style="margin-top:8px;font-size:.85em;color:var(--m)"></div></div>';
     document.body.appendChild(sheet)}
   function open(ctx){
     if(sheet)sheet.remove();build();cur=ctx;
     document.getElementById('ask-ctx').textContent=ctx.slice(0,700)+(ctx.length>700?'…':'');
     var ch=document.getElementById('ask-chips');
     chips().forEach(function(c){var b=el('button',null,c[0]);b.onclick=function(){var q=document.getElementById('ask-q');q.value=c[1];[].forEach.call(ch.children,function(x){x.classList.remove('sel')});b.classList.add('sel')};ch.appendChild(b)});
+    var lv=document.getElementById('ask-lv');[[T('از صفر','Beginner'),0],[T('متوسط','Intermediate'),1],[T('پیشرفته','Advanced'),2]].forEach(function(x){var b=el('button',x[1]===lvl?'sel':null,x[0]);b.onclick=function(){lvl=x[1];[].forEach.call(lv.querySelectorAll('button'),function(y){y.classList.remove('sel')});b.classList.add('sel')};lv.appendChild(b)});
     sheet.classList.add('on');setTimeout(function(){document.getElementById('ask-q').focus()},50)}
   function promptText(){
-    var q=document.getElementById('ask-q').value.trim()||'این بخش را ساده‌تر توضیح بده.';
-    return 'من دارم دورهٔ ریاضی کنکور MBA (حد و پیوستگی) را می‌خوانم و این بخش را نفهمیدم. لطفاً کوتاه، شفاف و قدم‌به‌قدم پاسخ بده (فرمول‌ها را زیر هم و واضح بنویس).\n\n— بخش درس —\n'+cur+'\n\n— سؤال من —\n'+q}
+    var q=document.getElementById('ask-q').value.trim()||'این بخش را از صفر، ساده و قدم‌به‌قدم توضیح بده.',o=info(),L=['از صفر (هیچ پیش‌زمینه‌ای ندارم)','متوسط (مفاهیم پایه را می‌دانم)','پیشرفته (فقط نکته‌های دقیق را می‌خواهم)'][lvl];
+    var spec=[o.course&&'دوره: '+o.course,o.chapter&&'فصل: '+o.chapter,o.lesson&&'درس: '+o.lesson,'سطح من: '+L,'زبان پاسخ: فارسی ساده'+(/^en/i.test(o.lang)?' (متن درس انگلیسی است؛ واژه‌ها و مثال‌های انگلیسی را همان‌طور نگه دار و معنی‌شان را بگو)':'')].filter(Boolean).join('\n');
+    return 'تو یک معلم صبور و باتجربه‌ای. من دانشجو/دانش‌آموزی هستم که درس زیر را می‌خوانم و بخشی را نفهمیدم. فقط از چیزهایی که پایین نوشته‌ام استفاده کن و پیش‌زمینه‌ی دیگری از من فرض نکن.\n\n— مشخصات —\n'+spec+'\n\n— روش پاسخ —\n1) اول در ۲ خط بگو این بخش درباره‌ی چیست و چرا مهم است.\n2) هر اصطلاح سخت را قبل از استفاده، ساده تعریف کن.\n3) قدم‌به‌قدم و با مثال ملموس توضیح بده؛ هر گام کوتاه باشد.\n4) فرمول‌ها را زیر هم و واضح بنویس (بدون کد LaTeX خام).\n5) آخر کار: خلاصه‌ی ۳ خطی + یک سؤال کوچک برای سنجش فهم من (جوابش را بعد از پاسخ من بگو).\nاگر متن بخش ناقص یا مبهم بود حدس نزن؛ از من بپرس.\n\n— متن بخش —\n'+cur+'\n\n— خواسته‌ی من —\n'+q}
   function copy(t){
     try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(fb)}catch(e){}
     return fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}}
@@ -1874,6 +1879,7 @@ mount();
     var t=e.target;if(!t||!t.closest)return;
     if(t.id==='ask-x'||t===sheet){if(sheet)sheet.classList.remove('on');return}
     if(t.id==='ask-cp'){copy(promptText());msg(T('کپی شد ✓','Copied ✓'));return}
+    if(t.id==='ask-gpt'){var p2=promptText();copy(p2);window.open('https://chatgpt.com/?q='+encodeURIComponent(p2.slice(0,3500)),'_blank','noopener');msg(T('متن کپی هم شد؛ اگر صفحه خالی بود، فقط Paste کن.','Text was copied too; if the page is empty, just paste.'));return}
     if(t.id==='ask-go'){var p=promptText();copy(p);window.open('https://claude.ai/new?q='+encodeURIComponent(p.slice(0,3500)),'_blank','noopener');msg(T('متن کپی هم شد؛ اگر صفحه‌ی Claude خالی بود، فقط Paste کن.','Text was copied too; if Claude opens empty, just paste.'));return}
     var q=t.closest('.crs-bq');if(q&&!t.closest('.crs-ask,a,button,input,textarea,select,summary,label')){var was=q.classList.contains('sel');[].forEach.call(document.querySelectorAll('.crs-bq.sel'),function(x){x.classList.remove('sel')});if(!was)q.classList.add('sel')}
     var b=t.closest('.crs-ask');
