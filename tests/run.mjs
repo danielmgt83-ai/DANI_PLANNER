@@ -1256,5 +1256,18 @@ await test('v213: دفترچه‌ی خطا — محدوده‌ی درس/فصل/�
  H.crs_es_p({dataset:{c:''}});await w(200);o.reset=!C.sc.es.c;
  C.cache.bookmarks=[{id:'b1',kind:'question',refId:'e1',at:1},{id:'b3',kind:'question',refId:'e3',at:2}];C.cache.notes=[];C.tab='review';zMS.acd.tab='courses';H.crs_es_p({dataset:{k:'bm',c:'ke',h:'b',l:'E2'}});await w(300);o.bm=/(\s|^)e3(\s|$)/.test(document.body.innerText)&&!/(\s|^)e1(\s|$)/.test(document.body.innerText);
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v214: گزارش — تسلط فقط برای یک فصل/مبحث',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={};
+ const ls=[{id:'R1',courseId:'kr',chapterId:'a',title:'مبحث ۱',order:1,blocks:[{type:'p',text:'x'}],hash:'h'},{id:'R2',courseId:'kr',chapterId:'b',title:'مبحث ۲',order:2,blocks:[{type:'p',text:'y'}],hash:'h2'}];
+ const mq=(id,l,t)=>({id,courseId:'kr',type:'single',stem:id,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:'b',lessonIds:[l],topicIds:[t],difficulty:1});
+ const qs=[mq('r1','R1','ta'),mq('r2','R1','ta'),mq('r3','R1','ta'),mq('r4','R2','tb'),mq('r5','R2','tb'),mq('r6','R2','tb')];
+ const co={id:'kr',title:'دوره',description:'',unit:'',chapters:[{id:'a',title:'فصل الف',order:1},{id:'b',title:'فصل ب',order:2}],goals:[],prerequisites:[],layout:'chapters',topics:[{id:'ta',title:'تاپیک الف'},{id:'tb',title:'تاپیک ب'}]};
+ const at={id:'at1',courseId:'kr',mode:'exam',status:'done',finishedAt:5,qids:qs.map(q=>q.id),items:Object.fromEntries(qs.map(q=>[q.id,{answer:'b',ok:true,checked:true}])),score:{ok:6,total:6}};
+ C.cache.courses=[co];C.cache.lessons=ls;C.cache.questions=qs;C.cache.attempts=[at];C.cache.errors=[];C.cache.progress=[];
+ C.ix={courses:new Map([[co.id,co]]),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map([[at.id,at]]),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
+ const all=daniCourses.api.mastery('kr');o.all=all.reduce((n,m)=>n+m.n,0)===6;
+ const ch=daniCourses.api.mastery('kr',{h:'a',l:''});o.chap=ch.reduce((n,m)=>n+m.n,0)===3;
+ const le=daniCourses.api.mastery('kr',{h:'b',l:'R2'});o.les=le.reduce((n,m)=>n+m.n,0)===3;
+ page='acd';zMS.acd.tab='courses';C.tab='report';C.courseId='';C.rsc={};render();await w(300);o.chips=/crs_rs/.test(document.body.innerHTML);
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
