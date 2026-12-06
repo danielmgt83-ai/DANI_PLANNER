@@ -1283,6 +1283,7 @@ await test('v216: تمرین اشتباهات باز فقط همان درس',asy
  page='acd';zMS.acd.tab='courses';C.tab='courses';C.courseId='cm';render();await w(200);
  C.tab='errors';C.courseId='';C.sc={};C.quiz=null;render();await w(250);o.def=!!(C.sc.es&&C.sc.es.c);
  C.tab='review';C.sc={};C.cache.attempts=[{id:'f1',courseId:'cm',status:'done',finishedAt:1,items:{m1:{flag:true},n1:{flag:true}}}];render();await w(250);o.per=(document.body.innerHTML.match(/crs_flagprac/g)||[]).length===2;
+ C.tab='report';C.courseId='cn';C.rpc=undefined;render();await w(250);o.rep=C.rpc==='cn'&&(document.body.innerHTML.match(/crs_rpc/g)||[]).length===3;
  C.tab='courses';C.courseId='cm';render();await w(150);
  await H.crs_errprac({dataset:{c:'cm'}});await w(400);const q=C.quiz;o.only=!!q&&q.qids.length===2&&q.qids.every(i=>i.startsWith('m'));
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
