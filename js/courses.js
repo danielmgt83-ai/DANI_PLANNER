@@ -992,7 +992,7 @@ function latestResults(cid){ // آخرین نتیجه‌ی هر سؤال
 }
 function mastery(cid,f){
   const R=latestResults(cid),T=new Map();
-  questionsOf(cid).filter(q=>!f||(!f.h&&!f.l)||(f.l?(q.lessonIds||[]).includes(f.l):(q.lessonIds||[]).some(i=>{const L=CR.ix.lessons.get(i);return L&&L.chapterId===f.h}))).forEach(q=>{const r=R.get(q.id);if(!r)return;(q.topicIds.length?q.topicIds:['_none']).forEach(t=>{const o=T.get(t)||{t,n:0,ok:0};o.n++;if(r.ok)o.ok++;T.set(t,o)})});
+  questionsOf(cid).filter(q=>!f||(f.ls?(q.lessonIds||[]).some(i=>f.ls.includes(i)):((!f.h&&!f.l)||(f.l?(q.lessonIds||[]).includes(f.l):(q.lessonIds||[]).some(i=>{const L=CR.ix.lessons.get(i);return L&&L.chapterId===f.h}))))).forEach(q=>{const r=R.get(q.id);if(!r)return;(q.topicIds.length?q.topicIds:['_none']).forEach(t=>{const o=T.get(t)||{t,n:0,ok:0};o.n++;if(r.ok)o.ok++;T.set(t,o)})});
   return[...T.values()].map(o=>({...o,p:Math.round(o.ok/o.n*100),lv:o.n<3?'نامشخص':o.ok/o.n>=.8?'مسلط':o.ok/o.n>=.5?'در حال یادگیری':'ضعیف'})).sort((a,b)=>a.p-b.p);
 }
 const lvColor={'مسلط':'#16a34a','در حال یادگیری':'#ea580c','ضعیف':'#dc2626','نامشخص':'#64748b'};
@@ -1070,6 +1070,8 @@ function sessionCard(c,allOpen){const ss=(c.sessions||[]).slice().sort((a,b)=>(a
  cur.parts.forEach((p,i)=>{const d=partDone(c,cur.id,i,p),at=' data-c="'+ci+'" data-s="'+E_(cur.id)+'" data-i="'+i+'"';
   const rs=(p.kind==='test'||p.kind==='practice')?partRes(c,cur.id,i):null;
   h+='<div class="cwr"><span dir="auto"><button class="chip sm'+(d?' on':'')+'" data-a="crs_ses_tick"'+at+' aria-label="'+TT('انجام شد','Done')+'">'+(d?'☑':'☐')+'</button> '+IC[p.kind]+' <b>'+KT[p.kind]+'</b>'+(rs?' <span class="badge" style="background:'+((rs.best||rs.pct)>=rs.pass?'#16a34a':'#dc2626')+'">'+faN(rs.pct)+'٪'+((rs.best||0)>rs.pct?' · '+TT('بهترین ','best ')+faN(rs.best)+'٪':'')+(rs.n>1?' · '+faN(rs.n)+'×':'')+'</span>':'')+(p.title?' · '+E_(p.title):'')+(p.minutes?' <small class="m">'+faN(p.minutes)+' '+TT('دق','min')+'</small>':'')+(p.ref?'<div class="m">'+E_(p.ref)+'</div>':'')+(p.text?'<div class="m">'+E_(p.text)+'</div>':'')+'</span>'+((p.kind==='wrap'||p.kind==='read'||p.kind==='watch')?'':'<button class="chip sm" data-a="crs_ses_go"'+at+'>'+TT('شروع','Start')+'</button>')+'</div>'});
+ {const lids=[...new Set(cur.parts.flatMap(p=>p.lessonIds||[]))];if(lids.length){const M=mastery(c.id,{ls:lids}).filter(m=>m.t!=='_none');
+  if(M.length)h+='<details class="crs-sm"><summary><b>📊 '+TT('درصد هر مبحث این جلسه','Per-topic score for this session')+'</b></summary>'+M.map(m=>'<div class="row"><span class="sp" dir="auto">'+E_(topicName(c.id,m.t))+'</span><span style="min-width:90px">'+bar(m.p)+'</span><b>'+faN(m.p)+'٪</b> '+badge(m.lv,lvColor[m.lv])+'</div>').join('')+'</details>'}}
  const nn=sesNextPart(c);
  if(nn&&!nn.done){const np=nn.p,man=!!MANUAL[np.kind];h+='<div class="row" style="margin-top:8px"><button class="p sp" data-a="crs_ses_next" data-c="'+ci+'">'+(man?'☑ '+KT[np.kind]+' '+TT('انجام شد ← بعدی','done → next'):'▶ '+TT('ادامه','Continue')+': '+IC[np.kind]+' '+KT[np.kind])+'</button><button class="chip sm" data-a="crs_ses_pass" data-c="'+ci+'" title="'+TT('حد قبولی آزمونک','Quiz pass mark')+'">🎯 '+faN(sesPass(c,null))+'٪</button></div>'}
  else if(nn&&nn.done)h+='<p class="m">🎉 '+TT('همه‌ی جلسه‌ها تمام شد.','All sessions finished.')+'</p>';

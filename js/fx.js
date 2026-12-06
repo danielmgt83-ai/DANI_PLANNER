@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.179';
+const VER='2026.11.180';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🆕','در صفحه‌ی مرور حالا می‌بینی امروز چند لغت جدید دیده‌ای و سقف روزانه چند است (🆕 جدید امروز ۴ / ۲۰ ✎)؛ با لمس همان‌جا سقف را عوض می‌کنی. روی کارت جلسه هم «📊 درصد هر مبحث این جلسه» آمده.','Review page now shows new cards seen today vs your daily cap (tap to change). Session card has a per-topic score list.'],
  ['📊','در «گزارش پیشرفت»، جدول تسلط حالا فصل و مبحث دارد: یک فصل یا یک مبحث را بزن تا فقط درصدِ همان‌ها را ببینی.','In Progress report the mastery table can be limited to one chapter or topic.'],
  ['📚','دفترچه‌ی خطا حالا مثل فلش‌کارت «محدوده» دارد: یک درس، یک فصل یا یک مبحث را انتخاب کن تا فقط اشتباه‌های همان‌ها بیاید (و «تمرین مجدد» هم فقط از همان‌ها). نشانک‌ها و یادداشت‌ها هم همین محدوده را دارند و در صف مرور می‌شود یک فصل کامل را انتخاب کرد. در دفترچه‌ی فرمول بعد از انتخاب فصل، مبحث‌های آن فصل هم چیپ شدند.','Error notebook and Bookmarks/Notes now have a Scope like flashcards (subject, chapter or topic); the review queue can also pick a whole chapter. In the formula notebook, picking a chapter now lists its topics too.'],
  ['↩','وقتی از وسط خواندن یک درس می‌روی فرمول‌ها، مرور، دفتر خطا و… دکمه‌ی «↩ برگشت به» همان درس را با همان جای اسکرول باز می‌کند (دیگر از اول درس شروع نمی‌شود). در جلسه‌ها هم کنار درصد، «بهترین نمره» نشان داده می‌شود؛ نمره‌ی قبلی پاک نمی‌شود و تیکِ قبولی هم برنمی‌گردد.','Leaving a lesson mid-read for formulas/review/mistakes now gives a Back button that returns to the same lesson and scroll spot. Session parts also show your best score; earlier results are kept and a pass tick never un-ticks.'],

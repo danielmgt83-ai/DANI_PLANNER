@@ -143,7 +143,7 @@ H.c2_del=()=>{const c=cur();if(c){st.force='';zMA.acd.cdel(c.id)}};
 H.c2_undo=()=>{const A=zAX(),s=st.undo.pop();if(!s)return;const c=A.cards.find(x=>x.id===s.id);if(!c)return;Object.assign(c,s.f);if(!c.dt)c.dt=0;if(s.rn0!=null)A.rn=s.rn0;
  if(A.rl[s.day])A.rl[s.day]=Math.max(0,A.rl[s.day]-1);if(s.nw&&A.nlc&&A.nlc.d===s.day)A.nlc.n=Math.max(0,A.nlc.n-1);
  st.force=c.id;reset();AR.show=false;zcommit()};
-H.c2_nl=()=>{const v=prompt(T('حداکثر کارت جدید در روز (۰ = بدون سقف):','Max new cards per day (0 = unlimited):'),String(nl()));if(v===null)return;const n=Math.max(0,Math.min(500,parseInt(v,10)||0));zAX().nl=n;zcommit()};
+H.c2_nl=()=>{const v=prompt(T('حداکثر کارت جدید در روز (۰ = بدون سقف):','Max new cards per day (0 = unlimited):'),String(nl()));if(v===null)return;const n=Math.max(0,Math.min(500,parseInt(v,10)||0));zAX().nl=n;zcommit();try{render()}catch(e){}};
 H.c2_chk=()=>{const c=cur(),i=document.getElementById('c2-sp');if(!c||!i)return;const s=spellText(c);st.typed=i.value;st.res=norm(i.value)===norm(s)?'ok':'bad';AR.show=true;if(zAX().snd)speak(s);render()};
 /* فرم کارت: «مثال / تلفظ» + بخش اختیاری «کارت لغت» */
 const _cards=acdCards;
