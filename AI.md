@@ -731,3 +731,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v215) review2 چیپ سقف روزانه؛ courses mastery {ls} + sessionCard درصد مبحث.
 
 (v216) errprac data-c/data-l: تمرین خطا فقط همان درس/مبحث (باگ قاطی‌شدن).
+
+(v217) scDef پیش‌فرض یک درس؛ perCourse در vReview؛ flagprac data-c.
