@@ -735,3 +735,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v217) scDef پیش‌فرض یک درس؛ perCourse در vReview؛ flagprac data-c.
 
 (v218) vReport چیپ درس + پیش‌فرض یک درس (CR.rpc).
+
+(v219) cards2 cur() سنجاق st.cid؛ rate پاکش می‌کند.
