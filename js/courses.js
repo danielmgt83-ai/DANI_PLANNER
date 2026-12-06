@@ -1219,8 +1219,10 @@ function rsBar(c,rs){const chs=(c.chapters||[]).filter(k=>CR.cache.lessons.some(
   return h}
 function vReport(){
   if(!CR.cache.courses.length)return empty();
-  let h='';
-  CR.cache.courses.forEach(c=>{
+  let h='';const cl=CR.cache.courses;
+  if(cl.length>1){if(CR.rpc===undefined){const act=cl.map(c=>({c,n:CR.cache.attempts.filter(a=>a.courseId===c.id).length+CR.cache.progress.filter(x=>x.courseId===c.id&&x.done).length})).sort((a,b)=>b.n-a.n);CR.rpc=(CR.courseId&&cl.some(c=>c.id===CR.courseId)?CR.courseId:act[0].c.id)}
+   h+='<div class="mrow np">'+['',...cl.map(c=>c.id)].map(id=>'<button class="chip sm'+(CR.rpc===id?' on':'')+'" data-a="crs_rpc" data-c="'+E_(id)+'" dir="auto">'+(id?'📘 '+E_((CR.ix.courses.get(id)||{}).title||id):TT('همه‌ی درس‌ها','All subjects'))+'</button>').join('')+'</div>'}
+  cl.filter(c=>cl.length<2||!CR.rpc||CR.rpc===c.id).forEach(c=>{
     const rs=(CR.rsc||{})[c.id]||{},p=courseProg(c.id),M=mastery(c.id,rs),att=CR.cache.attempts.filter(a=>a.courseId===c.id&&a.status==='done').sort((a,b)=>b.finishedAt-a.finishedAt);
     const study=CR.cache.progress.filter(x=>x.courseId===c.id).reduce((s,x)=>s+(x.timeMs||0),0),quiz=att.reduce((s,a)=>s+Object.values(a.items||{}).reduce((t,i)=>t+(i.ms||0),0),0);
     const er=CR.cache.errors.filter(e=>e.courseId===c.id),cs={};er.forEach(e=>{const k=e.cause||'بدون علت';cs[k]=(cs[k]||0)+1});
@@ -1572,6 +1574,7 @@ hh('notedel',el=>{if(confirm('این یادداشت حذف شود؟'))return del
 hh('qstart',el=>{const d=el.dataset;if(CR.tab==='courses')NAV.push();return startQuiz({courseId:d.c,scope:d.s,mode:d.m,diffs:d.d?[+d.d]:[1,2,3],count:d.m==='exam'?20:0,timed:false})});
 hh('resume',el=>resumeQuiz(el.dataset.id));
 hh('abandon',el=>{if(confirm('این آزمون نیمه‌تمام حذف شود؟'))return delUser('attempts',el.dataset.id).then(rerender)});
+hh('rpc',el=>{CR.rpc=el.dataset.c||'';rerender()});
 hh('rs',el=>{const d=el.dataset;CR.rsc=CR.rsc||{};CR.rsc[d.c]=d.h?{h:d.h,l:d.l||''}:{};rerender()});
 hh('es_t',el=>{const k=el.dataset.k||'es';CR.scO=CR.scO||{};CR.scO[k]=!CR.scO[k];rerender()});
 hh('es_p',el=>{const d=el.dataset,k=d.k||'es';CR.sc=CR.sc||{};CR.scO=CR.scO||{};CR.sc[k]=d.c?{c:d.c,h:d.h||'',l:d.l||''}:{};if(!d.c||d.l)CR.scO[k]=false;rerender()});
