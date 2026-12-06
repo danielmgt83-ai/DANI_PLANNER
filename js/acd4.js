@@ -150,6 +150,7 @@ const FT=[['all','همه','All'],['formula','فرمول','Formula'],['rule','ق�
 function formulaBook(c){const a=API(),C=CRq(),all0=fbItems(c),all=all0.filter(x=>ui.ffl?x.l.id===ui.ffl:(ui.ffc?x.l.chapterId===ui.ffc:true)),f=ui.ft||'all',lim=ui.fn||30,list=all.filter(x=>f==='all'||x.b.type===f);
  let h='<div class="c"><h3>📐 '+T('دفترچه فرمول','Formula notebook')+'</h3><p class="m">'+T('همه‌ی فرمول، قاعده، قضیه و تعریف‌های این درس از متن تدریس جمع شده. روی «تدریس کامل» بزن تا همان مبحث و مثال‌ها باز شود؛ «تمرین» سؤال‌های همان مبحث را می‌آورد.','All formulas/rules/theorems/definitions of this subject, collected from the teaching. “Teaching” opens the topic; “Practice” its questions.')+'</p>'
   +(ui.ffl?'<div class="row np"><span class="badge" dir="auto">'+T('فقط این مبحث:','Only this topic:')+' '+E((C.ix.lessons.get(ui.ffl)||{}).title||'')+'</span><button class="chip sm" data-a="acd4_ffx">✕ '+T('همه‌ی مبحث‌ها','All topics')+'</button></div>':((c.chapters||[]).length>1?'<div class="mrow"><button class="chip sm '+(!ui.ffc?'on':'')+'" data-a="acd4_ffc" data-k="">'+T('همه‌ی فصل‌ها','All chapters')+'</button>'+c.chapters.filter(k=>all0.some(x=>x.l.chapterId===k.id)).map(k=>'<button class="chip sm '+(ui.ffc===k.id?'on':'')+'" data-a="acd4_ffc" data-k="'+E(k.id)+'" dir="auto">'+E(k.title)+'</button>').join('')+'</div>':''))
+  +(!ui.ffl&&ui.ffc?'<div class="mrow">'+C.cache.lessons.filter(L=>L.courseId===c.id&&L.chapterId===ui.ffc&&all0.some(x=>x.l.id===L.id)).sort((x,y)=>x.order-y.order).map(L=>'<button class="chip sm" data-a="acd4_ffl" data-l="'+E(L.id)+'" dir="auto">↳ '+E(L.title)+'</button>').join('')+'</div>':'')
   +'<div class="mrow">'+FT.map(x=>'<button class="chip sm '+(f===x[0]?'on':'')+'" data-a="acd4_ft" data-k="'+x[0]+'">'+T(x[1],x[2])+' ('+F(all.filter(y=>x[0]==='all'||y.b.type===x[0]).length)+')</button>').join('')+'</div></div>';
  if(!list.length)return h+'<div class="c"><p class="m">'+T('هنوز فرمولی در متن درس‌ها نیست. از هوش مصنوعی بخواه درس‌ها را با بلوک formula/rule/theorem بسازد.','No formulas yet.')+'</p></div>';
  list.slice(0,lim).forEach(x=>{const l=x.l,ch=(c.chapters||[]).find(k=>k.id===l.chapterId),pg=x.b.page||(x.b.source&&x.b.source.page)||(l.sourceRef&&l.sourceRef.page),nq=a.questionsOf(c.id).filter(q=>q.lessonIds.includes(l.id)).length,nc=cardsOf(k=>k.lid===l.id).length;
@@ -209,6 +210,7 @@ function zipCards(cid,list,rgl){const C=CRq(),A=zAX(),c=C.ix.courses.get(cid),t=
 H.acd4_ct=e=>{ui.ct[e.dataset.c]=e.dataset.k;if(e.dataset.k==='fm'){ui.ffl='';ui.ffc=''}rr()};
 H.acd4_goct=e=>{try{daniCourses.nav.push()}catch(x){}ui.ct[e.dataset.c]=e.dataset.k;if(e.dataset.l)ui.ffl=e.dataset.l;else ui.ffl='';ui.ffc='';ui.ft='all';const C=CRq();C.lessonId='';C.courseId=e.dataset.c;rr();window.scrollTo(0,0)};
 H.acd4_ffx=()=>{ui.ffl='';ui.fn=30;rr()};
+H.acd4_ffl=e=>{ui.ffl=e.dataset.l||'';ui.fn=30;rr()};
 H.acd4_ffc=e=>{ui.ffc=e.dataset.k||'';ui.ffl='';ui.fn=30;rr()};
 H.acd4_ft=e=>{ui.ft=e.dataset.k;ui.fn=30;rr()};
 H.acd4_fn=()=>{ui.fn=(ui.fn||30)+40;rr()};

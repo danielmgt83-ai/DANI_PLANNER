@@ -1131,13 +1131,29 @@ function errSelf(l){const open=l.filter(e=>!e.resolved&&CR.ix.questions.get(e.qi
   if(!open.length)return h+'<div class="c"><p class="m">'+(CR.edue?TT('امروز سؤال موعدرسیده نداری 🎉','Nothing due today 🎉'):TT('اشتباه بازی نداری.','No open mistakes.'))+'</p></div>';
   let e=open.find(x=>x.id===CR.es)||open[Math.floor(Math.random()*open.length)];CR.es=e.id;const q=CR.ix.questions.get(e.qid);
   return h+'<div class="c"><div class="crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'">'+stemHTML(q)+'</div><details style="margin-top:8px"><summary>'+TT('نمایش پاسخ','Show answer')+'</summary><div class="crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'"><div class="crs-ans"><b>'+TT('پاسخ صحیح:','Correct answer:')+'</b> '+correctText(q)+'</div>'+(q.solution?'<div class="crs-sol">'+blocks(q.solution)+'</div>':'')+'</div></details><div class="row" style="margin-top:10px">'+[['again','❌','دوباره','Again'],['hard','😓','سخت','Hard'],['good','✅','خوب','Good'],['easy','😎','آسان','Easy']].map(b=>'<button class="'+(b[0]==='good'?'p':'')+'" data-a="crs_esres" data-k="'+b[0]+'">'+b[1]+' '+TT(b[2],b[3])+' <span class="m">· '+faN(qSched(e,b[0]))+TT(' روز',' d')+'</span></button>').join('')+'<button data-a="crs_esres" data-k="">⏭ '+TT('بعدی','Next')+'</button></div></div>'}
+/* v213: محدوده‌ی دفترچه‌ی خطا (درس ← فصل ← مبحث) */
+function esOk(e){const s=CR.es||{};if(!s.c)return true;const q=CR.ix.questions.get(e.qid);if(!q||q.courseId!==s.c)return false;if(!s.l&&!s.h)return true;const ids=q.lessonIds||[];if(s.l)return ids.includes(s.l);return ids.some(id=>{const L=CR.ix.lessons.get(id);return L&&L.chapterId===s.h})}
+function esBar(l0){const s=CR.es||{};const nm=s.l?((CR.ix.lessons.get(s.l)||{}).title||''):s.h?((((CR.ix.courses.get(s.c)||{}).chapters||[]).find(x=>x.id===s.h)||{}).title||''):s.c?((CR.ix.courses.get(s.c)||{}).title||''):TT('همه','All');
+  let h='<div class="row np" style="margin-top:8px"><button class="chip sm'+(CR.esOpen?' on':'')+'" data-a="crs_es_t">📚 '+TT('محدوده','Scope')+': <span dir="auto">'+E_(nm)+'</span> '+(CR.esOpen?'▴':'▾')+'</button>'+(s.c?'<button class="chip sm" data-a="crs_es_p" data-c="">✕ '+TT('همه','All')+'</button>':'')+'</div>';
+  if(!CR.esOpen)return h;
+  const cnt=(f)=>{const t=l0.filter(f);return faN(t.filter(e=>!e.resolved).length)+'/'+faN(t.length)};
+  const qOf=e=>CR.ix.questions.get(e.qid),inL=(e,id)=>{const q=qOf(e);return q&&(q.lessonIds||[]).includes(id)},inH=(e,hid)=>{const q=qOf(e);return q&&(q.lessonIds||[]).some(i=>{const L=CR.ix.lessons.get(i);return L&&L.chapterId===hid})};
+  const row=(on,at,txt,n,pad)=>'<button class="rvr'+(on?' on':'')+'" style="margin-inline-start:'+pad+'px" data-a="crs_es_p" '+at+'><span dir="auto">'+E_(txt)+'</span><small>'+n+'</small></button>';
+  h+='<div class="c rvsheet">'+row(!s.c,'data-c=""',TT('همه‌ی درس‌ها','All subjects'),cnt(()=>true),0);
+  const cids=[...new Set(l0.map(e=>{const q=qOf(e);return q&&q.courseId}).filter(Boolean))];
+  cids.forEach(cid=>{const c=CR.ix.courses.get(cid);if(!c)return;h+=row(s.c===cid&&!s.h&&!s.l,'data-c="'+E_(cid)+'"','📘 '+c.title,cnt(e=>{const q=qOf(e);return q&&q.courseId===cid}),0);
+   if(s.c!==cid)return;
+   (c.chapters||[]).forEach(ch=>{const n=l0.filter(e=>inH(e,ch.id)&&qOf(e).courseId===cid);if(!n.length)return;h+=row(s.h===ch.id&&!s.l,'data-c="'+E_(cid)+'" data-h="'+E_(ch.id)+'"',ch.title,cnt(e=>inH(e,ch.id)&&qOf(e).courseId===cid),14);
+    if(s.h!==ch.id)return;
+    CR.cache.lessons.filter(L=>L.courseId===cid&&L.chapterId===ch.id).sort((a,b)=>a.order-b.order).forEach(L=>{if(!l0.some(e=>inL(e,L.id)))return;h+=row(s.l===L.id,'data-c="'+E_(cid)+'" data-h="'+E_(ch.id)+'" data-l="'+E_(L.id)+'"','↳ '+L.title,cnt(e=>inL(e,L.id)),28)})})});
+  return h+'</div>'}
 function vErrors(){
-  const l=CR.cache.errors.slice().sort((a,b)=>b.lastAt-a.lastAt);
-  if(!l.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3><p class="m">هنوز اشتباهی ثبت نشده است. اشتباه‌های آزمون‌ها به‌صورت خودکار اینجا جمع می‌شوند.</p></div>';
+  const l0=CR.cache.errors.slice().sort((a,b)=>b.lastAt-a.lastAt),l=l0.filter(esOk);
+  if(!l0.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3><p class="m">هنوز اشتباهی ثبت نشده است. اشتباه‌های آزمون‌ها به‌صورت خودکار اینجا جمع می‌شوند.</p></div>';
   const cnt={};l.forEach(e=>{if(e.cause)cnt[e.cause]=(cnt[e.cause]||0)+1});
   const V=[['all','همه‌ی اشتباهات','All mistakes'],['lesson','به‌تفکیک درس','By lesson'],['topic','به‌تفکیک مبحث','By topic'],['self','خودآزمایی','Self-test']];
-  let h='<div class="c"><div class="row"><h3 class="sp">'+TT('دفترچه‌ی خطا','Error notebook')+' ('+faN(unresolved())+TT(' باز از ',' open of ')+faN(l.length)+')</h3>'+(unresolved()?'<button class="p" data-a="crs_errprac">'+TT('تمرین مجدد اشتباهات باز','Practise open mistakes')+'</button>':'')+'</div>'+(Object.keys(cnt).length?'<div class="m">علت‌ها: '+Object.entries(cnt).map(([k,v])=>E_(k)+' ×'+faN(v)).join(' · ')+'</div>':'')
-   +'<div class="row" style="margin-top:8px">'+V.map(v=>'<button class="chip '+(CR.ev===v[0]?'on':'')+'" data-a="crs_ev" data-k="'+v[0]+'">'+TT(v[1],v[2])+'</button>').join('')+'</div>'
+  let h='<div class="c"><div class="row"><h3 class="sp">'+TT('دفترچه‌ی خطا','Error notebook')+' ('+faN(l.filter(e=>!e.resolved).length)+TT(' باز از ',' open of ')+faN(l.length)+')</h3>'+(l.some(e=>!e.resolved)?'<button class="p" data-a="crs_errprac">'+TT('تمرین مجدد اشتباهات باز','Practise open mistakes')+'</button>':'')+'</div>'+(Object.keys(cnt).length?'<div class="m">علت‌ها: '+Object.entries(cnt).map(([k,v])=>E_(k)+' ×'+faN(v)).join(' · ')+'</div>':'')
+   +'<div class="row" style="margin-top:8px">'+V.map(v=>'<button class="chip '+(CR.ev===v[0]?'on':'')+'" data-a="crs_ev" data-k="'+v[0]+'">'+TT(v[1],v[2])+'</button>').join('')+'</div>'+esBar(l0)
    +(CR.ev==='self'?'<div class="row" style="margin-top:8px"><button class="chip '+(CR.edue?'on':'')+'" data-a="crs_edue">🧩 '+TT('فقط سؤال‌های موعدرسیده امروز','Only due today')+' ('+faN(qDueCount())+')</button></div>':'<div class="row" style="margin-top:8px"><input type="search" data-crs-eq value="'+E_(CR.eq||'')+'" placeholder="'+TT('🔍 جست‌وجو در متن سؤال، علت، تله…','🔍 Search question, cause, trap…')+'" style="flex:1;min-width:150px" dir="auto"><button class="chip" data-a="crs_eqgo">'+TT('جست‌وجو','Search')+'</button>'+[['','همه','All'],['open','باز','Open'],['done','حل‌شده','Solved'],['sure','مطمئن ولی غلط','Sure but wrong']].map(f=>'<button class="chip '+((CR.ef||'')===f[0]?'on':'')+'" data-a="crs_ef" data-k="'+f[0]+'">'+TT(f[1],f[2])+'</button>').join('')+'</div>')+'</div>';
   if(CR.ev==='self')return h+errSelf(l);
   const eqs=(CR.eq||'').trim().toLowerCase(),efl=CR.ef||'';
@@ -1539,7 +1555,11 @@ hh('notedel',el=>{if(confirm('این یادداشت حذف شود؟'))return del
 hh('qstart',el=>{const d=el.dataset;if(CR.tab==='courses')NAV.push();return startQuiz({courseId:d.c,scope:d.s,mode:d.m,diffs:d.d?[+d.d]:[1,2,3],count:d.m==='exam'?20:0,timed:false})});
 hh('resume',el=>resumeQuiz(el.dataset.id));
 hh('abandon',el=>{if(confirm('این آزمون نیمه‌تمام حذف شود؟'))return delUser('attempts',el.dataset.id).then(rerender)});
-hh('errprac',()=>{const cs=[...new Set(CR.cache.errors.filter(e=>!e.resolved).map(e=>e.courseId))];if(!cs.length){toast('اشتباه بازی نیست');return}return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0})});
+hh('es_t',()=>{CR.esOpen=!CR.esOpen;rerender()});
+hh('es_p',el=>{const d=el.dataset;CR.es=d.c?{c:d.c,h:d.h||'',l:d.l||''}:{};if(!d.c||d.l)CR.esOpen=false;rerender()});
+hh('errprac',()=>{const op=CR.cache.errors.filter(e=>!e.resolved&&esOk(e));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!(CR.es&&CR.es.c);
+  if(!scoped)return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0});
+  return cs.length===1?startQuiz({courseId:cs[0],scope:'ids:'+by[cs[0]].join(','),mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'ids:'+by[c].join(',')})),order:'pick',mode:'practice',diffs:[1,2,3],count:0})});
 hh('flagprac',()=>{const f=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)f.add(q)}));const q=CR.ix.questions.get([...f][0]);if(!q)return;return startQuiz({courseId:q.courseId,scope:'flagged',mode:'practice',diffs:[1,2,3],count:0})});
 hh('ev',el=>{CR.ev=el.dataset.k;rerender()});
 hh('ef',el=>{CR.ef=el.dataset.k;rerender()});
