@@ -1287,5 +1287,13 @@ await test('v216: تمرین اشتباهات باز فقط همان درس',asy
  C.tab='courses';C.courseId='cm';render();await w(150);
  await H.crs_errprac({dataset:{c:'cm'}});await w(400);const q=C.quiz;o.only=!!q&&q.qids.length===2&&q.qids.every(i=>i.startsWith('m'));
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v219: کارت نمایش‌داده‌شده با گذشت زمان عوض نمی‌شود',async pg=>{const r=await pg.evaluate(async()=>{const o={},A=zAX(),t=todayISO();
+ const mk=(id,e)=>Object.assign({id,deck:'d',q:id,a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},e||{});
+ A.cards=[mk('interesting',{ls:0,dt:Date.now()+60000,rn:(+A.rn||0)+50,reps:1}),mk('next1'),mk('next2')];A.nl=0;A.dly={};A.lq=false;daniReview2.setScope('all');
+ const c2=daniCards2;const first=c2.cur();o.first=first&&first.id==='next1';
+ A.cards[0].dt=Date.now()-1000;
+ o.stable=c2.cur().id==='next1';
+ zMA.acd.rate('good');const after=c2.cur();o.after=!!after&&after.id!=='next1';
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
