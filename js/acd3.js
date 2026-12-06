@@ -27,7 +27,9 @@ function tabsHTML(){const c=cur(),g=c[1];
   sub=ks.map(k=>{const v=V.find(x=>x[0]===k);return'<button class="chip sm '+(k===c[0]?'on':'')+'" data-a="acd3_go" data-k="'+k+'">'+(k==='courses'?'‹ ':'')+T(v[4],v[5])+'</button>'}).join('')}
  else if(g==='C')sub=V.filter(v=>v[1]==='C').map(v=>'<button class="chip sm '+(v[0]===c[0]?'on':'')+'" data-a="acd3_go" data-k="'+v[0]+'">'+T(v[4],v[5])+'</button>').join('');
  return'<div class="mrow a3top">'+top+'</div>'+(sub?'<div class="mrow a3sub">'+sub+'</div>':'')}
-H.acd3_go=e=>{const v=V.find(x=>x[0]===e.dataset.k);if(!v)return;const c=CRs();if(v[0]==='courses'&&c){c.courseId='';c.lessonId=''}
+H.acd3_go=e=>{const v=V.find(x=>x[0]===e.dataset.k);if(!v)return;const c=CRs();
+ /* v212: از درس/دوره که بیرون می‌روی، جای خواندن (و اسکرول) یادت بماند؛ «↩ برگشت» همان‌جا برمی‌گرداند */
+ if(v[0]!=='courses'&&c&&zMS.acd.tab==='courses'&&!c.quiz&&(c.lessonId||c.courseId)){try{daniCourses.nav.push({zt:'courses',tab:c.tab||'courses'})}catch(x){}}if(v[0]==='courses'&&c){c.courseId='';c.lessonId=''}
  if(v[2]==='courses'&&c&&typeof H.crs_tab==='function'){zMS.acd.tab='courses';H.crs_tab({dataset:{k:v[3]}});try{render()}catch(x){}return}
  try{if(c&&c.quiz&&typeof H.crs_qpause==='function'){}}catch(x){}
  zMS.acd.tab=v[2];try{render()}catch(x){console.error(x)}window.scrollTo(0,0)};
