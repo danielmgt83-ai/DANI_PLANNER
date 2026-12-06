@@ -721,3 +721,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v210) courses.js: sesRecord/sesPass/sesNextPart/sesAdvance/sesBanner — آزمونک جلسه ↔ تیک بخش با حد قبولی، تکرار اشتباه (ids:)، ادامه.
 
 (v211) acd4.js S.cnt/items[].n + courses.js startMulti useN: تعداد هر درس در آزمون‌ساز؛ vQuizRun ⋯ (qmore) برای دکمه‌های کم‌کاربرد.
+
+(v212) acd3_go nav.push برای بازگشت به درس؛ sesRecord best/h.
