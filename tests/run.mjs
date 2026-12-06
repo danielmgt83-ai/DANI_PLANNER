@@ -1271,5 +1271,17 @@ await test('v214: گزارش — تسلط فقط برای یک فصل/مبحث',
  page='acd';zMS.acd.tab='courses';C.tab='report';C.courseId='';C.rsc={};render();await w(300);o.chips=/crs_rs/.test(document.body.innerHTML);
  {const A=zAX();A.nl=15;A.nlc={d:todayISO(),n:4};A.cards=[{id:'m1',deck:'d',q:'w',a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:todayISO(),created:todayISO(),ag:''}];zMS.acd.tab='review';render();await w(300);o.cap=/c2_nl/.test(document.body.innerHTML)&&/۴/.test(document.body.innerText)}
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v216: تمرین اشتباهات باز فقط همان درس',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={};
+ const mkc=id=>({id,title:id,description:'',unit:'',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[],layout:'chapters'});
+ const ls=[{id:'M1',courseId:'cm',chapterId:'a',title:'م۱',order:1,blocks:[{type:'p',text:'x'}],hash:'h'},{id:'N1',courseId:'cn',chapterId:'a',title:'ن۱',order:1,blocks:[{type:'p',text:'y'}],hash:'h2'}];
+ const mq=(id,c,l)=>({id,courseId:c,type:'single',stem:id,choices:[{id:'a',text:'1'},{id:'b',text:'2'}],answer:'b',lessonIds:[l],topicIds:[],difficulty:1});
+ const qs=[mq('m1','cm','M1'),mq('m2','cm','M1'),mq('n1','cn','N1'),mq('n2','cn','N1')];
+ const cs=[mkc('cm'),mkc('cn')];
+ C.cache.courses=cs;C.cache.lessons=ls;C.cache.questions=qs;C.cache.attempts=[];C.cache.progress=[];
+ C.cache.errors=qs.map(q=>({id:'x'+q.id,qid:q.id,courseId:q.courseId,resolved:false,lastAt:1,count:1}));
+ C.ix={courses:new Map(cs.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
+ page='acd';zMS.acd.tab='courses';C.tab='courses';C.courseId='cm';render();await w(200);
+ await H.crs_errprac({dataset:{c:'cm'}});await w(400);const q=C.quiz;o.only=!!q&&q.qids.length===2&&q.qids.every(i=>i.startsWith('m'));
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
