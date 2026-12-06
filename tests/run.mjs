@@ -1281,6 +1281,9 @@ await test('v216: تمرین اشتباهات باز فقط همان درس',asy
  C.cache.errors=qs.map(q=>({id:'x'+q.id,qid:q.id,courseId:q.courseId,resolved:false,lastAt:1,count:1}));
  C.ix={courses:new Map(cs.map(x=>[x.id,x])),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
  page='acd';zMS.acd.tab='courses';C.tab='courses';C.courseId='cm';render();await w(200);
+ C.tab='errors';C.courseId='';C.sc={};C.quiz=null;render();await w(250);o.def=!!(C.sc.es&&C.sc.es.c);
+ C.tab='review';C.sc={};C.cache.attempts=[{id:'f1',courseId:'cm',status:'done',finishedAt:1,items:{m1:{flag:true},n1:{flag:true}}}];render();await w(250);o.per=(document.body.innerHTML.match(/crs_flagprac/g)||[]).length===2;
+ C.tab='courses';C.courseId='cm';render();await w(150);
  await H.crs_errprac({dataset:{c:'cm'}});await w(400);const q=C.quiz;o.only=!!q&&q.qids.length===2&&q.qids.every(i=>i.startsWith('m'));
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
