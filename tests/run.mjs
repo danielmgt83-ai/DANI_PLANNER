@@ -1295,5 +1295,18 @@ await test('v219: کارت نمایش‌داده‌شده با گذشت زمان
  o.stable=c2.cur().id==='next1';
  zMA.acd.rate('good');const after=c2.cur();o.after=!!after&&after.id!=='next1';
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v220: یادگیری پیش‌رو + ثبت زمان در همه‌ی تب‌های آکادمی',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={},A=zAX(),t=todayISO();
+ const mk=(id,e)=>Object.assign({id,deck:'d',q:id,a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},e||{});
+ A.cards=[mk('lw1',{ls:0,dt:Date.now()+400000,rn:(+A.rn||0)+50,reps:1,ag:t}),mk('lw2',{ls:0,dt:Date.now()+500000,rn:(+A.rn||0)+50,reps:1,ag:t})];A.nl=0;A.dly={};A.lq=false;A.la=undefined;daniReview2.setScope('all');
+ page='acd';zMS.acd.tab='review';render();await w(300);
+ o.ahead=!/تمام شد؛/.test(document.body.innerText)&&!!daniCards2.cur();
+
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v220: ثبت زمان — بدون فعالیت نگه می‌دارد، ۲ دقیقه کافی است، ثبت‌های نزدیک ادغام می‌شوند',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={},a=db.acts.find(x=>x.active&&!x.arch)||db.acts[0];
+ db.entries=db.entries.filter(x=>x.src!=='acd');const n0=db.entries.length;db.set.at={on:1,act:'',pend:200};
+ page='acd';zMS.acd.tab='review';render();await w(200);daniAcdFlush(false);o.kept=db.set.at.pend===200&&db.entries.length===n0;
+ db.set.at.act=a.id;daniAcdFlush(false);o.one=db.entries.length===n0+1&&db.entries[db.entries.length-1].min===3;
+ db.set.at.pend=150;daniAcdFlush(false);const L=db.entries.filter(x=>x.src==='acd');o.merged=L.length===1&&L[0].min===6;
+ db.entries=db.entries.filter(x=>x.src!=='acd');db.set.at.on=0;db.set.at.pend=0;return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
