@@ -1231,5 +1231,14 @@ await test('v211: آزمون‌ساز — تعداد جدا برای هر درس
  o.moreBtn=document.body.innerHTML.includes('crs_qmore')&&!/data-a="crs_qflag"/.test(document.body.innerHTML);
  H.crs_qmore();await w(200);o.moreOpen=/data-a="crs_qflag"/.test(document.body.innerHTML)&&/crs_qpause/.test(document.body.innerHTML);
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v212: خروج از درس به تب دیگر → برگشت به همان درس',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const C=daniCourses.state,o={};
+ const ls=[{id:'Z1',courseId:'kz',chapterId:'a',title:'درس',order:1,blocks:[{type:'p',text:'x'}],hash:'h'}];
+ const co={id:'kz',title:'دوره',description:'',unit:'',chapters:[{id:'a',title:'ف',order:1}],goals:[],prerequisites:[],layout:'chapters'};
+ C.cache.courses=[co];C.cache.lessons=ls;C.cache.questions=[];C.cache.attempts=[];C.cache.errors=[];C.cache.progress=[];
+ C.ix={courses:new Map([[co.id,co]]),lessons:new Map([['Z1',ls[0]]]),questions:new Map(),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
+ page='acd';zMS.acd.tab='courses';C.tab='courses';C.courseId='kz';C.lessonId='Z1';C.stack=[];render();await w(300);
+ H.acd3_go({dataset:{k:'review'}});await w(300);o.pushed=C.stack.length===1&&C.stack[0].l==='Z1'&&zMS.acd.tab==='review';
+ H.crs_ret();await w(400);o.back=zMS.acd.tab==='courses'&&C.lessonId==='Z1';
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
