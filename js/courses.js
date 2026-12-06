@@ -990,9 +990,9 @@ function latestResults(cid){ // آخرین نتیجه‌ی هر سؤال
   CR.cache.attempts.filter(a=>(a.courseId===cid||(a.courses&&a.courses.includes(cid)))&&a.status==='done').sort((a,b)=>a.finishedAt-b.finishedAt).forEach(a=>{Object.entries(a.items||{}).forEach(([qid,it])=>{if(a.courses){const q=CR.ix.questions.get(qid);if(!q||q.courseId!==cid)return}const ok=effOk(it);if(ok!=null)m.set(qid,{ok,at:a.finishedAt})})});
   return m;
 }
-function mastery(cid){
+function mastery(cid,f){
   const R=latestResults(cid),T=new Map();
-  questionsOf(cid).forEach(q=>{const r=R.get(q.id);if(!r)return;(q.topicIds.length?q.topicIds:['_none']).forEach(t=>{const o=T.get(t)||{t,n:0,ok:0};o.n++;if(r.ok)o.ok++;T.set(t,o)})});
+  questionsOf(cid).filter(q=>!f||(!f.h&&!f.l)||(f.l?(q.lessonIds||[]).includes(f.l):(q.lessonIds||[]).some(i=>{const L=CR.ix.lessons.get(i);return L&&L.chapterId===f.h}))).forEach(q=>{const r=R.get(q.id);if(!r)return;(q.topicIds.length?q.topicIds:['_none']).forEach(t=>{const o=T.get(t)||{t,n:0,ok:0};o.n++;if(r.ok)o.ok++;T.set(t,o)})});
   return[...T.values()].map(o=>({...o,p:Math.round(o.ok/o.n*100),lv:o.n<3?'نامشخص':o.ok/o.n>=.8?'مسلط':o.ok/o.n>=.5?'در حال یادگیری':'ضعیف'})).sort((a,b)=>a.p-b.p);
 }
 const lvColor={'مسلط':'#16a34a','در حال یادگیری':'#ea580c','ضعیف':'#dc2626','نامشخص':'#64748b'};
@@ -1205,15 +1205,21 @@ function vSources(){
       h+='<div class="c"><h3 dir="auto">📚 '+E_(s.title||s.id)+'</h3><div class="m">'+E_([s.author,s.kind].filter(Boolean).join(' · '))+'</div>'+(chs.length?'<p>فصل‌های دارای محتوا: <b>'+faN(cov)+'</b> از <b>'+faN(chs.length)+'</b> فصل ثبت‌شده در فهرست منبع'+(bad?' · <span style="color:var(--wr)">'+faN(bad)+' فصل ناقص/ناخوانا/پردازش‌نشده</span>':'')+'</p><div class="crs-tw"><table><tr><th>فصل منبع</th><th>وضعیت</th><th>درس</th><th>سؤال</th><th>ملاحظات</th></tr>'+rows+'</table></div><p class="m">این آمار فقط بر پایه‌ی فهرست فصل‌هایی است که در بسته ثبت شده؛ کامل‌بودن پوشش کتاب بدون مقایسه با فهرست واقعی کتاب تأیید نمی‌شود.</p>':'<p class="m">فهرست فصل‌های این منبع ثبت نشده؛ پوشش قابل سنجش نیست.</p>')+'</div>'});h=wrapSrc(c,h,mk)});
   return h+(window.daniAcd4?window.daniAcd4.myLinks():'');
 }
+/* v214: محدوده‌ی فصل/مبحث برای جدول تسلط */
+function rsBar(c,rs){const chs=(c.chapters||[]).filter(k=>CR.cache.lessons.some(L=>L.courseId===c.id&&L.chapterId===k.id));if(chs.length<2)return'';
+  const ch=(k,on,txt)=>'<button class="chip sm'+(on?' on':'')+'" data-a="crs_rs" data-c="'+E_(c.id)+'" data-h="'+E_(k)+'" dir="auto">'+E_(txt)+'</button>';
+  let h='<div class="mrow">'+ch('',!rs.h,TT('همه‌ی فصل‌ها','All chapters'))+chs.map(k=>ch(k.id,rs.h===k.id&&!rs.l,k.title)).join('')+'</div>';
+  if(rs.h)h+='<div class="mrow">'+CR.cache.lessons.filter(L=>L.courseId===c.id&&L.chapterId===rs.h).sort((a,b)=>a.order-b.order).map(L=>'<button class="chip sm'+(rs.l===L.id?' on':'')+'" data-a="crs_rs" data-c="'+E_(c.id)+'" data-h="'+E_(rs.h)+'" data-l="'+E_(L.id)+'" dir="auto">↳ '+E_(L.title)+'</button>').join('')+'</div>';
+  return h}
 function vReport(){
   if(!CR.cache.courses.length)return empty();
   let h='';
   CR.cache.courses.forEach(c=>{
-    const p=courseProg(c.id),M=mastery(c.id),att=CR.cache.attempts.filter(a=>a.courseId===c.id&&a.status==='done').sort((a,b)=>b.finishedAt-a.finishedAt);
+    const rs=(CR.rsc||{})[c.id]||{},p=courseProg(c.id),M=mastery(c.id,rs),att=CR.cache.attempts.filter(a=>a.courseId===c.id&&a.status==='done').sort((a,b)=>b.finishedAt-a.finishedAt);
     const study=CR.cache.progress.filter(x=>x.courseId===c.id).reduce((s,x)=>s+(x.timeMs||0),0),quiz=att.reduce((s,a)=>s+Object.values(a.items||{}).reduce((t,i)=>t+(i.ms||0),0),0);
     const er=CR.cache.errors.filter(e=>e.courseId===c.id),cs={};er.forEach(e=>{const k=e.cause||'بدون علت';cs[k]=(cs[k]||0)+1});
     h+='<div class="c"><h3 dir="auto">'+E_(c.title)+'</h3>'+bar(p.p)+'<div class="m">'+faN(p.done)+' از '+faN(p.n)+' درس · زمان مطالعه '+faN(Math.round(study/60000))+' دقیقه · زمان پاسخ‌دهی '+faN(Math.round(quiz/60000))+' دقیقه</div>'+
-    '<h4>تسلط به تفکیک مبحث</h4>'+(M.length?'<div class="crs-tw"><table><tr><th>مبحث</th><th>دقت</th><th>پاسخ</th><th>سطح</th></tr>'+M.map(m=>'<tr><td dir="auto">'+E_(m.t==='_none'?'بدون مبحث':topicName(c.id,m.t))+'</td><td style="min-width:90px">'+bar(m.p)+faN(m.p)+'٪</td><td>'+faN(m.ok)+'/'+faN(m.n)+'</td><td>'+badge(m.lv,lvColor[m.lv])+'</td></tr>').join('')+'</table></div><p class="m">سطح تسلط از آخرین نتیجه‌ی هر سؤال محاسبه می‌شود و با کمتر از ۳ سؤال «نامشخص» است. سؤال‌های تشریحی فقط با خودارزیابی شما شمرده می‌شوند.</p>':'<p class="m">هنوز آزمونی تصحیح نشده است.</p>')+
+    '<h4>تسلط به تفکیک مبحث</h4>'+rsBar(c,rs)+(M.length?'<div class="crs-tw"><table><tr><th>مبحث</th><th>دقت</th><th>پاسخ</th><th>سطح</th></tr>'+M.map(m=>'<tr><td dir="auto">'+E_(m.t==='_none'?'بدون مبحث':topicName(c.id,m.t))+'</td><td style="min-width:90px">'+bar(m.p)+faN(m.p)+'٪</td><td>'+faN(m.ok)+'/'+faN(m.n)+'</td><td>'+badge(m.lv,lvColor[m.lv])+'</td></tr>').join('')+'</table></div><p class="m">سطح تسلط از آخرین نتیجه‌ی هر سؤال محاسبه می‌شود و با کمتر از ۳ سؤال «نامشخص» است. سؤال‌های تشریحی فقط با خودارزیابی شما شمرده می‌شوند.</p>':'<p class="m">هنوز آزمونی تصحیح نشده است.</p>')+
     (Object.keys(cs).length?'<h4>علت‌های خطا</h4><div class="m">'+Object.entries(cs).map(([k,v])=>E_(k)+' ×'+faN(v)).join(' · ')+'</div>':'')+
     (att.length?'<h4>تاریخچه‌ی آزمون‌ها</h4><div class="crs-tw"><table><tr><th>تاریخ</th><th>نوع</th><th>نمره‌ی خودکار</th><th></th></tr>'+att.slice(0,15).map(a=>'<tr><td>'+new Date(a.finishedAt).toLocaleString('fa-IR')+'</td><td>'+(a.mode==='exam'?'آزمون'+(a.timed?' زمان‌دار':''):'تمرین')+'</td><td>'+(a.score&&a.score.total?faN(a.score.ok)+'/'+faN(a.score.total):'—')+'</td><td><button data-a="crs_key" data-id="'+E_(a.id)+'">پاسخ‌نامه</button></td></tr>').join('')+'</table></div>':'')+'</div>'});
   return h;
@@ -1560,6 +1566,7 @@ hh('notedel',el=>{if(confirm('این یادداشت حذف شود؟'))return del
 hh('qstart',el=>{const d=el.dataset;if(CR.tab==='courses')NAV.push();return startQuiz({courseId:d.c,scope:d.s,mode:d.m,diffs:d.d?[+d.d]:[1,2,3],count:d.m==='exam'?20:0,timed:false})});
 hh('resume',el=>resumeQuiz(el.dataset.id));
 hh('abandon',el=>{if(confirm('این آزمون نیمه‌تمام حذف شود؟'))return delUser('attempts',el.dataset.id).then(rerender)});
+hh('rs',el=>{const d=el.dataset;CR.rsc=CR.rsc||{};CR.rsc[d.c]=d.h?{h:d.h,l:d.l||''}:{};rerender()});
 hh('es_t',el=>{const k=el.dataset.k||'es';CR.scO=CR.scO||{};CR.scO[k]=!CR.scO[k];rerender()});
 hh('es_p',el=>{const d=el.dataset,k=d.k||'es';CR.sc=CR.sc||{};CR.scO=CR.scO||{};CR.sc[k]=d.c?{c:d.c,h:d.h||'',l:d.l||''}:{};if(!d.c||d.l)CR.scO[k]=false;rerender()});
 hh('errprac',()=>{const op=CR.cache.errors.filter(e=>!e.resolved&&esOk(e));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!(CR.sc&&CR.sc.es&&CR.sc.es.c);
