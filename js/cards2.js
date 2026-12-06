@@ -66,7 +66,10 @@ const mastered=c=>!(c.ls>=0)&&(+c.ivl||0)>=21;
 const _due=srsDue;
 srsDue=function(){const l=_due(),lim=nl(),now=Date.now();let left=lim?Math.max(0,lim-nlc().n):1e9;
  const f=l.filter(c=>{if(!isNew(c))return true;if(left>0){left--;return true}return false}),rd=[],wt=[];f.forEach(c=>(isWait(c)?wt:rd).push(c));const lk=x=>x.ls>=0||!!x.dt;return rd.filter(lk).concat(rd.filter(x=>!lk(x))).concat(wt)};
-function cur(){if(st.force){const c=zAX().cards.find(x=>x.id===st.force);if(c&&srsOk(c))return c}return srsDue().find(c=>!isWait(c))}
+/* v219: کارتِ نمایش‌داده‌شده «سنجاق» می‌شود تا با گذشتن زمان (کارت‌های یادگیری که وقتشان می‌رسد) وسط «نمایش پاسخ» کارت عوض نشود */
+function cur(){if(st.force){const c=zAX().cards.find(x=>x.id===st.force);if(c&&srsOk(c)){st.cid=c.id;return c}}
+ const d=srsDue();if(st.cid){const p=d.find(x=>x.id===st.cid);if(p)return p;st.cid=''}
+ const n=d.find(c=>!isWait(c));st.cid=n?n.id:'';return n}
 const CRs=()=>{try{return window.daniCourses&&window.daniCourses.state}catch(e){return null}};
 const isLang=c=>{try{const C=CRs(),k=C&&c.cid&&C.ix.courses.get(c.cid);return !!k&&k.kind==='language'}catch(e){return false}};
 const isWord=c=>!cloze(c)&&latin(c.q)&&!!(c.ipa||c.pos||c.def||c.fa||c.split||c.syn||c.mn||(c.ex&&c.ex.length)||isLang(c));
@@ -78,7 +81,7 @@ zMA.acd.show=function(){const c=cur();st.fa=false;st.menu=false;if(c&&zAX().snd)
 zMA.acd.rate=function(q){const A=zAX(),c=cur();if(!c||!['again','hard','good','easy'].includes(q))return;
  const nw=isNew(c),snap={id:c.id,nw,day:todayISO(),rn0:+A.rn||0,f:{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,ag:c.ag,last:c.last,dt:c.dt||0,ls:c.ls,rn:c.rn,pv:c.pv}};
  Object.assign(c,srsNext(c,q));A.rn=(+A.rn||0)+1;const t=todayISO();A.rl[t]=(A.rl[t]||0)+1;Object.keys(A.rl).sort().slice(0,-120).forEach(k=>delete A.rl[k]);
- if(nw)nlc().n++;st.undo.push(snap);if(st.undo.length>20)st.undo.shift();st.force='';reset();AR.show=false;zcommit()};
+ if(nw)nlc().n++;st.undo.push(snap);if(st.undo.length>20)st.undo.shift();st.force='';st.cid='';reset();AR.show=false;zcommit()};
 const counts=d=>{let n=0,l=0,r=0;d.forEach(c=>{if(isNew(c))n++;else if(c.ls>=0||c.dt)l++;else r++});return[n,l,r]};
 function bar(d){const k=counts(d),A=zAX(),c=cur(),fl=c&&c.flag?FLAG[c.flag]:'';
  const sx=window.daniRvStatus?window.daniRvStatus():'';
