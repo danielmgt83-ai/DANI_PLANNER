@@ -1267,7 +1267,9 @@ await test('v214: گزارش — تسلط فقط برای یک فصل/مبحث',
  const all=daniCourses.api.mastery('kr');o.all=all.reduce((n,m)=>n+m.n,0)===6;
  const ch=daniCourses.api.mastery('kr',{h:'a',l:''});o.chap=ch.reduce((n,m)=>n+m.n,0)===3;
  const le=daniCourses.api.mastery('kr',{h:'b',l:'R2'});o.les=le.reduce((n,m)=>n+m.n,0)===3;
+ const ls2=daniCourses.api.mastery('kr',{ls:['R1','R2']});o.ls=ls2.reduce((n,m)=>n+m.n,0)===6&&daniCourses.api.mastery('kr',{ls:['R1']}).reduce((n,m)=>n+m.n,0)===3;
  page='acd';zMS.acd.tab='courses';C.tab='report';C.courseId='';C.rsc={};render();await w(300);o.chips=/crs_rs/.test(document.body.innerHTML);
+ {const A=zAX();A.nl=15;A.nlc={d:todayISO(),n:4};A.cards=[{id:'m1',deck:'d',q:'w',a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:todayISO(),created:todayISO(),ag:''}];zMS.acd.tab='review';render();await w(300);o.cap=/c2_nl/.test(document.body.innerHTML)&&/۴/.test(document.body.innerText)}
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
