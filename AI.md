@@ -725,3 +725,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v212) acd3_go nav.push برای بازگشت به درس؛ sesRecord best/h.
 
 (v213) courses.js esOk/esBar محدوده‌ی دفترچه‌ی خطا؛ acd4.js acd4_ffl.
+
+(v214) courses.js mastery(cid,f)/rsBar/crs_rs: محدوده‌ی فصل/مبحث در گزارش.
