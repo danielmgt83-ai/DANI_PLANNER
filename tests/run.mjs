@@ -1248,12 +1248,13 @@ await test('v213: دفترچه‌ی خطا — محدوده‌ی درس/فصل/�
  C.cache.courses=[co];C.cache.lessons=ls;C.cache.questions=qs;C.cache.attempts=[];C.cache.progress=[];
  C.cache.errors=qs.map(q=>({id:'x'+q.id,qid:q.id,courseId:'ke',resolved:false,lastAt:1,count:1}));
  C.ix={courses:new Map([[co.id,co]]),lessons:new Map(ls.map(x=>[x.id,x])),questions:new Map(qs.map(x=>[x.id,x])),sources:new Map(),progress:new Map(),attempts:new Map(),errors:new Map(),bookmarks:new Map(),notes:new Map()};C.loaded=true;
- page='acd';zMS.acd.tab='courses';C.tab='errors';C.courseId='';C.lessonId='';C.es={};render();await w(300);
+ page='acd';zMS.acd.tab='courses';C.tab='errors';C.courseId='';C.lessonId='';C.sc={};render();await w(300);
  const cards=()=>(document.body.innerText.match(/e[123]/g)||[]).length;
  o.btn=/crs_es_t/.test(document.body.innerHTML);
  H.crs_es_p({dataset:{c:'ke',h:'a',l:''}});await w(300);const h1=document.body.innerHTML;o.chap=/(>|\s)e1(<|\s)/.test(document.body.innerText)&&!/(\s|^)e3(\s|$)/.test(document.body.innerText);
  H.crs_es_p({dataset:{c:'ke',h:'b',l:'E2'}});await w(300);o.les=!/(\s|^)e1(\s|$)/.test(document.body.innerText)&&/(\s|^)e3(\s|$)/.test(document.body.innerText);
- H.crs_es_p({dataset:{c:''}});await w(200);o.reset=!C.es.c;
+ H.crs_es_p({dataset:{c:''}});await w(200);o.reset=!C.sc.es.c;
+ C.cache.bookmarks=[{id:'b1',kind:'question',refId:'e1',at:1},{id:'b3',kind:'question',refId:'e3',at:2}];C.cache.notes=[];C.tab='review';zMS.acd.tab='courses';H.crs_es_p({dataset:{k:'bm',c:'ke',h:'b',l:'E2'}});await w(300);o.bm=/(\s|^)e3(\s|$)/.test(document.body.innerText)&&!/(\s|^)e1(\s|$)/.test(document.body.innerText);
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
