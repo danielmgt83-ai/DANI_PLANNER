@@ -44,14 +44,14 @@ function finishCard(){if(SC.k==='all'||cc())return'';const A=zAX(),n=SC.done.siz
 H.rv_again=()=>{SC.done=new Set();render()};
 H.rv_next=e=>{const c=e.dataset.c,l=e.dataset.l;if(!l)return;SC.done=new Set();try{zMS.acd.tab='courses'}catch(x){}try{H.crs_open({dataset:{c,l}})}catch(x){render()}};
 
-function setScope(k,id){SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
+function setScope(k,id){SC.nm='';SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
 function goReview(){try{H.acd3_go({dataset:{k:'review'}})}catch(e){try{zMS.acd.tab='review'}catch(x){}}render()}
 /* آماره‌ها */
 function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk),op=all.filter(opened),by=new Map();
  all.forEach(c=>{if(!c.lid)return;let o=by.get(c.lid);if(!o){o={n:0,op:0,cid:c.cid,deck:c.deck};by.set(c.lid,o)}o.n++;if(opened(c))o.op++});
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
-function scopeCard(){const A=zAX();if(!A.cards.length)return'';const nm=(()=>{try{const C=CRs();if(SC.k==='course'){const k=C.ix.courses.get(SC.id);return k&&k.title}if(SC.k==='lesson'){const l=C.ix.lessons.get(SC.id);return l&&l.title}}catch(e){}return''})();
+function scopeCard(){const A=zAX();if(!A.cards.length)return'';const nm=(()=>{try{const C=CRs();if(SC.k==='course'){const k=C.ix.courses.get(SC.id);return k&&k.title}if(SC.k==='lesson'){const l=C.ix.lessons.get(SC.id);return l&&l.title}if(SC.k==='lessons'&&SC.nm)return SC.nm;}catch(e){}return''})();
  const lb=nm||{all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
  return'<div class="row np" style="margin:0 2px 6px"><button class="chip sm'+(SC.sc?' on':'')+'" data-a="rv_sc">📚 '+T('محدوده','Scope')+': '+lb+' '+(SC.sc?'▴':'▾')+'</button></div>'+(SC.sc?scopeFull():'')}
 function scopeFull(){const s=stats(),A=zAX(),C=s.C;
@@ -61,13 +61,20 @@ function scopeFull(){const s=stats(),A=zAX(),C=s.C;
  let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('مرور روزانه (لغت‌های من + درس‌های 🔔)','Daily review (my words + 🔔 lessons)'),s.op.length);
  cs.forEach(cid=>{const ls=[];s.by.forEach((o,lid)=>{if((o.cid||'')===cid)ls.push([lid,o])});const n=s.all.filter(c=>(c.cid||'')===cid&&opened(c)).length;
   h+='<div class="rvch">'+row(SC.k==='course'&&SC.id===cid,'rv_pc','data-c="'+E(cid)+'"',E(cname(cid)),n)
-   +ls.map(([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)}).join('')+'</div>'});
+   +(()=>{const lrow=([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)};
+    const co=C.ix.courses.get(cid),chs=(co&&co.chapters)||[],chOf=lid=>{const L=C.ix.lessons.get(lid);return L?L.chapterId:''};
+    if(chs.length<2)return ls.map(lrow).join('');
+    let out='';const used=new Set();
+    chs.forEach(ch=>{const g=ls.filter(x=>chOf(x[0])===ch.id);if(!g.length)return;g.forEach(x=>used.add(x[0]));const ids=g.map(x=>x[0]).join(',');
+     out+=row(SC.k==='lessons'&&SC.id===ids,'rv_ph','data-l="'+E(ids)+'" data-n="'+E(ch.title)+'"','📂 '+E(ch.title),g.reduce((n,x)=>n+x[1].n,0))+g.map(lrow).join('')});
+    return out+ls.filter(x=>!used.has(x[0])).map(lrow).join('')})()+'</div>'});
  try{const q=window.daniCourses.api.qDueCount();if(q)h+='<button class="rvr" data-a="rv_qrev"><span>🧩 '+T('مرور سؤال‌های غلط امروز','Review missed questions today')+'</span><small>'+fa(q)+'</small></button>'}catch(e){}
  const hid=s.all.length-s.op.length;
  if(hid>0)h+='<p class="m">🔒 '+fa(hid)+' '+T('کارت از درس‌هایی که هنوز باز نکرده‌ای کم‌رنگ است؛ با لمسش مرورش فعال می‌شود.','cards belong to lessons you have not opened (dimmed); tap one to start reviewing it.')+'</p>';
  if(SC.k!=='all'){const n=srsDue().length;h+='<p class="m">'+(n?fa(n)+' '+T('کارت در این محدوده','cards in this scope'):'✓ '+T('این محدوده تمام شد','This scope is finished'))+'</p>'}
  return h+'</div>'}
 H.rv_pc=e=>{SC.k='course';SC.id=e.dataset.c||'';SC.done=new Set();SC.sc=false;try{zMS.acd.tab='review'}catch(x){}render()};
+H.rv_ph=e=>{const ids=(e.dataset.l||'').split(',').filter(Boolean);if(!ids.length)return;ids.forEach(l=>{unl()[l]=1});zcommit();SC.k='lessons';SC.id=ids.join(',');SC.nm=e.dataset.n||'';SC.done=new Set();SC.sc=false;try{zMS.acd.tab='review'}catch(x){}render()};
 H.rv_pl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();SC.k='lesson';SC.id=l;SC.done=new Set();SC.sc=false;try{zMS.acd.tab='review'}catch(x){}render()};
 /* v188: «وضعیت کارت‌ها» — جدید / یادگیری / موعد مرور / مسلط، با فهرست هر گروه */
 let OPEN='';
