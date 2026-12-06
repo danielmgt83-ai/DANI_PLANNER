@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.181';
+const VER='2026.11.182';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📚','دفترچه‌ی خطا و نشانک‌ها حالا به‌طور پیش‌فرض فقط یک درس را نشان می‌دهند (درسی که بازش کرده‌ای یا بیشترین مورد را دارد)؛ «همه» را از «📚 محدوده» می‌زنی. در «مرور مجدد» هم برای هر درس جدا دکمه‌ی «🚩 علامت‌خورده» و «⚠ اشتباه باز» هست.','Mistakes and bookmarks default to one subject (the one you opened or with most items); pick All in Scope. Review has separate Flagged / Open-mistakes buttons per subject.'],
  ['🐞','«تمرین اشتباهات باز» داخل یک درس دیگر اشتباه‌های درس‌های دیگر را قاطی نمی‌کند؛ فقط همان درس. در هر مبحثِ خطاها هم دکمه‌ی «✍ تمرین همین مبحث» آمد.','Practise open mistakes inside a subject now only uses that subject’s mistakes, and each topic has its own Practise button.'],
  ['🆕','در صفحه‌ی مرور حالا می‌بینی امروز چند لغت جدید دیده‌ای و سقف روزانه چند است (🆕 جدید امروز ۴ / ۲۰ ✎)؛ با لمس همان‌جا سقف را عوض می‌کنی. روی کارت جلسه هم «📊 درصد هر مبحث این جلسه» آمده.','Review page now shows new cards seen today vs your daily cap (tap to change). Session card has a per-topic score list.'],
  ['📊','در «گزارش پیشرفت»، جدول تسلط حالا فصل و مبحث دارد: یک فصل یا یک مبحث را بزن تا فقط درصدِ همان‌ها را ببینی.','In Progress report the mastery table can be limited to one chapter or topic.'],

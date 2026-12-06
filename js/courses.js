@@ -1139,6 +1139,7 @@ const scMapB=b=>{if(b.kind==='lesson'){const L=CR.ix.lessons.get(b.refId);return
 const scMapN=n=>{const L=n.lessonId&&CR.ix.lessons.get(n.lessonId);return L?{c:L.courseId,l:[L.id]}:null};
 function scOk(key,m){const s=(CR.sc&&CR.sc[key])||{};if(!s.c)return true;if(!m||m.c!==s.c)return false;if(!s.l&&!s.h)return true;if(s.l)return m.l.includes(s.l);return m.l.some(id=>{const L=CR.ix.lessons.get(id);return L&&L.chapterId===s.h})}
 const esOk=e=>scOk('es',scMapQ(e));
+function scDef(key,l0,mf){CR.sc=CR.sc||{};if(CR.sc[key]!==undefined)return;const cnt={};l0.forEach(x=>{const m=mf(x);if(m)cnt[m.c]=(cnt[m.c]||0)+1});const ids=Object.keys(cnt);if(ids.length<2)return;CR.sc[key]={c:(CR.courseId&&cnt[CR.courseId]?CR.courseId:ids.sort((a,b)=>cnt[b]-cnt[a])[0]),h:'',l:''}}
 function scBar(key,l0,mf){CR.sc=CR.sc||{};CR.scO=CR.scO||{};const s=CR.sc[key]||{},open=!!CR.scO[key];const nm=s.l?((CR.ix.lessons.get(s.l)||{}).title||''):s.h?((((CR.ix.courses.get(s.c)||{}).chapters||[]).find(x=>x.id===s.h)||{}).title||''):s.c?((CR.ix.courses.get(s.c)||{}).title||''):TT('همه','All');
   let h='<div class="row np" style="margin-top:8px"><button class="chip sm'+(open?' on':'')+'" data-a="crs_es_t" data-k="'+key+'">📚 '+TT('محدوده','Scope')+': <span dir="auto">'+E_(nm)+'</span> '+(open?'▴':'▾')+'</button>'+(s.c?'<button class="chip sm" data-a="crs_es_p" data-k="'+key+'" data-c="">✕ '+TT('همه','All')+'</button>':'')+'</div>';
   if(!open)return h;
@@ -1155,7 +1156,7 @@ function scBar(key,l0,mf){CR.sc=CR.sc||{};CR.scO=CR.scO||{};const s=CR.sc[key]||
   return h+'</div>'}
 const esBar=l0=>scBar('es',l0,scMapQ);
 function vErrors(){
-  const l0=CR.cache.errors.slice().sort((a,b)=>b.lastAt-a.lastAt),l=l0.filter(esOk);
+  const l0=CR.cache.errors.slice().sort((a,b)=>b.lastAt-a.lastAt);scDef('es',l0,scMapQ);const l=l0.filter(esOk);
   if(!l0.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3><p class="m">هنوز اشتباهی ثبت نشده است. اشتباه‌های آزمون‌ها به‌صورت خودکار اینجا جمع می‌شوند.</p></div>';
   const cnt={};l.forEach(e=>{if(e.cause)cnt[e.cause]=(cnt[e.cause]||0)+1});
   const V=[['all','همه‌ی اشتباهات','All mistakes'],['lesson','به‌تفکیک درس','By lesson'],['topic','به‌تفکیک مبحث','By topic'],['self','خودآزمایی','Self-test']];
@@ -1181,12 +1182,15 @@ function vErrors(){
   return h;
 }
 function vReview(){
-  const bm0=CR.cache.bookmarks.slice().sort((a,b)=>b.at-a.at),ns0=CR.cache.notes.slice().sort((a,b)=>b.at-a.at),bm=bm0.filter(b=>scOk('bm',scMapB(b))),ns=ns0.filter(n=>scOk('bm',scMapN(n)));
+  const bm0=CR.cache.bookmarks.slice().sort((a,b)=>b.at-a.at),ns0=CR.cache.notes.slice().sort((a,b)=>b.at-a.at);scDef('bm',bm0.concat(ns0.map(n=>Object.assign({_n:1},n))),x=>x._n?scMapN(x):scMapB(x));const bm=bm0.filter(b=>scOk('bm',scMapB(b))),ns=ns0.filter(n=>scOk('bm',scMapN(n)));
   const upd=CR.cache.progress.filter(p=>p.done&&p.doneHash&&CR.ix.lessons.get(p.id)&&CR.ix.lessons.get(p.id).hash!==p.doneHash);
   const due=CR.cache.progress.filter(p=>p.done&&CR.ix.lessons.get(p.id)&&Date.now()-(p.reviewedAt||p.doneAt||0)>7*864e5);
   const flagged=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)flagged.add(q)}));
   const lk=(id)=>{const l=CR.ix.lessons.get(id);return l?'<a data-a="crs_open" data-c="'+E_(l.courseId)+'" data-l="'+E_(l.id)+'" tabindex="0" style="cursor:pointer;color:var(--ac)" dir="auto">'+E_(l.title)+'</a>':E_(id)};
-  let h='<div class="c"><h3>مرور مجدد</h3><div class="row">'+(flagged.size?'<button data-a="crs_flagprac">تمرین سؤال‌های علامت‌خورده ('+faN(flagged.size)+')</button>':'')+(unresolved()?'<button data-a="crs_errprac">تمرین اشتباهات باز</button>':'')+'</div>'+(upd.length?'<p><b>درس‌های به‌روزشده پس از تکمیل:</b></p>'+upd.map(p=>'<div class="cwr"><span>'+lk(p.id)+'</span></div>').join(''):'')+(due.length?'<p><b>مرور پیشنهادی (بیش از ۷ روز از آخرین مرور):</b></p>'+due.slice(0,15).map(p=>'<div class="cwr"><span>'+lk(p.id)+'</span><button data-a="crs_reviewed" data-l="'+E_(p.id)+'">مرور شد</button></div>').join(''):'')+(!flagged.size&&!unresolved()&&!upd.length&&!due.length?'<p class="m">فعلاً موردی برای مرور نیست.</p>':'')+'</div>';
+  const perCourse=()=>{const fc={},ec={};flagged.forEach(id=>{const q=CR.ix.questions.get(id);if(q)fc[q.courseId]=(fc[q.courseId]||0)+1});CR.cache.errors.filter(e=>!e.resolved).forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)ec[q.courseId]=(ec[q.courseId]||0)+1});
+   const cids=[...new Set([...Object.keys(fc),...Object.keys(ec)])];const nm=id=>{const c=CR.ix.courses.get(id);return c?c.title:id};
+   return cids.map(id=>'<div class="cwr"><b dir="auto">'+E_(nm(id))+'</b><span>'+(fc[id]?'<button data-a="crs_flagprac" data-c="'+E_(id)+'">🚩 '+TT('علامت‌خورده','Flagged')+' ('+faN(fc[id])+')</button>':'')+(ec[id]?'<button data-a="crs_errprac" data-c="'+E_(id)+'">⚠ '+TT('اشتباه باز','Open mistakes')+' ('+faN(ec[id])+')</button>':'')+'</span></div>').join('')};
+  let h='<div class="c"><h3>مرور مجدد</h3><div class="row">'+perCourse()+'</div>'+(upd.length?'<p><b>درس‌های به‌روزشده پس از تکمیل:</b></p>'+upd.map(p=>'<div class="cwr"><span>'+lk(p.id)+'</span></div>').join(''):'')+(due.length?'<p><b>مرور پیشنهادی (بیش از ۷ روز از آخرین مرور):</b></p>'+due.slice(0,15).map(p=>'<div class="cwr"><span>'+lk(p.id)+'</span><button data-a="crs_reviewed" data-l="'+E_(p.id)+'">مرور شد</button></div>').join(''):'')+(!flagged.size&&!unresolved()&&!upd.length&&!due.length?'<p class="m">فعلاً موردی برای مرور نیست.</p>':'')+'</div>';
   h+='<div class="c"><h3>نشانک‌ها ('+faN(bm.length)+')</h3>'+scBar('bm',bm0.concat(ns0.map(n=>Object.assign({_n:1},n))),x=>x._n?scMapN(x):scMapB(x))+(bm.length?bm.map(b=>{let t=b.kind==='lesson'?lk(b.refId):((q)=>q?'سؤال: '+E_(q.id)+' — '+E_(topicName(q.courseId,(q.topicIds||[])[0]||'')):E_(b.refId))(CR.ix.questions.get(b.refId));return'<div class="cwr"><span>'+(b.kind==='lesson'?'📖 ':'❓ ')+t+'</span><button class="d" data-a="crs_bm" data-k="'+b.kind+'" data-r="'+E_(b.refId)+'">حذف</button></div>'}).join(''):'<p class="m">نشانکی نیست.</p>')+'</div>';
   h+='<div class="c"><h3>یادداشت‌ها ('+faN(ns.length)+')</h3>'+(ns.length?ns.map(n=>'<div class="cwr"><span dir="auto" style="white-space:pre-wrap">'+(n.lessonId?'📖 '+lk(n.lessonId)+': ':'')+E_(n.text)+'</span><button class="d" data-a="crs_notedel" data-id="'+E_(n.id)+'">✕</button></div>').join(''):'<p class="m">یادداشتی نیست.</p>')+'</div>';
   return h;
@@ -1574,7 +1578,7 @@ hh('es_p',el=>{const d=el.dataset,k=d.k||'es';CR.sc=CR.sc||{};CR.scO=CR.scO||{};
 hh('errprac',el=>{const dc=el&&el.dataset&&el.dataset.c,dl=el&&el.dataset&&el.dataset.l;const op=CR.cache.errors.filter(e=>!e.resolved&&(dc?(()=>{const q=CR.ix.questions.get(e.qid);return q&&q.courseId===dc&&(!dl||(q.lessonIds||[]).includes(dl))})():esOk(e)));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!dc||!!(CR.sc&&CR.sc.es&&CR.sc.es.c);
   if(!scoped)return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0});
   return cs.length===1?startQuiz({courseId:cs[0],scope:'ids:'+by[cs[0]].join(','),mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'ids:'+by[c].join(',')})),order:'pick',mode:'practice',diffs:[1,2,3],count:0})});
-hh('flagprac',()=>{const f=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)f.add(q)}));const q=CR.ix.questions.get([...f][0]);if(!q)return;return startQuiz({courseId:q.courseId,scope:'flagged',mode:'practice',diffs:[1,2,3],count:0})});
+hh('flagprac',el=>{const f=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)f.add(q)}));let dc=el&&el.dataset&&el.dataset.c;if(!dc){const q=CR.ix.questions.get([...f][0]);dc=q&&q.courseId}if(!dc)return;return startQuiz({courseId:dc,scope:'flagged',mode:'practice',diffs:[1,2,3],count:0})});
 hh('ev',el=>{CR.ev=el.dataset.k;rerender()});
 hh('ef',el=>{CR.ef=el.dataset.k;rerender()});
 hh('eqgo',()=>{const i=document.querySelector('[data-crs-eq]');CR.eq=i?i.value:'';rerender()});
