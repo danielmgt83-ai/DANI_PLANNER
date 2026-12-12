@@ -7,13 +7,13 @@
 (function(){'use strict';
 const T=window.daniT||function(a){return a};
 const say=(m,b)=>{try{toast(m,b)}catch(e){}};
-const S=()=>{const s=db.set;if(!s.tls||typeof s.tls!=='object')s.tls={};const o=s.tls;if(!['cp','ei','two'].includes(o.tab))o.tab='cp';if(!Array.isArray(o.ei))o.ei=[];if(!Array.isArray(o.two))o.two=[];return o};
+const S=()=>{const s=db.set;if(!s.tls||typeof s.tls!=='object')s.tls={};const o=s.tls;if(!['cp','ei','two','dc'].includes(o.tab))o.tab='cp';if(!Array.isArray(o.ei))o.ei=[];if(!Array.isArray(o.two))o.two=[];return o};
 const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=[null,['🔥',T('همین حالا','Do now'),T('فوری + مهم','Urgent + important')],['📌',T('برنامه‌ریزی','Schedule'),T('مهم، غیرفوری','Important, not urgent')],['🤝',T('واگذار / کوتاه','Delegate / quick'),T('فوری، کم‌اهمیت','Urgent, less important')],['🗑',T('حذف','Drop'),T('نه فوری، نه مهم','Neither')]];
 const TL={sel:'',addq:2,imp:0,tm:null,iv:0};
 const MAXI=120;
 /* ---------- نمایش ---------- */
-const tabs=()=>{const o=S();return'<div class="row tltabs">'+[['cp','🧭',T('مسیر روشن','Clear Path')],['ei','🔲',T('آیزنهاور','Eisenhower')],['two','⚡',T('قانون ۲ دقیقه','2-minute rule')]].map(x=>'<button class="chip '+(o.tab===x[0]?'on':'')+'" data-a="tl_tab" data-k="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</div>'};
+const tabs=()=>{const o=S();return'<div class="row tltabs">'+[['cp','🧭',T('مسیر روشن','Clear Path')],['ei','🔲',T('آیزنهاور','Eisenhower')],['two','⚡',T('قانون ۲ دقیقه','2-minute rule')],['dc','⏳',T('ساعت‌های من','My Day')]].map(x=>'<button class="chip '+(o.tab===x[0]?'on':'')+'" data-a="tl_tab" data-k="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</div>'};
 function eiHTML(){const o=S(),L=o.ei;
  let h='<div class="c">'+daniH('🔲','ماتریس آیزنهاور','Eisenhower matrix')+'<p class="m">'+T('کارها را بر اساس «فوری» و «مهم» در چهار خانه بچین. اول خانه‌ی 🔥، بعد برنامه‌ریزی 📌.','Sort tasks by “urgent” and “important”. Start with 🔥, then schedule 📌.')+'</p><div class="tlq">';
  for(let q=1;q<=4;q++){const it=L.filter(x=>x.q===q);
@@ -41,7 +41,7 @@ function tick(){const el=document.getElementById('tl-cd');if(!TL.tm){clearInterv
 PG.tools=function(){const o=S();
  let h=tabs();
  if(o.tab==='cp'){try{h+=window.daniClearPath?window.daniClearPath.card():''}catch(e){console.error('tools cp',e)}}
- else if(o.tab==='ei')h+=eiHTML();else h+=twoHTML();
+ else if(o.tab==='ei')h+=eiHTML();else if(o.tab==='dc'){try{h+=window.daniDayCanvas?window.daniDayCanvas.html():''}catch(e){console.error('tools dc',e)}}else h+=twoHTML();
  return h};
 /* ---------- رویدادها ---------- */
 const val=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim().slice(0,80):''};

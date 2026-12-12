@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.185';
+const VER='2026.11.186';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['⏳','ابزار تازه‌ی «ساعت‌های من» (صفحه‌ی ابزارها، زبانه‌ی ⏳): حلقه‌ی ۲۴ ساعته و خط زمانی؛ خواب را بکش یا دقیقه‌ای تایپ کن (مثلاً ۰۹:۴۳)؛ کلاس و رفت‌وآمد را با تیک نشان بده یا پنهان کن؛ ببین چقدر ساعت آزاد داری و بهترین بازه‌ی آزاد کجاست؛ فعالیت یا هدف تازه بچین. هرچه می‌چینی «پیش‌نویس» است تا «اعمال» بزنی؛ بعد در برنامه‌ی همان روز می‌نشیند.','New tool “My Day” (Tools → ⏳): a 24-hour ring and a draggable timeline; set sleep and times to the exact minute (e.g. 09:43); show/hide class & commute; see free time and the best free stretch; place new activities or goals. Everything is a draft until you press Apply, then it lands in that day’s plan.'],
  ['⏱','دو درستی: ۱) فلش‌کارت مثل Anki: وقتی فقط کارت‌های «در حال یادگیری» مانده‌اند، دیگر صفحه‌ی «مرور تمام شد» نمی‌آید و همان کارت‌ها پشت سر هم می‌آیند تا یاد بگیری (قابل خاموش‌کردن از «↻ کارت‌های یادگیری بدون صبر»). ۲) ثبت خودکار زمان مطالعه حالا در همه‌ی تب‌های آکادمی (مرور، فلش‌کارت، آزمون…) کار می‌کند، از ۲ دقیقه به بالا ثبت می‌شود، ثبت‌های نزدیک هم ادغام می‌شوند و اگر فعالیت انتخاب نکرده باشی زمان از بین نمی‌رود و هشدار می‌گیری.','Two fixes: 1) Flashcards like Anki: when only learning cards remain you keep seeing them (toggle: ↻ Learning cards without waiting). 2) Auto-log study time now works in every Academy tab, logs from 2 min, merges nearby logs, and keeps time if no activity is chosen (with a warning).'],
  ['🐞','باگ فلش‌کارت درست شد: وقتی کارتِ «یادگیری» (مثلاً interesting) وسط مرور وقتش می‌رسید، با زدن «نمایش پاسخ» جوابِ کارتِ دیگری باز می‌شد. حالا کارتی که می‌بینی تا وقتی امتیاز ندهی همان می‌ماند.','Flashcard bug fixed: a learning card becoming due mid-review no longer swaps the card when you tap Show answer — the card you see stays until you rate it.'],
  ['📊','«گزارش پیشرفت» حالا بالا چیپ درس‌ها دارد و پیش‌فرض فقط یک درس را نشان می‌دهد (درس باز یا فعال‌ترین)؛ «همه‌ی درس‌ها» هم هست.','Progress report now has subject chips and defaults to one subject; All is available.'],
