@@ -739,3 +739,5 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v219) cards2 cur() سنجاق st.cid؛ rate پاکش می‌کند.
 
 (v220) cards2 learn-ahead A.la؛ acdtime همه‌ی تب‌ها/۲ دقیقه/ادغام/نگه‌داشتن بدون فعالیت.
+
+(v221) js/daycanvas.js: ابزار «ساعت‌های من» (زبانه‌ی dc در tools.js): DC state پیش‌نویس از db.plans[روز]؛ stats()/union/subtract برای ساعت آزاد؛ کشیدن با pointer فقط روی .dcsel؛ db.set.dc={sl,hid,view}. مرحله‌ی ۲: اثر روی پروژه‌ها از daniPjX؛ مرحله‌ی ۳: اعلان از daniExtraPlan.
