@@ -1308,5 +1308,35 @@ await test('v220: ثبت زمان — بدون فعالیت نگه می‌دار
  db.set.at.act=a.id;daniAcdFlush(false);o.one=db.entries.length===n0+1&&db.entries[db.entries.length-1].min===3;
  db.set.at.pend=150;daniAcdFlush(false);const L=db.entries.filter(x=>x.src==='acd');o.merged=L.length===1&&L[0].min===6;
  db.entries=db.entries.filter(x=>x.src!=='acd');db.set.at.on=0;db.set.at.pend=0;return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v221: ساعت‌های من — حلقه، دقیقه‌ای، ثابت‌ها، خواب، افزودن، کشیدن، اعمال',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
+ db.plans=db.plans||{};db.plans[t]=[{id:'pp1',actId:a.id,start:'09:43',end:'11:17',goal:94,status:'todo'},{id:'pp2',actId:a.id,goal:40,status:'todo'}];
+ db.set.bz={items:[{id:'bz1',t:'کلاس',s:'08:00',e:'09:00',days:[new Date().getDay()],date:'',dnd:1}]};delete db.set.dc;db.set.tls={tab:'dc',ei:[],two:[]};
+ const D=daniDayCanvas;D.load(t);page='tools';render();await w(300);
+ o.page=!!document.querySelector('.dcwrap')&&!!document.querySelector('svg[role=img]');
+ let st=D.state();o.minute=st.items.length===1&&st.items[0].s===9*60+43&&st.items[0].e===11*60+17&&st.tray.length===1;
+ const s1=D.stats();o.free=s1.free===1440-(7*60+30)-60-94;   /* خواب ۷:۳۰ + کلاس + کار */
+ H.dc_v({dataset:{k:'line'}});await w(250);o.line=!!document.getElementById('dctl')&&document.querySelectorAll('.dcit').length===1;
+ H.dc_sel({dataset:{id:'pp1'}});await w(200);
+ const el=document.querySelector('.dcsel');const r0=el.getBoundingClientRect();
+ const ev=(n,y)=>new PointerEvent(n,{clientX:r0.x+r0.width/2,clientY:y,bubbles:true,pointerId:1,isPrimary:true,cancelable:true});
+ el.dispatchEvent(ev('pointerdown',r0.y+10));document.dispatchEvent(ev('pointermove',r0.y+10+44));document.dispatchEvent(ev('pointerup',r0.y+54));await w(300);
+ st=D.state();o.drag=st.items[0].s===10*60+43&&st.items[0].e===12*60+17&&st.dirty;
+ /* ورودی دقیقه‌ای */
+ const ti=document.querySelector('[data-dc="s"]');ti.value='13:07';ti.dispatchEvent(new Event('change',{bubbles:true}));await w(200);
+ st=D.state();o.typed=st.items[0].s===13*60+7&&st.items[0].e===14*60+41;
+ /* ثابت‌ها: تیک */
+ const f0=D.stats().free;const cb={dataset:{dc:'hid',id:'bz1'},checked:false};document.dispatchEvent&&0;
+ db.set.dc.hid.bz1=1;const f1=D.stats().free;o.fixed=f1===f0+60;delete db.set.dc.hid.bz1;
+ /* خواب */
+ db.set.dc.sl={s:'00:00',e:'06:00'};o.sleep=D.stats().sleep===360;db.set.dc.sl={s:'23:30',e:'07:00'};
+ /* افزودن فعالیت تازه */
+ H.dc_addo();await w(150);document.getElementById('dc-n').value='هدف تازه‌ی تست';document.getElementById('dc-m').value='50';document.querySelector('[data-dc="as"]').value='18:05';H.dc_addok();await w(200);
+ st=D.state();o.added=st.items.length===2&&st.items[1].s===18*60+5&&st.items[1].e===18*60+55;
+ H.dc_apply();await w(200);const L=db.plans[t];
+ o.applied=L.length===3&&L.find(x=>x.id==='pp1').start==='13:07'&&L.some(x=>x.start==='18:05'&&x.end==='18:55')&&db.acts.some(x=>x.name==='هدف تازه‌ی تست');
+ /* حذف فقط با ✕ */
+ H.dc_sel({dataset:{id:'pp1'}});H.dc_del();H.dc_apply();await w(100);o.removed=!db.plans[t].some(x=>x.id==='pp1')&&db.plans[t].some(x=>x.id==='pp2');
+ db.acts=db.acts.filter(x=>x.name!=='هدف تازه‌ی تست');delete db.plans[t];db.set.tls.tab='cp';
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
