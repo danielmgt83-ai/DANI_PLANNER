@@ -27,6 +27,7 @@ function R(k,n){k=String(k||'');const title=n&&(n.body||n.title)?String(n.body||
   else if(/^(rh-pl-|tp-rep-)/.test(k)){const d=(window.daniTmrState&&daniTmrState.tmrDate&&daniTmrState.tmrDate())||D();daniPlanOpen(d);flash(()=>document.querySelector('#pg .tpc')||firstCard())}
   else if(/^eod-/.test(k)){page='res';rt='eod';render();try{window.scrollTo(0,0)}catch(e){}}
   else if(/^chk-/.test(k)){try{daniCheckin.open()}catch(e){}ok=true}
+  else if(/^dcp-/.test(k)){try{const m=k.match(/^dcp-(\d{4}-\d\d-\d\d)-/);window.daniDayCanvasGo(m&&m[1]);const nm=(document.querySelector('.dcnode.on .dctx b')||{}).textContent;bar(T('زمان کار برنامه‌ریزی‌شده','Planned task time'))}catch(e){}ok=true}
   else if(/^(rh-wk-|wk-sum-)/.test(k)){page='res';rt='rep';render();try{window.scrollTo(0,0)}catch(e){}flash(firstCard)}
   else if(/^dlw-/.test(k)){page='dl';render();flash(()=>document.querySelector('#pg .dlrow')||firstCard())}
   else if(/^rh-sk-/.test(k)){toHome(firstCard)}
