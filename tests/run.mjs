@@ -1347,5 +1347,14 @@ await test('v222: ابزارها = آیکون‌های بزرگ، صفحه‌ی 
  db.plans=db.plans||{};db.plans[todayISO()]=[{id:'q1',actId:a.id,start:'10:00',end:'11:00',goal:60,status:'todo'}];
  daniDayCanvasGo(todayISO());await w(300);o.imp=!!document.querySelector('.dcpj')&&/پروژه‌ی تست/.test(document.querySelector('.dcpj').textContent);
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v224: لمس طولانی و کشیدن روی بازه‌ی آزاد، کار تازه با ساعت دقیق می‌سازد',async pg=>{
+ await pg.waitForTimeout(3000);await pg.evaluate(()=>{const t=todayISO();db.plans=db.plans||{};db.plans[t]=[];db.set.bz={items:[]};db.set.dc={view:'line',sl:{s:'23:30',e:'07:00'}};db.set.tls={tab:'dc',ei:[],two:[]};daniDayCanvas.load(t);page='tools';render()});
+ await pg.waitForTimeout(400);
+ await pg.evaluate(()=>{const g=document.querySelector('.gb');if(g){let n=g;while(n.parentElement&&n.parentElement!==document.body)n=n.parentElement;n.remove()}});
+ const box=await pg.evaluate(()=>{const d=document.getElementById('dctl');d.scrollIntoView({block:'center'});const r=d.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
+ await pg.mouse.move(box.x,box.y);await pg.mouse.down();await pg.waitForTimeout(550);const mid=await pg.evaluate(()=>JSON.stringify(daniDayCanvas.state().cr||null));await pg.mouse.move(box.x,box.y+44,{steps:4});await pg.mouse.up();await pg.waitForTimeout(300);
+ if(!mid||mid==='null')throw new Error('no cr after hold '+JSON.stringify(box));
+ const r=await pg.evaluate(()=>{const A=daniDayCanvas.state().add;const d=document.getElementById('dctl').getBoundingClientRect();const e=document.elementFromPoint(d.x+d.width/2,d.y+d.height/2);return{has:!!A,m:A&&A.m,form:!!document.querySelector('.dcadd'),el:e&&e.className,vw:innerWidth,vh:innerHeight}});
+ if(!r.has||r.m<55||r.m>65||!r.form)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
