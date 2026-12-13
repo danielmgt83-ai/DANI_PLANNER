@@ -1455,5 +1455,9 @@ await test('v234: لانچر آکادمی — کاشی‌ها، صفحه‌ی ج
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 await test('v235: کارت وقت آزاد در برنامه‌ی روز',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));page='plan2';render();await w(300);const b=document.querySelector('.p2hero');return{a:!!b,b:/[0-9۰-۹]/.test(b?b.textContent:''),c:typeof H.p2_hero==='function'}});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v236: پروژه‌ها — کارت خلاصه و حلقه',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch);
+ zmg('pj',()=>({v:'w',today:1}));db.mods.pj.items=db.mods.pj.items||[];db.mods.pj.items.push({id:'pt',name:'PT',hrs:10,pd:3,parts:[{id:'x1',a:a.id,hrs:10}]});db.mods.pj.v='w';page='pj';render();await w(300);
+ return{a:!!document.querySelector('.pjhero'),b:!!document.querySelector('.pjc .pjrg')}});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
