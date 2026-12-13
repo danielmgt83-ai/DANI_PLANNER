@@ -1431,5 +1431,17 @@ await test('v230: دوباره‌خورده سه بار تأیید + سقف مر
   o.cap=srsDue().length===3;A.rvl=0;o.nocap=srsDue().length===8;
   return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v231: کلید جدید/مرور گذشته + دفترچه خطا تکراری/اصلاح‌شده',async pg=>{const r=await pg.evaluate(async()=>{const o={};
+ page='acd';const C=daniCourses.state,A=zAX(),t=todayISO();
+ C.ix.courses.set('c1',{id:'c1',title:'Course1'});C.ix.lessons.set('L2',{id:'L2',courseId:'c1',title:'L2'});C.ix.progress.set('L2',{id:'L2',courseId:'c1',done:true,checks:{},timeMs:5000,lastAt:1});
+ const mk=(id,x)=>Object.assign({id,fid:'c1:'+id,deck:'Course1 › L2',cid:'c1',lid:'L2',q:'q'+id,a:'a'+id,ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},x||{});
+ A.cards=[mk('n1'),mk('n2'),mk('n3'),mk('r1',{ivl:5,reps:3,due:t,last:addD(t,-5)})];A.unl={};A.rg={};A.nl=2;A.nlc={d:t,n:0};A.dly={c1:1};A.lq=false;A.rvl=60;A.rvc={d:t,n:0};
+ const ids=()=>srsDue().map(c=>c.id).sort().join(',');
+ H.rv_md({dataset:{k:'new'}});o.new=ids()==='n1,n2';
+ o.bar=/rv_md/.test(acdReview());
+ H.rv_md({dataset:{k:'past'}});o.past=ids()==='r1';
+ H.rv_md({dataset:{k:'all'}});o.all=ids().indexOf('r1')>=0&&ids().indexOf('n1')>=0;
+ o.reset=(H.rv_k({dataset:{k:'all'}}),daniReview2.scope.md==='');
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
