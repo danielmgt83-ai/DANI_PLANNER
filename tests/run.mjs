@@ -1338,5 +1338,14 @@ await test('v221: ساعت‌های من — حلقه، دقیقه‌ای، ثا
  H.dc_sel({dataset:{id:'pp1'}});H.dc_del();H.dc_apply();await w(100);o.removed=!db.plans[t].some(x=>x.id==='pp1')&&db.plans[t].some(x=>x.id==='pp2');
  db.acts=db.acts.filter(x=>x.name!=='هدف تازه‌ی تست');delete db.plans[t];db.set.tls.tab='cp';
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v222: ابزارها = آیکون‌های بزرگ، صفحه‌ی جدا و برگشت؛ کارت اثر روی پروژه',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+ db.set.tls={ei:[],two:[]};page='tools';render();await w(200);
+ o.tiles=document.querySelectorAll('.tltile').length===4&&!document.querySelector('.tltabs');
+ H.tl_tab({dataset:{k:'ei'}});await w(100);o.page=!!document.querySelector('.tlbk')&&!!document.querySelector('.tlq1');
+ H.tl_tab({dataset:{k:'home'}});await w(100);o.back=document.querySelectorAll('.tltile').length===4;
+ const a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');db.mods.pj=db.mods.pj||{items:[]};db.mods.pj.items=[{id:'pjx',name:'پروژه‌ی تست',hrs:100,from:todayISO(),due:addD(todayISO(),30),arch:0,parts:[{id:'px',a:a.id,s:[],hrs:0}]}];
+ db.plans=db.plans||{};db.plans[todayISO()]=[{id:'q1',actId:a.id,start:'10:00',end:'11:00',goal:60,status:'todo'}];
+ daniDayCanvasGo(todayISO());await w(300);o.imp=!!document.querySelector('.dcpj')&&/پروژه‌ی تست/.test(document.querySelector('.dcpj').textContent);
+ return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
