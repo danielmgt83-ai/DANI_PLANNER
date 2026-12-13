@@ -7,7 +7,8 @@
 (function(){'use strict';
 const T=window.daniT||function(a){return a};
 const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SC={k:'all',id:'',done:new Set()};
+const SC={k:'all',id:'',done:new Set(),md:'',nn:false};
+const isNewC=c=>!(c.reps||c.ivl||c.lap||c.dt);
 const CRs=()=>{try{return window.daniCourses&&window.daniCourses.state}catch(e){return null}};
 const unl=()=>{const A=zAX();if(!A.unl||typeof A.unl!=='object'||Array.isArray(A.unl))A.unl={};return A.unl};
 const rgs=cid=>{const A=zAX();return A.rg&&Array.isArray(A.rg[cid])?A.rg[cid]:[]};
@@ -25,7 +26,7 @@ function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c
 function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 const _d=srsDue;
 srsDue=function(){
- if(SC.k==='all')return _d().filter(opened).filter(inDaily);
+ if(SC.k==='all')return _d().filter(opened).filter(inDaily).filter(c=>!SC.nn||!isNewC(c));
  const due=_d(),rank=new Map(due.map((c,i)=>[c.id,i]));
  const l=zAX().cards.filter(srsOk).filter(c=>inScope(c)&&opened(c)&&!SC.done.has(c.id));
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
@@ -34,6 +35,7 @@ const cc=()=>{try{return window.daniCards2.cur()}catch(e){return srsDue()[0]}};
 zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0)return r;if(c&&SC.k!=='all'&&q!=='again')SC.done.add(c.id);
  /* v187: وقتی مرور یک مبحث تمام شد، تیک «مرور شد» برای آن مبحث می‌خورد و می‌ماند */
  if(SC.k==='lesson'&&SC.id&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};A.rvd[SC.id]=todayISO();zcommit()}
+ if(SC.k==='ids'&&SC.md==='new'&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};const ids=SC.id.split(',');A.cards.filter(x=>ids.indexOf(x.id)>=0&&x.lid).forEach(x=>{A.rvd[x.lid]=todayISO()});zcommit()}
  return r};
 function nextLesson(){const C=CRs();if(!C||SC.k!=='lesson'||!SC.id)return null;const l=C.ix.lessons.get(SC.id);if(!l)return null;
  const L=[...C.ix.lessons.values()].filter(x=>x.courseId===l.courseId).sort((a,b)=>(a.order||0)-(b.order||0));const i=L.findIndex(x=>x.id===l.id);return i>=0&&L[i+1]?L[i+1]:null}
@@ -44,7 +46,7 @@ function finishCard(){if(SC.k==='all'||cc())return'';const A=zAX(),n=SC.done.siz
 H.rv_again=()=>{SC.done=new Set();render()};
 H.rv_next=e=>{const c=e.dataset.c,l=e.dataset.l;if(!l)return;SC.done=new Set();try{zMS.acd.tab='courses'}catch(x){}try{H.crs_open({dataset:{c,l}})}catch(x){render()}};
 
-function setScope(k,id){SC.nm='';SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
+function setScope(k,id){SC.nm='';SC.md='';SC.nn=false;SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
 function goReview(){try{H.acd3_go({dataset:{k:'review'}})}catch(e){try{zMS.acd.tab='review'}catch(x){}}render()}
 /* آماره‌ها */
 function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk),op=all.filter(opened),by=new Map();
@@ -109,7 +111,18 @@ H.rv_pk=()=>{modal(parkSheet())};
 H.rv_pkk=e=>{const d=e.dataset.d||'';let n=0;zAX().cards.filter(srsOk).filter(parked).forEach(c=>{if((c.deck||'')===d){c.keep=1;c.kd=e.dataset.m==='k'?'k':'w';n++}});zcommit();toast(fa(n)+' '+T('کارت ثبت شد','cards updated'));try{closeM()}catch(x){}if(zAX().cards.filter(srsOk).some(parked))H.rv_pk()};
 H.rv_pkd=e=>{const d=e.dataset.d||'',L=zAX().cards.filter(srsOk).filter(c=>parked(c)&&(c.deck||'')===d);if(!L.length)return;if(!confirm(T('حذف '+L.length+' کارتِ این گروه؟ برگشت ندارد.','Delete '+L.length+' cards of this group? This cannot be undone.')))return;const ids=new Set(L.map(c=>c.id));zAX().cards=zAX().cards.filter(c=>!ids.has(c.id));zcommit();try{closeM()}catch(x){}if(zAX().cards.filter(srsOk).some(parked))H.rv_pk()};
 let _rv=acdReview;
-acdReview=function(){const f=finishCard();return parkCard()+scopeCard()+(f||_rv.apply(this,arguments))};
+/* v231: سه کلید بالای مرور: همه · 🆕 کلمات جدید (درس‌های بازشده) · 🔁 مرور گذشته */
+const newQ=()=>{const A=zAX(),lim=A.nl==null?20:+A.nl,u=A.nlc&&A.nlc.d===todayISO()?A.nlc.n:0;return lim?Math.max(0,lim-u):1e9};
+function modeBar(){const A=zAX();if(!A.cards.length)return'';if(SC.k!=='all'&&SC.md!=='new')return'';
+ const ok=A.cards.filter(srsOk).filter(opened),nw=Math.min(newQ(),ok.filter(isNewC).length);
+ let past=0;try{past=_d().filter(opened).filter(inDaily).filter(c=>!isNewC(c)).length}catch(e){}
+ const m=SC.md,b=(k,on,t,n)=>'<button class="chip sm'+(on?' on':'')+'" data-a="rv_md" data-k="'+k+'">'+t+' <b>'+fa(n)+'</b></button>';
+ return'<div class="row np" style="margin:0 2px 6px;flex-wrap:wrap">'+b('all',!m,'📚 '+T('همه','All'),ok.length&&_d().filter(opened).filter(inDaily).length)+b('new',m==='new','🆕 '+T('کلمات جدید','New words'),nw)+b('past',m==='past','🔁 '+T('مرور گذشته','Past review'),past)+'</div>'}
+H.rv_md=e=>{const k=e.dataset.k,A=zAX();SC.sc=false;
+ if(k==='new'){const ids=A.cards.filter(srsOk).filter(opened).filter(isNewC).slice(0,newQ()).map(c=>c.id);SC.k='ids';SC.id=ids.join(',');SC.nm='';SC.md='new';SC.nn=false;SC.done=new Set();if(!ids.length)toast(T('کلمه‌ی جدیدی نیست؛ ابتدا درسی را باز کن یا از «محدوده» مبحث را فعال کن','No new words; open a lesson first'),1)}
+ else{setScope('all');SC.md=k==='past'?'past':'';SC.nn=k==='past'}
+ try{zMS.acd.tab='review'}catch(x){}render()};
+acdReview=function(){const f=finishCard();return modeBar()+parkCard()+scopeCard()+(f||_rv.apply(this,arguments))};
 H.rv_k=e=>{const k=e.dataset.k;SC.sc=false;if(k==='all')setScope('all');else{SC.k=k;SC.id='';SC.done=new Set()}render()};
 H.rv_unl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();toast(T('مرور این مبحث فعال شد','Topic review enabled'))};
 H.rv_g=e=>{setScope('group',e.dataset.c+'|'+e.dataset.g);render()};
