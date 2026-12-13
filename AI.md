@@ -741,3 +741,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 (v220) cards2 learn-ahead A.la؛ acdtime همه‌ی تب‌ها/۲ دقیقه/ادغام/نگه‌داشتن بدون فعالیت.
 
 (v221) js/daycanvas.js: ابزار «ساعت‌های من» (زبانه‌ی dc در tools.js): DC state پیش‌نویس از db.plans[روز]؛ stats()/union/subtract برای ساعت آزاد؛ کشیدن با pointer فقط روی .dcsel؛ db.set.dc={sl,hid,view}. مرحله‌ی ۲: اثر روی پروژه‌ها از daniPjX؛ مرحله‌ی ۳: اعلان از daniExtraPlan.
+
+
+<!-- v222: tools.js launcher (tab 'home' = grid of tiles; tl_tab k=home goes back). daycanvas.js pjCard() impact card (CF().pjo toggle), H.pj_dc, window.daniDayCanvasGo. Next: redesign My Day (timeline A / grid B / inbox C) + shared design kit. -->
