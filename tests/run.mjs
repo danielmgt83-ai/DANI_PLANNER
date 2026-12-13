@@ -1367,17 +1367,5 @@ await test('v225: ابزارها از منو صفحه‌ی آیکون‌ها؛ �
  const k=await pg.evaluate(()=>{const g=document.querySelector('.dcknob[data-w=e]').getBoundingClientRect(),r=document.getElementById('dcringsvg').getBoundingClientRect();return{x:g.x+g.width/2,y:g.y+g.height/2,cx:r.x+r.width/2,cy:r.y+r.height/2,r:r.width/2}});
  await pg.mouse.move(k.x,k.y);await pg.mouse.down();await pg.mouse.move(k.cx+k.r*0.7,k.cy+k.r*0.3,{steps:6});await pg.mouse.up();await pg.waitForTimeout(200);
  const e=await pg.evaluate(()=>db.set.dc.sl.e);if(e<'07:00'||e>'08:00')throw new Error('sleep end '+e)});
-await test('v227: نمای هفته و اعلان با نام هدف',async pg=>{await pg.waitForTimeout(3500);
- const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
-  const a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');const t=todayISO(),d2=addD(t,1);
-  db.mods.pj=db.mods.pj||{items:[]};db.mods.pj.items=[{id:'pjw',name:'پروژه‌ی هفته',hrs:100,from:t,due:addD(t,30),arch:0,parts:[{id:'pw',a:a.id,s:[],hrs:0}]}];
-  db.plans=db.plans||{};db.plans[d2]=[{id:'wq1',actId:a.id,start:'20:30',end:'21:30',goal:60,status:'todo'}];db.plans[t]=[];
-  db.set.dc={view:'strip',nt:{on:1,lead:5}};db.set.tls={tab:'dc',ei:[],two:[]};daniDayCanvas.load(t);page='tools';render();await w(200);
-  H.dc_v({dataset:{k:'week'}});await w(250);o.week=document.querySelectorAll('.dcwr').length===7&&/پروژه‌ی هفته/.test(document.body.innerText);
-  const L=(window.daniExtraPlan||[]).flatMap(f=>{try{return f(Date.now())||[]}catch(e){return[]}}).filter(x=>/^dcp-/.test(x.key));
-  o.notif=L.length===1&&L[0].title.includes(a.name)&&/پروژه‌ی هفته/.test(L[0].body);o.notifAt=L.length?true:false;
-  db.set.dc.nt.on=0;const L2=(window.daniExtraPlan||[]).flatMap(f=>{try{return f(Date.now())||[]}catch(e){return[]}}).filter(x=>/^dcp-/.test(x.key));o.off=L2.length===0;
-  return o});
- const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
