@@ -1356,5 +1356,16 @@ await test('v224: لمس طولانی و کشیدن روی بازه‌ی آزا�
  if(!mid||mid==='null')throw new Error('no cr after hold '+JSON.stringify(box));
  const r=await pg.evaluate(()=>{const A=daniDayCanvas.state().add;const d=document.getElementById('dctl').getBoundingClientRect();const e=document.elementFromPoint(d.x+d.width/2,d.y+d.height/2);return{has:!!A,m:A&&A.m,form:!!document.querySelector('.dcadd'),el:e&&e.className,vw:innerWidth,vh:innerHeight}});
  if(!r.has||r.m<55||r.m>65||!r.form)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v225: ابزارها از منو صفحه‌ی آیکون‌ها؛ رشته باز می‌شود؛ دسته‌ی حلقه خواب را می‌کشد',async pg=>{await pg.waitForTimeout(4000);
+ const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+  db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'ring'};page='dash';render();H.go({dataset:{p:'tools'}});await w(200);o.home=db.set.tls.tab==='home';
+  db.set.tls.tab='dc';db.set.dc={view:'line'};daniDayCanvas.load(todayISO());page='tools';render();await w(200);H.dc_v({dataset:{k:'strip'}});await w(200);o.strip=db.set.dc.view==='strip'&&!!document.querySelector('.dcstrip');
+  H.dc_v({dataset:{k:'ring'}});await w(200);o.knobs=document.querySelectorAll('.dcknob').length===2;
+  return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r));
+ await pg.evaluate(()=>{const g=document.querySelector('.gb');if(g){let n=g;while(n.parentElement&&n.parentElement!==document.body)n=n.parentElement;n.remove()}document.getElementById('dcringsvg').scrollIntoView({block:'center'})});
+ const k=await pg.evaluate(()=>{const g=document.querySelector('.dcknob[data-w=e]').getBoundingClientRect(),r=document.getElementById('dcringsvg').getBoundingClientRect();return{x:g.x+g.width/2,y:g.y+g.height/2,cx:r.x+r.width/2,cy:r.y+r.height/2,r:r.width/2}});
+ await pg.mouse.move(k.x,k.y);await pg.mouse.down();await pg.mouse.move(k.cx+k.r*0.7,k.cy+k.r*0.3,{steps:6});await pg.mouse.up();await pg.waitForTimeout(200);
+ const e=await pg.evaluate(()=>db.set.dc.sl.e);if(e<'07:00'||e>'08:00')throw new Error('sleep end '+e)});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
