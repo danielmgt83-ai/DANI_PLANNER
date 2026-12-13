@@ -1443,5 +1443,7 @@ await test('v231: کلید جدید/مرور گذشته + دفترچه خطا ت
  H.rv_md({dataset:{k:'all'}});o.all=ids().indexOf('r1')>=0&&ids().indexOf('n1')>=0;
  o.reset=(H.rv_k({dataset:{k:'all'}}),daniReview2.scope.md==='');
  return o});const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
+await test('v232: دستورالعمل ساخت فلش‌کارت',async pg=>{const r=await pg.evaluate(()=>{const t=daniCourses.flashGuideText();return{a:/lessonId/.test(t),b:/۲۰ لغت/.test(t),c:t.length>800,d:typeof H.crs_flguide==='function'}});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
