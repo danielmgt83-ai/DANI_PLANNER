@@ -1379,5 +1379,17 @@ await test('v227: نمای هفته و اعلان با نام هدف',async pg=>
   db.set.dc.nt.on=0;const L2=(window.daniExtraPlan||[]).flatMap(f=>{try{return f(Date.now())||[]}catch(e){return[]}}).filter(x=>/^dcp-/.test(x.key));o.off=L2.length===0;
   return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v228: سناریو تا موعد پروژه',async pg=>{await pg.waitForTimeout(3500);
+ const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+  const a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep'),t=todayISO();
+  db.mods.pj=db.mods.pj||{items:[]};db.mods.pj.items=[{id:'pjs',name:'پروژه‌ی سناریو',hrs:60,from:t,due:addD(t,20),arch:0,parts:[{id:'ps',a:a.id,s:[],hrs:0}]}];
+  db.set.dc={view:'scn'};db.set.tls={tab:'dc',ei:[],two:[]};daniDayCanvas.load(t);page='tools';render();await w(250);
+  o.show=!!document.querySelector('.dcscn')&&!!document.querySelector('.dcsres');
+  H.dc_sall({dataset:{m:'0'}});await w(150);const bad=/تمام نمی‌شود|Not within/.test(document.querySelector('.dcsres').textContent);
+  H.dc_sall({dataset:{m:'180'}});await w(150);const good=document.querySelector('.dcsres').textContent;
+  o.zero=bad;o.fin=/زودتر|دیرتر|before|after/.test(good);
+  H.dc_sw({dataset:{i:'6',n:'15'}});await w(100);o.step=db.set.dc.sc.w[6]===195;
+  return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
