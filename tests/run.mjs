@@ -1311,8 +1311,8 @@ await test('v220: ثبت زمان — بدون فعالیت نگه می‌دار
 await test('v221: ساعت‌های من — حلقه، دقیقه‌ای، ثابت‌ها، خواب، افزودن، کشیدن، اعمال',async pg=>{const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
  db.plans=db.plans||{};db.plans[t]=[{id:'pp1',actId:a.id,start:'09:43',end:'11:17',goal:94,status:'todo'},{id:'pp2',actId:a.id,goal:40,status:'todo'}];
  db.set.bz={items:[{id:'bz1',t:'کلاس',s:'08:00',e:'09:00',days:[new Date().getDay()],date:'',dnd:1}]};delete db.set.dc;db.set.tls={tab:'dc',ei:[],two:[]};
- const D=daniDayCanvas;D.load(t);page='tools';render();await w(300);
- o.page=!!document.querySelector('.dcwrap')&&!!document.querySelector('svg[role=img]');
+ const D=daniDayCanvas;D.load(t);db.set.dc={view:'ring'};page='tools';render();await w(300);
+ o.page=!!document.querySelector('.dcwrap2')&&!!document.querySelector('svg[role=img]');
  let st=D.state();o.minute=st.items.length===1&&st.items[0].s===9*60+43&&st.items[0].e===11*60+17&&st.tray.length===1;
  const s1=D.stats();o.free=s1.free===1440-(7*60+30)-60-94;   /* خواب ۷:۳۰ + کلاس + کار */
  H.dc_v({dataset:{k:'line'}});await w(250);o.line=!!document.getElementById('dctl')&&document.querySelectorAll('.dcit').length===1;
