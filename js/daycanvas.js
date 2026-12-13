@@ -12,9 +12,9 @@ const say=(m,b)=>{try{toast(m,b)}catch(e){}};
 const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CF=()=>{const s=db.set;if(!s.dc||typeof s.dc!=='object')s.dc={};const o=s.dc;
   if(!o.sl||typeof o.sl!=='object')o.sl={};if(!/^\d\d:\d\d$/.test(o.sl.s||''))o.sl.s='23:30';if(!/^\d\d:\d\d$/.test(o.sl.e||''))o.sl.e='07:00';
-  if(!o.hid||typeof o.hid!=='object')o.hid={};if(o.view!=='line')o.view='ring';return o};
+  if(!o.hid||typeof o.hid!=='object')o.hid={};if(o.view!=='line'&&o.view!=='ring')o.view='strip';return o};
 const PX=44;                         /* پیکسل در ساعت (خط زمانی) */
-const DC={date:'',items:[],removed:[],tray:[],sel:'',add:null,fx:false,dirty:false,drag:null};
+const DC={date:'',items:[],removed:[],tray:[],sel:'',add:null,fx:false,dirty:false,drag:null,hist:[]};
 const GAP=5;                         /* چسبیدن هنگام کشیدن (دقیقه) */
 const clampM=(m,a,b)=>Math.max(a,Math.min(b,m));
 const tf=m=>{m=((Math.round(m)%1440)+1440)%1440;return fa(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'))};
@@ -25,10 +25,12 @@ const colOf=it=>{const a=it.actId&&actOf(it.actId);if(a&&a.color)return a.color;
 const nameOf=it=>{const a=it.actId&&actOf(it.actId);return a?a.name:(it.nm||'—')};
 const isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||'');
 /* ---------- بارگیری پیش‌نویس از برنامه‌ی روز ---------- */
-function load(date){DC.date=isDay(date)?date:todayISO();DC.items=[];DC.removed=[];DC.tray=[];DC.sel='';DC.add=null;DC.dirty=false;
+function load(date){DC.date=isDay(date)?date:todayISO();DC.items=[];DC.removed=[];DC.tray=[];DC.sel='';DC.add=null;DC.dirty=false;DC.hist=[];
   ((db.plans&&db.plans[DC.date])||[]).forEach(x=>{if(!x||!x.actId||!actOf(x.actId))return;const g=+x.goal||(x.start&&x.end?dur(x.start,x.end):30);
     if(x.start&&/^\d\d:\d\d$/.test(x.start)){const s=tm(x.start);let e=x.end&&/^\d\d:\d\d$/.test(x.end)?tm(x.end):s+g;if(e<=s)e=Math.min(1440,s+g);e=Math.min(1440,e);DC.items.push({id:x.id,actId:x.actId,s,e,from:1})}
-    else DC.tray.push({id:x.id,actId:x.actId,min:g,from:1})})}
+    else DC.tray.push({id:x.id,actId:x.actId,min:g,from:1})});snap()}
+function snap(){DC.hist.push(JSON.stringify({i:DC.items,r:DC.removed,t:DC.tray}));if(DC.hist.length>40)DC.hist.shift()}
+function undo(){if(DC.hist.length<2)return;DC.hist.pop();const o=JSON.parse(DC.hist[DC.hist.length-1]);DC.items=o.i;DC.removed=o.r;DC.tray=o.t;DC.dirty=DC.hist.length>1;if(!DC.items.some(x=>x.id===DC.sel)&&DC.sel!=='sleep')DC.sel=''}
 /* ---------- بازه‌ها ---------- */
 const sleepIv=()=>{const c=CF(),s=tm(c.sl.s),e=tm(c.sl.e);return s===e?[]:(s<e?[[s,e]]:[[0,e],[s,1440]])};
 const busyAll=()=>{let L=[];try{L=(window.daniBusy?window.daniBusy(DC.date):[])||[]}catch(e){}return L.filter(b=>b&&b.s&&b.e&&tm(b.e)>tm(b.s)).map(b=>({id:b.id,t:b.t||'',s:tm(b.s),e:tm(b.e)}))};
@@ -153,10 +155,63 @@ H.dc_pjadd=e=>{const p=pjList().find(x=>x.id===e.dataset.p);if(!p)return;const p
   DC.add={act:part.a,nm:'',s:f==null?9*60:f,m};render();try{const c=document.querySelector('.dcadd');c&&c.scrollIntoView({block:'nearest'})}catch(x){}};
 window.daniDayCanvasGo=function(d){try{load(d||todayISO());page='tools';db.set.tls=db.set.tls&&typeof db.set.tls==='object'?db.set.tls:{};db.set.tls.tab='dc';CF().pjo=1;render();window.scrollTo(0,0)}catch(e){console.error('dc go',e)}};
 H.pj_dc=()=>window.daniDayCanvasGo(todayISO());
-function html(){if(!DC.date)load(todayISO());
-  return'<div class="c dcwrap">'+head()+dateBar()+viewBar()+(CF().view==='ring'?ring():line())+summary()+'</div>'+pjCard()+fixedCard()+editor()+trayCard()+addCard()+actions()}
+/* ---------- v223: ظاهر تازه (قهرمان «ساعت آزاد»، ردیف ثابت‌ها، رشته‌ی روز، صندوق، Undo) ---------- */
+const ICO={learn:'📚',work:'💼',personal:'⭐',rest:'☕'};
+const icOf=it=>{const a=it.actId&&actOf(it.actId);return a&&ICO[a.cat]||'🎯'};
+const hrs=m=>{m=Math.max(0,Math.round(m));return fa(Math.floor(m/60))+':'+fa(String(m%60).padStart(2,'0'))};
+function needInfo(){let need=0,rows=[];try{rows=pjRows()}catch(e){}rows.forEach(r=>{need+=Math.max(0,r.nd-r.pl)});return{need,rows}}
+function hero(){const st=stats(),ni=needInfo(),sh=Math.max(0,ni.need-st.free),pc=v=>(v/1440*100).toFixed(2)+'%';
+  let h='<div class="dchero"><div class="dchl">'+T('ظرفیت آزاد واقعی','Real free capacity')+'</div><div class="dchb"><b dir="ltr">'+hrs(st.free)+'</b><span>'+T('از ۲۴ ساعت','of 24 h')+'</span></div>'
+   +'<div class="dcbar"><i style="width:'+pc(st.sleep)+';background:#818cf8"></i><i style="width:'+pc(st.busy)+';background:#cbd5e1"></i><i style="width:'+pc(st.use)+';background:#ffffff"></i><i style="flex:1;background:rgba(255,255,255,.28)"></i></div>'
+   +'<div class="dcleg"><span>🌙 '+E(hrs(st.sleep))+'</span><span>🔒 '+E(hrs(st.busy))+'</span><span>✓ '+E(hrs(st.use))+'</span><span>◻ '+E(hrs(st.free))+'</span></div>';
+  if(st.best&&st.best[1]-st.best[0]>=30)h+='<div class="dcbst">'+T('بهترین بازه: ','Best stretch: ')+'<b dir="ltr">'+tf(st.best[0])+'–'+tf(st.best[1])+'</b></div>';
+  if(sh>0)h+='<div class="dcsh">⚠ '+T('برای پروژه‌ها '+hrs(sh)+' کمبود ظرفیت','Short by '+hrs(sh)+' for your projects')+'</div>';
+  else if(st.overlap.size)h+='<div class="dcsh">⚠ '+T('بعضی بلوک‌ها هم‌پوشانی دارند','Some blocks overlap')+'</div>';
+  return h+'</div>'}
+function chipsRow(){const c=CF(),st=stats();
+  let h='<div class="dcqk"><button class="dcq'+(DC.sel==='sleep'?' on':'')+'" data-a="dc_sel" data-id="sleep" data-k="sleep"><u>🌙</u><span>'+T('خواب','Sleep')+' '+E(hrs(st.sleep))+'</span></button>';
+  busyAll().forEach(b=>{const off=c.hid[b.id];h+='<button class="dcq'+(off?' off':'')+'" data-a="dc_hid" data-id="'+E(b.id)+'" aria-pressed="'+(off?'false':'true')+'"><u>'+(/رفت|ایاب|ترافیک|commut|drive/i.test(b.t)?'🚗':/ناهار|غذا|lunch/i.test(b.t)?'🍽':/کار|job|work/i.test(b.t)?'💼':'🏫')+'</u><span dir="auto">'+E(b.t||T('ثابت','Fixed'))+'</span></button>'});
+  return h+'<button class="dcq" data-a="dc_busy"><u class="dcpl">＋</u><span>'+T('ثابت','Fixed')+'</span></button></div>'}
+function dateBar2(){const t=todayISO(),wd=[];for(let i=-1;i<6;i++)wd.push(addD(t,i));
+  return'<div class="dcwk">'+wd.map(d=>{let n='';try{n=fmtDL(d).split(' ').slice(-2,-1)[0]||''}catch(e){}let dd='';try{dd=fa(String(new Date(d+'T00:00:00').getDate()))}catch(e){}
+    let lab='';try{lab=(typeof zWD!=='undefined'?zWD[new Date(d+'T00:00:00').getDay()]:'')||''}catch(e){}
+    return'<button class="dcwd'+(d===DC.date?' on':'')+(d===t?' td':'')+'" data-a="dc_day" data-d="'+d+'"><small>'+E(String(lab).slice(0,3))+'</small><b>'+dd+'</b></button>'}).join('')+'</div>'}
+function viewBar2(){const v=CF().view,b=(k,l)=>'<button class="chip sm'+(v===k?' on':'')+'" data-a="dc_v" data-k="'+k+'">'+l+'</button>';
+  return'<div class="row dcvb">'+b('strip','▤ '+T('رشته','List'))+b('line','▦ '+T('شبکه','Grid'))+b('ring','◔ '+T('دایره','Ring'))+'<span class="grow"></span>'+(DC.hist.length>1?'<button class="chip sm" data-a="dc_undo">↶ '+T('برگرد','Undo')+'</button>':'')+'</div>'}
+function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
+  const E2=[];busyOn().forEach(b=>E2.push({k:'b',s:b.s,e:b.e,t:b.t}));DC.items.forEach(i=>E2.push({k:'i',s:i.s,e:i.e,it:i}));st.freeIv.forEach(f=>{if(f[1]-f[0]>=15)E2.push({k:'g',s:f[0],e:f[1]})});
+  E2.sort((a,b)=>a.s-b.s||(a.k==='g'?1:-1));
+  const sug=needInfo().rows.filter(r=>r.nd>r.pl).sort((a,b)=>(a.pl/a.nd)-(b.pl/b.nd))[0];
+  let h='<div class="dcstrip">';
+  if(!E2.length)h+='<p class="m">'+T('امروز چیزی نچیده‌ای. روی «＋» بزن.','Nothing planned yet. Tap “＋”.')+'</p>';
+  E2.forEach(x=>{
+    if(x.k==='g'){const d=x.e-x.s;h+='<div class="dcgap"><span class="dctm" dir="ltr">'+tf(x.s)+'</span><div class="dcgb"><b>⏳ '+E(hrs(d))+' '+T('آزاد','free')+'</b><div class="row">'
+      +'<button class="dcch" data-a="dc_addat" data-s="'+x.s+'" data-e="'+x.e+'">＋ '+T('کار','Task')+'</button>'
+      +(sug?'<button class="dcch" data-a="dc_gapsug" data-p="'+E(sug.p.id)+'" data-s="'+x.s+'" data-e="'+x.e+'">'+T('پیشنهاد: ','Suggest: ')+E(sug.p.name)+' '+E(mmm(Math.min(d,Math.max(15,sug.nd-sug.pl))))+'</button>':'')+'</div></div></div>';return}
+    if(x.k==='b'){h+='<div class="dcnode"><span class="dctm" dir="ltr">'+tf(x.s)+'<br>'+tf(x.e)+'</span><span class="dcnd" style="background:#cbd5e1">🔒</span><div class="dctx"><b dir="auto">'+E(x.t)+'</b><span>'+T('ثابت · ','Fixed · ')+E(mmm(x.e-x.s))+'</span></div></div>';return}
+    const it=x.it,on=sel===it.id,c=colOf(it);
+    h+='<div class="dcnode'+(on?' on':'')+(bad.has(it.id)?' bad':'')+'" data-a="dc_sel" data-id="'+E(it.id)+'" data-k="it"><span class="dctm" dir="ltr"><b>'+tf(it.s)+'</b><br>'+tf(it.e)+'</span><span class="dcnd" style="background:'+c+'">'+icOf(it)+'</span><div class="dctx"><b dir="auto">'+E(nameOf(it))+'</b><span>'+E(mmm(it.e-it.s))+(it.actId?pjTag(it):'')+'</span></div></div>';
+    if(on)h+=editor()});
+  return h+'</div>'}
+function pjTag(it){try{const p=pjList().find(q=>(q.parts||[]).some(x=>x.a===it.actId));return p?' · <i class="dcpt">'+E(p.name)+'</i>':''}catch(e){return''}}
+function inbox(){const ni=needInfo(),need=ni.rows.filter(r=>r.nd>r.pl);if(!need.length&&!DC.tray.length)return'';
+  let h='<div class="c dcinb"><b>'+T('صندوق فعالیت‌ها','Activity inbox')+'</b> <span class="m">'+fa(need.length+DC.tray.length)+'</span>';
+  DC.tray.forEach(t=>{h+='<div class="dccd"><span class="dcnd" style="background:'+colOf(t)+'">'+icOf(t)+'</span><div class="grow"><b dir="auto">'+E(nameOf(t))+'</b><span class="m">'+T('در برنامه، بدون ساعت','In plan, no time')+'</span></div><button class="chip sm" data-a="dc_tray" data-id="'+E(t.id)+'">＋ '+E(mmm(t.min))+'</button></div>'});
+  need.forEach(r=>{const m=Math.max(15,Math.ceil((r.nd-r.pl)/5)*5),part=(r.p.parts||[]).find(x=>actOf(x.a));if(!part)return;
+    h+='<div class="dccd"><span class="dcnd" style="background:'+(actOf(part.a).color||'#10b981')+'">'+icOf({actId:part.a})+'</span><div class="grow"><b dir="auto">'+E(r.p.name)+'</b><span class="m">'+T('لازم امروز ','Needed today ')+E(mmm(r.nd))+' · '+T('چیده ','planned ')+E(mmm(r.pl))+'</span></div><button class="chip sm" data-a="dc_inb" data-p="'+E(r.p.id)+'" data-m="'+m+'">＋ '+E(mmm(m))+'</button></div>'});
+  return h+'</div>'}
+function placeAct(actId,m,from,to){let s=null;const st=stats();const f=st.freeIv.find(x=>(to==null||x[0]<to)&&x[1]-Math.max(x[0],from==null?0:from)>=m);if(f)s=Math.max(f[0],from==null?0:from);
+  if(s==null)return say(T('جای خالیِ این‌قدر بلند نیست؛ در شبکه دستی بگذار.','No free gap that long — place it by hand in Grid.'),1);
+  const it={id:'c'+uid(),actId,nm:'',s,e:Math.min(1440,s+m),from:0};DC.items.push(it);DC.sel=it.id;dirty();render()}
+H.dc_inb=e=>{const p=pjList().find(x=>x.id===e.dataset.p);if(!p)return;const part=(p.parts||[]).find(x=>actOf(x.a));if(part)placeAct(part.a,clampM(+e.dataset.m||60,5,600))};
+H.dc_gapsug=e=>{const r=needInfo().rows.find(x=>x.p.id===e.dataset.p);if(!r)return;const part=(r.p.parts||[]).find(x=>actOf(x.a));if(!part)return;const gs=+e.dataset.s,ge=+e.dataset.e;placeAct(part.a,Math.min(ge-gs,Math.max(15,Math.ceil((r.nd-r.pl)/5)*5)),gs,ge)};
+H.dc_hid=e=>{const c=CF(),id=e.dataset.id;if(c.hid[id])delete c.hid[id];else c.hid[id]=1;save();render()};
+H.dc_day=e=>{if(DC.dirty&&!confirm(T('پیش‌نویس ذخیره‌نشده از بین می‌رود. ادامه؟','The unsaved draft will be lost. Continue?')))return;load(e.dataset.d);render()};
+H.dc_undo=()=>{undo();render()};
+function html(){if(!DC.date)load(todayISO());const v=CF().view;
+  return'<div class="dcwrap2">'+dateBar2()+hero()+chipsRow()+viewBar2()+(v==='strip'?strip():v==='line'?line()+editor():ring()+editor())+'</div>'+inbox()+pjCard()+addCard()+actions()}
 /* ---------- رویدادها ---------- */
-const dirty=()=>{DC.dirty=true};
+const dirty=()=>{DC.dirty=true;snap()};
 H.dc_d=e=>{const n=e.dataset.n,t=todayISO();let d=DC.date;if(n==='tm')d=addD(t,1);else if(n==='0')d=t;else d=addD(DC.date,+n);
   if(DC.dirty&&!confirm(T('پیش‌نویس ذخیره‌نشده از بین می‌رود. ادامه؟','The unsaved draft will be lost. Continue?')))return;load(d);render()};
 H.dc_v=e=>{CF().view=e.dataset.k==='line'?'line':'ring';save();render()};
@@ -213,10 +268,11 @@ document.addEventListener('pointermove',e=>{const D=DC.drag;if(!D)return;const d
     else{it.e=clampM(D.e0+dm,D.s0+5,1440)}
     DC.dirty=true}
   const inner=el&&el.firstChild;if(inner)inner.innerHTML=tlInner();e.preventDefault()},{passive:false});
-function endDrag(){const D=DC.drag;if(!D)return;DC.drag=null;if(D.moved){DC.jd=1;setTimeout(()=>{DC.jd=0},120);if(D.sleep)save();setTimeout(()=>render(),0)}}
+function endDrag(){const D=DC.drag;if(!D)return;DC.drag=null;if(D.moved){if(!D.sleep)snap();DC.jd=1;setTimeout(()=>{DC.jd=0},120);if(D.sleep)save();setTimeout(()=>render(),0)}}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 /* ---------- ظاهر ---------- */
 try{const st=document.createElement('style');st.textContent='.dcwrap .row{margin:6px 0;align-items:center}.dcdate .chip{min-width:34px}.dctl{height:430px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;border-radius:12px;background:rgba(127,127,127,.07);-webkit-overflow-scrolling:touch}.dcin{position:relative;margin:0 40px 0 6px}.dcl{position:absolute;right:0;left:0;border-top:1px dashed rgba(127,127,127,.25)}.dch{position:absolute;right:-38px;width:34px;font-size:10px;opacity:.55;text-align:left;direction:ltr}.dcb{position:absolute;right:4px;left:4px;border-radius:10px;padding:3px 9px;font-size:12px;color:#fff;box-sizing:border-box;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;cursor:pointer}.dcb small{opacity:.85;font-size:10.5px;direction:ltr;white-space:nowrap}.dcbz{opacity:.75;pointer-events:none}.dcfree{border:1.5px dashed rgba(127,127,127,.45);color:inherit;opacity:.75;align-items:center;justify-content:center;background:transparent!important}.dcsel{outline:3px solid #111;outline-offset:1px;touch-action:none;z-index:3}.dcbad{box-shadow:inset 0 0 0 2px #ef4444}.dcg{position:absolute;left:50%;width:34px;height:6px;margin-left:-17px;background:rgba(255,255,255,.85);border-radius:9px;touch-action:none}.dcg1{top:2px}.dcg2{bottom:2px}.dcnow{position:absolute;right:-6px;left:-6px;border-top:2px solid #ef4444;z-index:4;pointer-events:none}.dcsum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;margin-top:8px}.dcp{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:3px}.dcfr{border:1px dashed #94a3b8;background:rgba(127,127,127,.15)}.dced .dcti{width:92px}.dcnud{gap:4px;flex-wrap:nowrap}.dcnud .chip{padding:4px 2px;min-width:0;flex:1 1 0;text-align:center;font-size:12.5px;white-space:nowrap}.dcnud .chip.on{flex:1.5 1 0}.dcdate{flex-wrap:nowrap;gap:5px}.dcdate .chip{padding:4px 9px}.dcn{font-variant-numeric:tabular-nums}.dcck{cursor:pointer}.dcact button[disabled]{opacity:.45}.dchint{margin:8px 2px}.dcpr{padding:6px 0;border-top:1px solid rgba(127,127,127,.18)}.dcpr .row{margin:3px 0}.dcpj .bar{height:6px}';document.head.appendChild(st)}catch(e){}
+try{const s2=document.createElement('style');s2.textContent='.dcwrap2{display:flex;flex-direction:column;gap:10px}.dcwk{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.dcwd{flex:1 0 44px;border:0;border-radius:16px;padding:6px 2px;background:rgba(127,127,127,.12);color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}.dcwd small{font-size:10.5px;opacity:.65}.dcwd b{font-size:15px}.dcwd.td small{color:#f97362;opacity:1}.dcwd.on{background:#f97362;color:#fff}.dcwd.on small{color:#fff}.dchero{border-radius:24px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#0f766e,#10b981)}.dchl{font-size:12px;opacity:.9}.dchb{display:flex;align-items:baseline;gap:8px}.dchb b{font-size:42px;letter-spacing:-1px;line-height:1.1}.dchb span{font-size:12px;opacity:.85}.dcbar{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;margin:8px 0 5px;background:rgba(255,255,255,.12)}.dcbar i{display:block;min-width:0}.dcleg{display:flex;gap:12px;font-size:11.5px;opacity:.95}.dcbst{font-size:12.5px;margin-top:6px}.dcsh{margin-top:6px;background:rgba(0,0,0,.22);border-radius:12px;padding:5px 10px;font-size:12.5px}.dcqk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.dcq{flex:0 0 auto;width:64px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;padding:0}.dcq u{display:flex;margin:0 auto 3px;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;font-size:20px;text-decoration:none;background:rgba(127,127,127,.16)}.dcq.on u{outline:3px solid #6366f1}.dcq.off u{opacity:.4}.dcq.off span{text-decoration:line-through}.dcq span{font-size:10.5px;display:block;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dcpl{background:rgba(249,115,98,.18)!important;color:#f97362}.dcvb{margin:0}.dcstrip{position:relative;padding-inline-start:0}.dcstrip:before{content:"";position:absolute;inset-inline-start:86px;top:12px;bottom:12px;width:3px;border-radius:2px;background:rgba(127,127,127,.22)}.dcnode,.dcgap{display:flex;align-items:center;gap:10px;margin:0 0 8px;position:relative;cursor:pointer}.dctm{width:54px;font-size:11px;opacity:.7;text-align:end;line-height:1.4;flex:none}.dctm b{opacity:1;font-size:12px}.dcnd{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;position:relative;z-index:1;color:#fff}.dctx{flex:1;min-width:0}.dctx b{display:block;font-size:14.5px}.dctx span{font-size:12px;opacity:.7}.dcpt{font-style:normal;background:rgba(16,185,129,.16);color:#059669;border-radius:8px;padding:1px 7px;margin-inline-start:4px;font-size:11px}.dcnode.on .dcnd{outline:3px solid #16181f;outline-offset:1px}.dcnode.bad .dctx b{color:#ef4444}.dcgb{flex:1;margin-inline-start:0;border:1.5px dashed #34d399;border-radius:14px;background:rgba(52,211,153,.08);padding:6px 10px;color:#0d7a55;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:46px}.dcgb b{font-weight:700}.dcgb .row{margin:0!important;gap:6px;flex-wrap:wrap;margin-inline-start:auto!important}.dcgap .dctm{opacity:.5}.dcgap .dcgb{margin-inline-start:56px}.dcch{border:0;border-radius:12px;padding:5px 10px;background:#fff;color:#0d7a55;font:inherit;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:pointer}.dcinb .dccd{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(127,127,127,.15)}.dcinb .dcnd{width:40px;height:40px;font-size:19px}.dcinb .dccd b{display:block;font-size:14px}.dcstrip .dced{margin:0 0 10px;position:relative;z-index:2;background:var(--card,#fff)}.dcstrip .dcnud .chip.on{flex:2 1 0}';document.head.appendChild(s2)}catch(e){}
 window.daniDayCanvas={html,load:d=>{load(d);},firstScroll,state:()=>DC,stats};
 /* بعد از هر رندر: مکان اولیه‌ی اسکرول خط زمانی */
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const el=document.getElementById('dctl');if(el){if(DC._sc!=null&&!el._set){el._set=1;el.scrollTop=DC._sc;el.addEventListener('scroll',()=>{DC._sc=el.scrollTop},{passive:true})}else firstScroll()}}catch(e){}return r}}
