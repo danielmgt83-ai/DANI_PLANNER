@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.195';
+const VER='2026.11.196';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🃏','آکادمی ← دوره‌ها: دکمه‌ی «کپی دستورالعمل ساخت فلش‌کارت برای هوش مصنوعی» — به سازنده یاد می‌دهد کارت لغت انگلیسی (۲۰ لغت جدید برای هر درس، فیلدها، حدها، اتصال به درس) و بقیه‌ی درس‌ها را چطور بسازد.','Academy → Courses: a button that copies a flashcard-building guide for the AI builder (20 new words per lesson, fields, limits, lesson linking).'],
  ['🆕','مرور: کلید «همه · 🆕 کلمات جدید · 🔁 مرور گذشته» (کلمات جدید به اندازه‌ی سقف امروز)؛ با تمام شدن کلمات جدید یک درس، تیک مرور آن خودکار می‌خورد. دفترچه خطا: «🔴 باز · 🔁 دوباره غلط‌شده · ✅ اصلاح‌شده» با شمارش، و دکمه‌ی «دفترچه‌ی خطای این درس» کنار تمرین‌های آسان/متوسط/دشوار با برگشت به همان جا.','Review: All · New words · Past review switch (new words capped by today’s limit; finishing a lesson’s new words ticks it). Error notebook: Open · Failed again · Fixed with counts, and a per-lesson “error notebook” button next to the easy/medium/hard practice, returning to the lesson.'],
  ['🃏','فلش‌کارت: دابل‌تپ دیگر کارتِ بعدیِ ندیده را امتیاز نمی‌دهد؛ کارتی که «دوباره» بزنی باید سه بار درست جواب داده شود (یک «خوب» + دو بار دیگر) تا از یادگیری خارج شود؛ سقف مرور روزانه (منوی ⋮) تا یک‌باره زیاد نشود.','Flashcards: double-tap no longer rates the next unseen card; an “Again” card needs 3 correct answers before it graduates; daily review cap (⋮ menu) so reviews never flood.'],
  ['🎨','«ساعت‌های من»: روی حلقه هر فعالیت با رنگ و آیکون خودش دیده می‌شود و زیر آن فهرست ساعت‌ها + «آزاد مانده»؛ صندوق «پرتکرارها» که با یک بار زدن حذف نمی‌شود؛ مدت خواب با یک ضربه (۶–۹ ساعت)؛ راهنمای رنگ‌ها در نمای هفته.','My Day: ring shows each activity with its own colour+icon, a list below with Free left; a persistent Frequent inbox; one-tap sleep length; legend in Week view.'],

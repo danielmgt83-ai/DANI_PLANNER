@@ -1522,7 +1522,7 @@ function vManage(){
      '<label class="crs-ck"><input type="checkbox" data-crs-safety '+((R.safety||R.mode==='replace')?'checked':'')+(R.mode==='replace'?' disabled':'')+'> پیش از اعمال، نسخه‌ی ایمنی از اطلاعات فعلی دانلود شود</label>'+
      '<div class="row" style="margin-top:10px"><button class="p" data-a="crs_rapply">اعمال بازیابی</button><button data-a="crs_rcancel">لغو</button></div></div>'}
   h+='<div class="c"><h3>ورود یا به‌روزرسانی دوره</h3><p class="m">فایل <bdi dir="ltr">.dani-course.zip</bdi> را انتخاب کن. برای افزودن فصل جدید یا به‌روزرسانی یک فصل، بسته‌ای با همان شناسه‌ی دوره و نسخه‌ی بالاتر (فقط شامل آن فصل) وارد کن؛ بقیه‌ی فصل‌ها و پیشرفت شما دست‌نخورده می‌ماند. همیشه ابتدا پیش‌نمایش و گزارش خطا می‌بینی و می‌توانی لغو کنی.</p><label class="btn p" style="display:inline-block;margin:0">انتخاب فایل دوره<input type="file" accept=".zip,.json" data-crs-file="import" hidden></label></div>';
-  h+='<div class="c"><h3>دوره‌های نصب‌شده</h3>'+(CR.cache.courses.length?'<div class="row"><button class="chip sm" data-a="crs_catalog">📋 '+TT('کپی فهرست برای هوش مصنوعی','Copy list for the AI builder')+'</button></div>':'')+(CR.cache.courses.length?CR.cache.courses.map(c=>{const fs=filesOf(c),sl=new Set(lessonsOf(c.id).map(l=>l.id)),sq=new Set(questionsOf(c.id).map(q=>q.id)),ci=E_(c.id);
+  h+='<div class="c"><h3>دوره‌های نصب‌شده</h3><div class="row"><button class="chip sm" data-a="crs_flguide">🃏 '+TT('کپی دستورالعمل ساخت فلش‌کارت برای هوش مصنوعی','Copy flashcard-building guide for the AI builder')+'</button></div>'+(CR.cache.courses.length?'<div class="row"><button class="chip sm" data-a="crs_catalog">📋 '+TT('کپی فهرست برای هوش مصنوعی','Copy list for the AI builder')+'</button></div>':'')+(CR.cache.courses.length?CR.cache.courses.map(c=>{const fs=filesOf(c),sl=new Set(lessonsOf(c.id).map(l=>l.id)),sq=new Set(questionsOf(c.id).map(q=>q.id)),ci=E_(c.id);
     return'<details class="crs-fl" style="margin:6px 0"><summary dir="auto" style="cursor:pointer"><b>'+E_(c.title)+'</b> <small class="m">v'+E_(c.contentVersion)+' · '+faN(fs.length)+' فایل · '+faN(lessonsOf(c.id).length)+' درس · '+faN(questionsOf(c.id).length)+' سؤال</small></summary>'
     +fs.map(f=>{const fi=E_(f.id);return'<div class="cwr"><span dir="auto"><b>'+E_(f.name)+'</b> <small class="m">'+(f.ver?'v'+E_(f.ver)+' · ':'')+faN((f.lessons||[]).filter(i=>sl.has(i)).length)+' درس · '+faN((f.questions||[]).filter(i=>sq.has(i)).length)+' سؤال'+(f.upd?' · '+fmtD(String(f.upd).slice(0,10)):'')+'</small></span><button data-a="crs_frn" data-c="'+ci+'" data-f="'+fi+'" title="تغییر نام">✏️</button><label class="btn" style="margin:0" title="جایگزین کردن با نسخه‌ی کامل‌تر">🔄<input type="file" accept=".zip" data-crs-file="import" data-crs-rep="'+ci+'|'+fi+'" hidden></label><button class="d" data-a="crs_frd" data-c="'+ci+'" data-f="'+fi+'" title="حذف فقط این فایل">🗑</button></div>'}).join('')
     +'<div class="row" style="margin-top:6px"><label class="btn p" style="margin:0">＋ افزودن فایل<input type="file" accept=".zip" data-crs-file="import" data-crs-add="'+ci+'" hidden></label><button data-a="crs_expc" data-id="'+ci+'">خروجی ZIP کل دوره</button><button class="d" data-a="crs_delc" data-id="'+ci+'">حذف کل دوره</button></div></details>'}).join(''):'<p class="m">دوره‌ای نصب نیست.</p>')+'</div>';
@@ -1624,6 +1624,26 @@ hh('know',el=>{const qid=el.dataset.q,v=el.dataset.v==='1',act=CR.quiz&&CR.quiz.
   (async()=>{await putUser('attempts',a);const er=CR.ix.errors.get('e_'+qid);
     if(v){if(er&&er.attemptId===a.id){if((er.count||1)<=1)await delUser('errors',er.id);else await putUser('errors',{...er,count:er.count-1})}}else await recordErrors(a)})().then(rerender).catch(e=>toast(storeErr(e),1))});
 hh('news_ok',el=>{const A=zAX();if(!A.nws||typeof A.nws!=='object'||Array.isArray(A.nws))A.nws={};const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const m=A.nws[c.id]=A.nws[c.id]||{};(c.news||[]).forEach(n=>{m[n.id]=1});zcommit();rerender()});
+function flashGuideText(){return[
+'DANI-FLASHCARD-GUIDE v1 — دستورالعمل ساخت فلش‌کارت (برای هوش مصنوعیِ سازنده)',
+'',
+'هدف: فلش‌کارت فقط «یادآوری» است، نه توضیح. هر کارت یک چیز. توضیح و تحلیل جای درس است؛ سؤال‌های حل‌کردنی جای آزمون.',
+'فایل: flashcards/<نام‌درس>.json — آرایه‌ای از کارت‌ها. هر کارت حتماً id یکتا، q (پرسش/روی کارت)، a (پاسخ) و lessonId (درسی که کارت به آن وصل است) دارد. کارتِ بی‌lessonId هشدار می‌گیرد.',
+'حدها: q حداکثر ۱۱۰ و a حداکثر ۱۶۰ نویسه. جای‌خالی با {{کلمه}} در q ساخته می‌شود.',
+'',
+'۱) درس زبان انگلیسی (لغت):',
+'- هر درس/جلسه یک «بسته‌ی لغت جدید» دارد؛ پیش‌فرض ۲۰ لغت‌ جدید برای هر درس (اگر کاربر عدد دیگری گفت همان). بیشتر نساز؛ بقیه به درس بعد برود.',
+'- هر کارت لغت: q = خودِ لغت (انگلیسی، بدون توضیح). a = معنی فارسی کوتاه. فیلدهای اختیاری و کوتاه: ipa (≤۸۰)، pos (≤۲۰ مثل noun)، def (انگلیسی ≤۳۰۰)، fa (≤۲۰۰)، ex (آرایه‌ی حداکثر ۶ تایی از {en,fa}؛ مثال‌ها واقعی و کوتاه)، split (اجزای ریشه/پیشوند)، syn، ant، fam (هم‌خانواده)، col (هم‌نشین)، mn (یادیار ≤۳۰۰)، img (فقط نشانی https یا data:image).',
+'- فقط لغت‌هایی که در جزوه/تمرین/تست‌های کنکور یا درخواست استاد آمده؛ لغتِ اضافه برای «فهم بهتر» نساز.',
+'- اگر لغت چند معنی دارد فقط معنی‌ای را بیاور که در متنِ درس آمده.',
+'- لغت‌های هر درس را با groups (اختیاری) در «بسته‌ی مرور» هم بگذار تا کاربر بتواند گروهی مرورشان کند.',
+'',
+'۲) سایر درس‌ها (ریاضی، GMAT، عمومی): کارتِ کوتاه برای فرمول، تعریف، قاعده یا تله‌ی رایج. حل مسئله یا شرح مسیر حل در کارت نیاید.',
+'',
+'۳) خروجی: فقط JSON معتبر، بدون توضیح اضافه. بعد از ساخت، برنامه خودش کارت‌ها را به درس وصل می‌کند و وقتی کاربر درس را باز کرد وارد «کلمات جدید» می‌شوند؛ پس از مرور، به «مرور گذشته» با زمان‌بندی خودکار می‌روند.',
+'۴) پیش از ساخت، فهرست دوره‌ها (DANI-CATALOG) را از کاربر بگیر تا کارت تکراری یا درس تکراری نسازی.'
+].join('\n')}
+hh('flguide',async()=>{const t=flashGuideText();try{await navigator.clipboard.writeText(t);toast('دستورالعمل کپی شد؛ در چت سازنده بچسبان')}catch(e){const w=document.createElement('textarea');w.value=t;w.style.cssText='position:fixed;left:-999px';document.body.appendChild(w);w.select();try{document.execCommand('copy');toast('دستورالعمل کپی شد')}catch(x){toast('کپی نشد',1)}w.remove()}});
 hh('catalog',async()=>{const t=catalogText();try{await navigator.clipboard.writeText(t);toast('فهرست دوره‌ها کپی شد؛ در چت سازنده بچسبان')}catch(e){const w=document.createElement('textarea');w.value=t;w.style.cssText='position:fixed;left:-999px';document.body.appendChild(w);w.select();try{document.execCommand('copy');toast('فهرست دوره‌ها کپی شد؛ در چت سازنده بچسبان')}catch(x){toast('کپی نشد',1)}w.remove()}});
 hh('ses_tick',el=>{const d=sesData(el.dataset.c),x=d[el.dataset.s]=d[el.dataset.s]||{p:{}};x.p=x.p||{};const i=el.dataset.i;if(x.p[i])delete x.p[i];else x.p[i]=1;x.t=Date.now();zcommit();rerender()});
 hh('ses_pick',el=>{CR.sesSel=CR.sesSel||{};CR.sesSel[el.dataset.c]=el.dataset.s;rerender()});
@@ -1863,7 +1883,7 @@ function mount(){
     return retBar()+'<div class="c"><h3>'+BH('Academy','آکادمی')+'</h3>'+acdTabs()+'</div>'+crsView()};
   if(!zMS.acd.tab||zMS.acd.tab==='review')zMS.acd.tab='courses'; /* تب پیش‌فرضی که خود پلنر گذاشته (مثلاً learn) تغییر نمی‌کند */
   crLoad().then(()=>{if(inCrs())rerender()});
-  window.daniCourses={nav:NAV,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
+  window.daniCourses={nav:NAV,flashGuideText,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
 }
 mount();
 })();
