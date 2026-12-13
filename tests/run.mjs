@@ -1391,5 +1391,18 @@ await test('v228: سناریو تا موعد پروژه',async pg=>{await pg.wai
   H.dc_sw({dataset:{i:'6',n:'15'}});await w(100);o.step=db.set.dc.sc.w[6]===195;
   return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v229: پرتکرارها، خواب، افسانه‌ی حلقه',async pg=>{await pg.waitForTimeout(3500);
+ const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+  const a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep'),t=todayISO();
+  db.plans[addD(t,-1)]=[{id:'q1',actId:a.id,start:'10:00',end:'11:00',goal:60}];
+  db.set.dc={view:'ring'};db.set.tls={tab:'dc',ei:[],two:[]};daniDayCanvas.load(t);page='tools';render();await w(250);
+  o.fq=!!document.querySelector('[data-a=dc_fq]');
+  const n0=daniDayCanvas.state().items.length;
+  H.dc_fq({dataset:{a2:a.id,m:'60'}});await w(150);H.dc_fq({dataset:{a2:a.id,m:'30'}});await w(150);
+  o.twice=daniDayCanvas.state().items.length===n0+2&&!!document.querySelector('[data-a=dc_fq]');
+  o.leg=!!document.querySelector('.dcrl .dclg');
+  H.dc_sld({dataset:{h:'8'}});await w(100);const c=db.set.dc.sl;o.sl=((tm(c.e)-tm(c.s))%1440+1440)%1440===480;
+  return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
