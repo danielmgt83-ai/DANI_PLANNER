@@ -31,7 +31,7 @@ srsDue=function(){
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
 const _rate=zMA.acd.rate;
 const cc=()=>{try{return window.daniCards2.cur()}catch(e){return srsDue()[0]}};
-zMA.acd.rate=function(q){const c=cc();const r=_rate.apply(this,arguments);if(c&&SC.k!=='all'&&q!=='again')SC.done.add(c.id);
+zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0)return r;if(c&&SC.k!=='all'&&q!=='again')SC.done.add(c.id);
  /* v187: وقتی مرور یک مبحث تمام شد، تیک «مرور شد» برای آن مبحث می‌خورد و می‌ماند */
  if(SC.k==='lesson'&&SC.id&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};A.rvd[SC.id]=todayISO();zcommit()}
  return r};

@@ -37,35 +37,40 @@ function nlc(){const A=zAX(),t=todayISO();if(!A.nlc||A.nlc.d!==t)A.nlc={d:t,n:0}
 /* ===== v169: زمان‌بندی با «قدم‌های یادگیری بر حسب تعداد کارت» =====
    کارت تازه یا فراموش‌شده چند قدم دارد؛ هر قدم «بعد از N کارت دیگر» برمی‌گردد: نه پشت سر خودش، نه آخر صف.
    c.ls = قدم یادگیری (‎-1 = یادگیری نیست)، c.rn = شماره‌ی شمارنده‌ای که باید به آن برسد، c.dt = زمان جایگزین (ms)، c.pv = فاصله‌ی پس از یادگیری مجدد. */
-const MIN=60000,STEP=[5,15],STEPM=[8,15];
+const MIN=60000,STEP=[5,15],STEPM=[8,15],CONF=3;
 const learnOf=c=>(c.ls>=0)||(!c.ivl&&!c.reps&&!isNew(c));
 srsNext=function(c,q){const t=todayISO(),now=Date.now(),R=(+zAX().rn||0)+1;
- let ease=+c.ease||2.5,ivl=+c.ivl||0,reps=+c.reps||0,lap=+c.lap||0,ag=c.ag||'',ls=-1,pv=+c.pv||0,dt=0,rn=0;
+ let ease=+c.ease||2.5,ivl=+c.ivl||0,reps=+c.reps||0,lap=+c.lap||0,ag=c.ag||'',ls=-1,pv=+c.pv||0,dt=0,rn=0,cn=+c.cn||0;
  const nw=isNew(c),ln=learnOf(c),s0=(c.ls>=0)?+c.ls:0;
  const quick=zAX().lq!==false;
  /* v187: مرور دوباره‌ی همان روز، فاصله را بالا نمی‌برد (فقط «دوباره» اثر دارد) */
- if(!nw&&!ln&&c.last===t&&reps>0&&q!=='again')return{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,dt:0,ag:c.ag||'',last:t,ls:-1,rn:0,pv:+c.pv||0};
+ if(!nw&&!ln&&c.last===t&&reps>0&&q!=='again')return{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,dt:0,ag:c.ag||'',last:t,ls:-1,rn:0,pv:+c.pv||0,cn:0};
  const wait=x=>{ls=x;rn=R+STEP[x];dt=now+STEPM[x]*MIN;ag=t};
  const good=()=>reps===0?1:reps===1?3:Math.max(ivl+1,Math.round(ivl*ease));
  if(nw||ln){const rl=pv>0;
-  if(q==='again')wait(0);
+  /* v230: کارتِ «دوباره‌خورده» باید سه بار (یک «خوب» + دست‌کم دو بار دیگر) پشت‌سرهم درست جواب داده شود تا از یادگیری بیرون بیاید */
+  if(q==='again'){cn=CONF;wait(0)}
   else if(q==='hard')wait(nw?0:s0);
-  else if(q==='good'){if(!quick&&(nw||s0<1))wait(1);else{ivl=rl?Math.max(1,pv):1;reps=Math.max(reps,rl?2:1);pv=0}}
-  else{ivl=rl?Math.max(2,Math.round(pv*1.3)):3;reps=Math.max(reps,rl?2:1);pv=0}}
- else if(q==='again'){lap++;ease=Math.max(1.3,ease-.2);pv=Math.max(1,Math.round(ivl*.4));ivl=pv;wait(0)}
+  else if(q==='good'&&cn>1){cn--;wait(1)}
+  else if(q==='easy'&&cn>2){cn-=2;wait(1)}
+  else if(q==='good'){if(!quick&&(nw||s0<1)&&!cn)wait(1);else{cn=0;ivl=rl?Math.max(1,pv):1;reps=Math.max(reps,rl?2:1);pv=0}}
+  else{cn=0;ivl=rl?Math.max(2,Math.round(pv*1.3)):3;reps=Math.max(reps,rl?2:1);pv=0}}
+ else if(q==='again'){lap++;ease=Math.max(1.3,ease-.2);pv=Math.max(1,Math.round(ivl*.4));ivl=pv;cn=CONF;wait(0)}
  else if(q==='hard'){ivl=Math.max(ivl+1,Math.round(ivl*1.2));ease=Math.max(1.3,ease-.15);reps++}
  else if(q==='good'){ivl=good();reps++}
  else{const g=good();ivl=reps===0?3:Math.max(g+1,Math.round(Math.max(ivl,1)*ease*1.3));ease+=.15;reps++}
- ivl=Math.min(3650,ivl);return{ease:+ease.toFixed(2),ivl,reps,lap,due:ls>=0?t:addD(t,ivl),dt,ag,last:t,ls,rn,pv}};
+ ivl=Math.min(3650,ivl);return{ease:+ease.toFixed(2),ivl,reps,lap,due:ls>=0?t:addD(t,ivl),dt,ag,last:t,ls,rn,pv,cn:ls>=0?cn:0}};
 function lbl(c,q){const o=srsNext(c,q);
- if(o.ls>=0)return'~'+fa(STEP[o.ls])+' '+T('کارت بعد','cards');
+ if(o.ls>=0)return'~'+fa(STEP[o.ls])+' '+T('کارت بعد','cards')+(o.cn>0?' · '+fa(o.cn)+'×':'');
  const d=o.ivl;if(d<30)return fa(d)+' '+T('روز','d');if(d<365)return fa(+(d/30.4).toFixed(1))+' '+T('ماه','mo');return fa(+(d/365).toFixed(1))+' '+T('سال','y')}
 const isWait=c=>{if(c.ls>=0){if(st.force===c.id)return false;return !((+zAX().rn||0)>=(+c.rn||0)||Date.now()>=(+c.dt||0))}return !!(c.dt&&c.dt>Date.now()&&c.id!==st.force)};
 const mastered=c=>!(c.ls>=0)&&(+c.ivl||0)>=21;
 /* ===== صف: سقف کارت جدید روزانه + کارت‌های «یادگیری» که هنوز وقتشان نرسیده آخر صف می‌آیند ===== */
+const rvl=()=>{const A=zAX();return A.rvl==null?60:+A.rvl};
+function rvc(){const A=zAX(),t=todayISO();if(!A.rvc||A.rvc.d!==t)A.rvc={d:t,n:0};return A.rvc}
 const _due=srsDue;
-srsDue=function(){const l=_due(),lim=nl(),now=Date.now();let left=lim?Math.max(0,lim-nlc().n):1e9;
- const f=l.filter(c=>{if(!isNew(c))return true;if(left>0){left--;return true}return false}),rd=[],wt=[];f.forEach(c=>(isWait(c)?wt:rd).push(c));const lk=x=>x.ls>=0||!!x.dt;return rd.filter(lk).concat(rd.filter(x=>!lk(x))).concat(wt)};
+srsDue=function(){const l=_due(),lim=nl(),now=Date.now();let left=lim?Math.max(0,lim-nlc().n):1e9;let rl=rvl()?Math.max(0,rvl()-rvc().n):1e9;
+ const f=l.filter(c=>{if(!isNew(c)){if(c.ls>=0||c.dt)return true;if(rl>0){rl--;return true}return false}if(left>0){left--;return true}return false}),rd=[],wt=[];f.forEach(c=>(isWait(c)?wt:rd).push(c));const lk=x=>x.ls>=0||!!x.dt;return rd.filter(lk).concat(rd.filter(x=>!lk(x))).concat(wt)};
 /* v219: کارتِ نمایش‌داده‌شده «سنجاق» می‌شود تا با گذشتن زمان (کارت‌های یادگیری که وقتشان می‌رسد) وسط «نمایش پاسخ» کارت عوض نشود */
 function cur(){if(st.force){const c=zAX().cards.find(x=>x.id===st.force);if(c&&srsOk(c)){st.cid=c.id;return c}}
  const d=srsDue();if(st.cid){const p=d.find(x=>x.id===st.cid);if(p)return p;st.cid=''}
@@ -77,11 +82,13 @@ const IMGOK=/^(https:\/\/[^\s"'<>]{4,500}|data:image\/(?:png|jpe?g|webp|gif);bas
 const FLAG=['','#ef4444','#f59e0b','#34d399','#60a5fa'];
 function reset(){st.res=null;st.typed='';st.fa=false;st.menu=false}
 const _show=zMA.acd.show;
-zMA.acd.show=function(){const c=cur();st.fa=false;st.menu=false;if(c&&zAX().snd){const s=spellText(c);if(s)speak(s)}return _show.apply(this,arguments)};
-zMA.acd.rate=function(q){const A=zAX(),c=cur();if(!c||!['again','hard','good','easy'].includes(q))return;
- const nw=isNew(c),snap={id:c.id,nw,day:todayISO(),rn0:+A.rn||0,f:{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,ag:c.ag,last:c.last,dt:c.dt||0,ls:c.ls,rn:c.rn,pv:c.pv}};
+zMA.acd.show=function(q,el){if(el&&Date.now()-(st.rt||0)<350)return;const c=cur();st.ts=Date.now();st.fa=false;st.menu=false;if(c&&zAX().snd){const s=spellText(c);if(s)speak(s)}return _show.apply(this,arguments)};
+zMA.acd.rate=function(q,el){const A=zAX(),c=cur();if(!c||!['again','hard','good','easy'].includes(q))return;
+ /* v230: دابل‌تپ/لمس شبح: فقط وقتی جواب دیده شده و ≥۳۵۰ms گذشته، کارت امتیاز می‌گیرد؛ وگرنه کارتِ بعدیِ دیده‌نشده امتیاز می‌خورد */
+ if(el&&(!AR.show||Date.now()-(st.ts||0)<350))return;st.rt=Date.now();
+ const nw=isNew(c),rv=!nw&&!learnOf(c)&&!(c.dt&&c.dt>Date.now()),snap={id:c.id,nw,rv,day:todayISO(),rn0:+A.rn||0,f:{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,ag:c.ag,last:c.last,dt:c.dt||0,ls:c.ls,rn:c.rn,pv:c.pv,cn:c.cn||0}};
  Object.assign(c,srsNext(c,q));A.rn=(+A.rn||0)+1;const t=todayISO();A.rl[t]=(A.rl[t]||0)+1;Object.keys(A.rl).sort().slice(0,-120).forEach(k=>delete A.rl[k]);
- if(nw)nlc().n++;st.undo.push(snap);if(st.undo.length>20)st.undo.shift();st.force='';st.cid='';reset();AR.show=false;zcommit()};
+ if(nw)nlc().n++;if(rv)rvc().n++;st.undo.push(snap);if(st.undo.length>20)st.undo.shift();st.force='';st.cid='';reset();AR.show=false;zcommit()};
 const counts=d=>{let n=0,l=0,r=0;d.forEach(c=>{if(isNew(c))n++;else if(c.ls>=0||c.dt)l++;else r++});return[n,l,r]};
 function bar(d){const k=counts(d),A=zAX(),c=cur(),fl=c&&c.flag?FLAG[c.flag]:'';
  const sx=window.daniRvStatus?window.daniRvStatus():'';
@@ -101,7 +108,7 @@ function wordBack(c){const A=zAX(),fa0=c.fa||c.a,ex=c.ex||[],gate=A.ft&&c.def&&!
  return h+'</div>'}
 acdReview=function(){const A=zAX(),t=todayISO(),d=srsDue(),dn=A.rl[t]||0;
  if(!A.cards.length)return'<div class="c"><h3>'+BH('Review Queue','صف مرور')+'</h3><p>هنوز فلش‌کارتی نداری. هر چیزی که باید «به یاد بماند» را به‌صورت پرسش و پاسخ بنویس تا برنامه در زمان درست یادآوری کند.</p>'+mBtn('acd:tab:cards','ساخت اولین فلش‌کارت','p')+'</div>';
- if(!d.length){const nx=A.cards.filter(srsOk).map(c=>c.due).sort()[0],hid=_due().length-d.length;return'<div class="c"><h3>'+BH('Review Queue','صف مرور')+'</h3><p class="hst ok">امروز چیزی برای مرور نمانده ✓ '+(dn?fa(dn)+' کارت مرور کردی.':'')+'</p>'+(hid>0?'<p class="m">'+fa(hid)+' '+T('کارت جدید به‌خاطر سقف روزانه برای فردا مانده','new cards wait for tomorrow (daily cap)')+'</p>':'')+(nx?'<p class="m">مرور بعدی: '+fmtD(nx)+'</p>':'')+(st.undo.length?'<button class="chip sm" data-a="c2_undo">↩ '+T('برگشت','Undo')+'</button>':'')+ctl()+'</div>'}
+ if(!d.length){const nx=A.cards.filter(srsOk).map(c=>c.due).sort()[0],hid=_due().length-d.length;return'<div class="c"><h3>'+BH('Review Queue','صف مرور')+'</h3><p class="hst ok">امروز چیزی برای مرور نمانده ✓ '+(dn?fa(dn)+' کارت مرور کردی.':'')+'</p>'+(hid>0?'<p class="m">'+fa(hid)+' '+T('کارت به‌خاطر سقف روزانه برای فردا مانده','cards wait for tomorrow (daily cap)')+'</p>':'')+(nx?'<p class="m">مرور بعدی: '+fmtD(nx)+'</p>':'')+(st.undo.length?'<button class="chip sm" data-a="c2_undo">↩ '+T('برگشت','Undo')+'</button>':'')+ctl()+'</div>'}
  if(!d.some(x=>!isWait(x))&&A.la!==false){const w=d[0];st.force=w.id;st.cid=w.id} /* v220: مثل Anki «یادگیری پیش‌رو»: وقتی فقط کارت‌های در حال یادگیری مانده‌اند، منتظر تایمر نمی‌مانیم */
  if(!d.some(x=>!isWait(x))){const mt=Math.max(1,Math.ceil(Math.min(...d.map(x=>(+x.dt||0)-Date.now()))/MIN));
   return'<div class="c"><h3>'+BH('Review Queue','صف مرور')+'</h3>'+bar(d)+'<p class="hst ok">✅ '+T('مرور امروز تمام شد؛ '+fa(d.length)+' کارتِ «دوباره» مانده که بعداً برمی‌گردد (حدود '+fa(mt)+' دقیقه‌ی دیگر).',fa(d.length)+' “Again” card(s) will return later (about '+fa(mt)+' min). Review is done for now.')+'</p><div class="row"><button data-a="c2_go">'+T('همین الان تمامشان کن','Finish them now')+'</button></div>'+(st.undo.length?'<button class="chip sm" data-a="c2_undo">↩ '+T('برگشت','Undo')+'</button>':'')+ctl()+'</div>'}
@@ -120,7 +127,7 @@ acdReview=function(){const A=zAX(),t=todayISO(),d=srsDue(),dn=A.rl[t]||0;
  const sug=spOn&&st.res?(st.res==='ok'?'good':'again'):'';
  h+='<div class="acbtns">'+[['again','دوباره','#ef4444'],['hard','سخت','#f59e0b'],['good','خوب','#34d399'],['easy','آسان','#60a5fa']].map(x=>'<button class="acb" style="--c:'+x[2]+(sug===x[0]?';outline:3px solid '+x[2]:'')+'" data-m="acd:rate:'+x[0]+'">'+T(x[1],{again:'Again',hard:'Hard',good:'Good',easy:'Easy'}[x[0]])+'<small>'+lbl(c,x[0])+'</small></button>').join('')+'</div><p class="m">اصلاً یادت نبود «دوباره»؛ نیمه‌بلد بودی «سخت» بزن. کارت چند کارت بعد برمی‌گردد، نه پشت سر هم؛ اشتباه کردن یعنی کارت دارد کارش را می‌کند.</p></div>';
  return h};
-function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(A.la!==false?'on':'')+'" data-a="c2_la">↻ '+T('کارت‌های یادگیری بدون صبر','Learning cards without waiting')+'</button><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm" data-a="c2_voice">🗣 '+T('صدا و سرعت','Voice & speed')+'</button><button class="chip sm '+(A.lq!==false?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button></div>'}
+function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(A.la!==false?'on':'')+'" data-a="c2_la">↻ '+T('کارت‌های یادگیری بدون صبر','Learning cards without waiting')+'</button><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm" data-a="c2_voice">🗣 '+T('صدا و سرعت','Voice & speed')+'</button><button class="chip sm '+(A.lq!==false?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button><button class="chip sm" data-a="c2_rvl">🔁 '+T('سقف مرور روزانه','Daily review cap')+': '+fa(rvc().n)+'/'+(rvl()||'∞')+' ✎</button></div>'}
 H.c2_onl=()=>{const A=zAX();A.onl=!A.onl;zcommit();render();toast(A.onl?T('صدای آنلاین روشن شد؛ فقط وقتی صدای گوشی کار نکند، خود لغت به سرور گوگل می‌رود','Online voice on: only when the phone voice fails, the word is sent to Google'):T('صدای آنلاین خاموش شد','Online voice off'))};
 H.c2_snd=()=>{const N=DNp();if(N&&N.ttsSettings){N.ttsSettings().catch(()=>N.ttsInstall&&N.ttsInstall().catch(()=>{}));return}
  toast(T('تنظیمات گوشی ← متن به گفتار ← موتور Google یا Samsung را انتخاب و بسته‌ی صوتی انگلیسی را دانلود کن. اگر باز هم کار نکرد «صدای آنلاین» را روشن کن','Phone settings → Text-to-speech → pick Google/Samsung engine and download English voice data. If it still fails, turn on Online voice'),1)};
@@ -146,8 +153,9 @@ H.c2_flag=()=>{const c=cur();if(!c)return;c.flag=((c.flag||0)+1)%FLAG.length;zco
 H.c2_edit=()=>{const c=cur();if(c)zMA.acd.cedit(c.id)};
 H.c2_del=()=>{const c=cur();if(c){st.force='';zMA.acd.cdel(c.id)}};
 H.c2_undo=()=>{const A=zAX(),s=st.undo.pop();if(!s)return;const c=A.cards.find(x=>x.id===s.id);if(!c)return;Object.assign(c,s.f);if(!c.dt)c.dt=0;if(s.rn0!=null)A.rn=s.rn0;
- if(A.rl[s.day])A.rl[s.day]=Math.max(0,A.rl[s.day]-1);if(s.nw&&A.nlc&&A.nlc.d===s.day)A.nlc.n=Math.max(0,A.nlc.n-1);
+ if(A.rl[s.day])A.rl[s.day]=Math.max(0,A.rl[s.day]-1);if(s.nw&&A.nlc&&A.nlc.d===s.day)A.nlc.n=Math.max(0,A.nlc.n-1);if(s.rv&&A.rvc&&A.rvc.d===s.day)A.rvc.n=Math.max(0,A.rvc.n-1);
  st.force=c.id;reset();AR.show=false;zcommit()};
+H.c2_rvl=()=>{const v=prompt(T('حداکثر کارتِ مرور در روز (۰ = بدون سقف). بقیه فردا می‌آیند تا یک‌باره زیاد نشوند:','Max review cards per day (0 = unlimited). The rest wait until tomorrow:'),String(rvl()));if(v===null)return;zAX().rvl=Math.max(0,Math.min(1000,parseInt(v,10)||0));zcommit();try{render()}catch(e){}};
 H.c2_nl=()=>{const v=prompt(T('حداکثر کارت جدید در روز (۰ = بدون سقف):','Max new cards per day (0 = unlimited):'),String(nl()));if(v===null)return;const n=Math.max(0,Math.min(500,parseInt(v,10)||0));zAX().nl=n;zcommit();try{render()}catch(e){}};
 H.c2_chk=()=>{const c=cur(),i=document.getElementById('c2-sp');if(!c||!i)return;const s=spellText(c);st.typed=i.value;st.res=norm(i.value)===norm(s)?'ok':'bad';AR.show=true;if(zAX().snd)speak(s);render()};
 /* فرم کارت: «مثال / تلفظ» + بخش اختیاری «کارت لغت» */
