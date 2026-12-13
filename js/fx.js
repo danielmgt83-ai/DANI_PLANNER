@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.187';
+const VER='2026.11.188';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['👆','در «ساعت‌های من» (نمای شبکه): روی بازه‌ی خالی انگشتت را نگه دار و بکش تا کار تازه با ساعت دقیق ساخته شود.','In My Day (Grid): long-press an empty gap and drag to create a task with exact times.'],
  ['⏳','«ساعت‌های من» تازه شد: عدد درشت ظرفیت آزاد، دایره‌های ثابت‌ها (خواب/کلاس/رفت‌وآمد) با لمس روشن/خاموش، رشته‌ی روز با پیشنهاد برای بازه‌های خالی، صندوق فعالیت‌ها، برگرد (Undo) و کمبود ظرفیت برای پروژه‌ها.','My Day redesigned: big free-capacity number, tap-to-toggle fixed circles, day list with gap suggestions, activity inbox, Undo and a shortage warning for projects.'],
  ['🧰','صفحه‌ی ابزارها حالا مثل صفحه‌ی گوشی است: آیکون‌های بزرگ؛ هر ابزار صفحه‌ی خودش را باز می‌کند و دکمه‌ی برگشت داری.','Tools is now an app-style launcher: big icons, each tool opens its own page with a back button.'],
  ['⏳','ابزار تازه‌ی «ساعت‌های من» (صفحه‌ی ابزارها، زبانه‌ی ⏳): حلقه‌ی ۲۴ ساعته و خط زمانی؛ خواب را بکش یا دقیقه‌ای تایپ کن (مثلاً ۰۹:۴۳)؛ کلاس و رفت‌وآمد را با تیک نشان بده یا پنهان کن؛ ببین چقدر ساعت آزاد داری و بهترین بازه‌ی آزاد کجاست؛ فعالیت یا هدف تازه بچین. هرچه می‌چینی «پیش‌نویس» است تا «اعمال» بزنی؛ بعد در برنامه‌ی همان روز می‌نشیند.','New tool “My Day” (Tools → ⏳): a 24-hour ring and a draggable timeline; set sleep and times to the exact minute (e.g. 09:43); show/hide class & commute; see free time and the best free stretch; place new activities or goals. Everything is a draft until you press Apply, then it lands in that day’s plan.'],
