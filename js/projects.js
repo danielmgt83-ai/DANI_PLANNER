@@ -150,7 +150,7 @@ function projCard(p,v){const s=stats(p,v),ps=parts(p);
      +(subs.length?'<div class="m" style="margin-top:2px">'+subs.map(q=>{const t1=mins(p,s.from,todayISO(),x,q.id);return esc(q.name)+' '+(t1?mm(t1):'—')}).join(' · ')+'</div>':'')+'</div>'});
   h+=hrBlock(p);
   if(!ps.length)h+='<p class="m">'+T('هنوز بخشی نداری؛ «ویرایش» را بزن و بخش اضافه کن.','No parts yet — tap Edit and add one.')+'</p>';
-  h+='<div class="row" style="margin-top:6px"><button class="chip" data-a="pj_ed" data-p="'+esc(p.id)+'">✏️ '+T('ویرایش','Edit')+'</button><button class="chip" data-a="pj_arch" data-p="'+esc(p.id)+'">'+(p.arch?'↩ '+T('بازگردانی','Restore'):'🗄 '+T('بایگانی','Archive'))+'</button></div></div>';return h}
+  h+='<div class="row" style="margin-top:6px"><button class="chip" data-a="pj_ed" data-p="'+esc(p.id)+'">✏️ '+T('ویرایش','Edit')+'</button><button class="chip" data-a="pj_dc">⏳ '+T('در ساعت‌های من','In My Day')+'</button>'+'<button class="chip" data-a="pj_arch" data-p="'+esc(p.id)+'">'+(p.arch?'↩ '+T('بازگردانی','Restore'):'🗄 '+T('بایگانی','Archive'))+'</button></div></div>';return h}
 function pjCards(v,arch){const it=PJ().items.filter(p=>!!p.arch===!!arch);return it.map(p=>projCard(p,v)).join('')}
 PG.pj=function(){const A=PJ(),v=A.v;
   let h='<div class="c">'+daniH('🎓','پروژه‌ها، موعدها و اهداف','Projects, deadlines & goals')+'<p class="m">'+T('پروژه = هدف بزرگ (MBA، ورزش، کار) با بخش‌ها و نوع کار. موعد، بودجه‌ی ساعت، عادت و یادآور اختیاری‌اند؛ ثبت زمان خودکار به پروژه می‌رود.','A project is a big goal (MBA, sport, job) with parts and work types. Deadline, hour budget, habits and reminders are optional; logged time counts automatically.')+'</p>'

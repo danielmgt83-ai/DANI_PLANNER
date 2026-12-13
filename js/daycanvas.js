@@ -115,8 +115,46 @@ function summary(){const st=stats();
 function actions(){const n=DC.items.length+DC.removed.length;
   return'<div class="row dcact"><button class="p" data-a="dc_apply"'+(DC.dirty?'':' disabled')+'>✓ '+T('اعمال روی برنامه‌ی این روز','Apply to this day’s plan')+'</button><button class="chip" data-a="dc_reset"'+(DC.dirty?'':' disabled')+'>'+T('رها کردن پیش‌نویس','Discard draft')+'</button></div>'
   +'<p class="m">'+(DC.dirty?T('پیش‌نویس: هنوز در برنامه ذخیره نشده.','Draft — not saved to the plan yet.'):T('نمای پیش‌نویس؛ تا «اعمال» نزنی برنامه‌ات عوض نمی‌شود.','Draft view; your plan changes only when you press Apply.'))+'</p>'}
+/* ---------- v222: اثر روز روی پروژه‌ها و هدف‌ها ---------- */
+function pjList(){try{return(window.daniProjects&&daniProjects.list?daniProjects.list():[]).filter(p=>!p.arch&&(p.parts||[]).some(x=>actOf(x.a)))}catch(e){return[]}}
+function pjPlanned(p,date){let s=0;DC.items.forEach(it=>{if(!it.actId)return;if((p.parts||[]).some(x=>x.a===it.actId&&(!(x.s&&x.s.length)||!it.subId||x.s.includes(it.subId))))s+=Math.max(0,it.e-it.s)});
+  let lg=0;try{lg=window.daniPjX.mins(p,date,date)}catch(e){}return{pl:s,add:date>=todayISO()?Math.max(0,s-lg):0,lg}}
+function pjNeed(p){const X=window.daniPjX;let n=0;try{const st=X.stats(p,'d');if(st.bud&&st.left>0)n=st.perDay}catch(e){}
+  if(!n){n=+p.pd?+p.pd*60:0;if(!n)try{n=X.paceW(p)/(+p.dpw||7)}catch(e){}}return Math.round(n||0)}
+function pjRows(){const X=window.daniPjX,t=todayISO();if(!X)return[];
+  return pjList().map(p=>{const st=X.stats(p,'d'),w=X.stats(p,'w'),m=X.stats(p,'m'),pp=pjPlanned(p,DC.date),nd=pjNeed(p);
+    const wd=w.done+pp.add,md=m.done+pp.add;let fin=null;
+    if(st.bud&&st.left>0&&st.rem>0&&pp.pl>0){const days=Math.ceil(st.rem/pp.pl);fin={days,margin:st.left-days,date:addD(t,days-1)}}
+    const lvl=nd<=0?'':pp.pl<=0?'bad':pp.pl<nd*.5?'low':pp.pl<nd*.95?'mid':'ok';
+    return{p,st,w,m,wd,md,pl:pp.pl,nd,fin,lvl}}).filter(r=>r.nd>0||r.st.bud)}
+function pjCard(){const rows=pjRows();if(!rows.length)return'';
+  const neg=rows.filter(r=>r.lvl==='bad'||r.lvl==='low'),open=!!CF().pjo;
+  const col={ok:'#10b981',mid:'#f59e0b',low:'#f97316',bad:'#ef4444','':'#94a3b8'};
+  let h='<div class="c dcpj"><div class="row"><b style="flex:1">🎯 '+T('اثر این روز روی پروژه‌ها','This day’s effect on projects')+'</b>'
+   +(neg.length?'<span class="m" style="color:#ef4444">'+T(fa(neg.length)+' مورد نادیده','neglected: '+neg.length)+'</span>':'<span class="m" style="color:#059669">✓</span>')
+   +'<button class="chip sm" data-a="dc_pjo">'+(open?'▴':'▾')+'</button></div>';
+  if(!open){h+='<p class="m">'+(neg.length?T('نادیده: ','Neglected: ')+neg.slice(0,3).map(r=>E(r.p.name)).join('، '):T('همه‌ی پروژه‌ها در این روز سهم دارند.','Every project gets a share this day.'))+'</p></div>';return h}
+  rows.forEach(r=>{const c=col[r.lvl],pc=r.nd?Math.min(100,Math.round(r.pl/r.nd*100)):0;
+    h+='<div class="dcpr"><div class="row"><b style="flex:1;min-width:0" dir="auto">'+E(r.p.name)+'</b><span class="m" style="color:'+c+'">'+E(mmm(r.pl))+(r.nd?' / '+E(mmm(r.nd)):'')+'</span></div>'
+     +'<div class="bar thin"><i style="width:'+pc+'%;background:'+c+'"></i></div>';
+    const bits=[];
+    if(r.w.tgt>0)bits.push(T('هفته ','Week ')+E(mmm(r.wd))+'/'+E(mmm(r.w.tgt)));
+    if(r.m.tgt>0)bits.push(T('ماه ','Month ')+E(mmm(r.md))+'/'+E(mmm(r.m.tgt)));
+    if(r.st.bud)bits.push(T('کل ','Total ')+E(mmm(r.st.spent))+'/'+E(mmm(r.st.bud)));
+    if(bits.length)h+='<div class="m">'+bits.join(' · ')+'</div>';
+    if(r.fin)h+='<div class="m">'+T('اگر هر روز مثل این روز باشد: تمام شدن تا ','At this pace every day: done by ')+'<b>'+E(fmtDL?fmtDL(r.fin.date):r.fin.date)+'</b> — '+(r.fin.margin>=0?'<span style="color:#059669">'+T(fa(r.fin.margin)+' روز زودتر از موعد',r.fin.margin+' d before the deadline')+'</span>':'<span style="color:#ef4444">'+T(fa(-r.fin.margin)+' روز دیرتر از موعد',(-r.fin.margin)+' d after the deadline')+'</span>')+'</div>';
+    else if(r.st.bud&&r.st.left>0&&r.st.rem>0&&!r.pl)h+='<div class="m" style="color:#ef4444">'+T('امروز چیزی برایش نچیده‌ای؛ موعد دارد ('+fa(r.st.left)+' روز مانده).','Nothing planned; it has a deadline ('+r.st.left+' d left).')+'</div>';
+    if(r.lvl==='bad'||r.lvl==='low'||r.lvl==='mid'){const add=Math.max(15,Math.ceil((r.nd-r.pl)/5)*5);h+='<div class="row"><button class="chip sm" data-a="dc_pjadd" data-p="'+E(r.p.id)+'" data-m="'+add+'">＋ '+T('بچین ','Add ')+E(mmm(add))+'</button></div>'}
+    h+='</div>'});
+  h+='<p class="m">'+T('پروژه از روی فعالیتِ هر بخشش وصل است؛ هر چه اینجا بچینی و «اعمال» بزنی در برنامه‌ی روز و آهنگ پروژه دیده می‌شود. فقط مشاهده هم می‌شود.','A project is linked through each part’s activity; what you place here and Apply shows in the day plan and project pace. You can also just look.')+'</p></div>';
+  return h}
+H.dc_pjo=()=>{CF().pjo=CF().pjo?0:1;save();render()};
+H.dc_pjadd=e=>{const p=pjList().find(x=>x.id===e.dataset.p);if(!p)return;const part=(p.parts||[]).find(x=>actOf(x.a));if(!part)return;const m=clampM(+e.dataset.m||60,5,600),f=slotFor(m);
+  DC.add={act:part.a,nm:'',s:f==null?9*60:f,m};render();try{const c=document.querySelector('.dcadd');c&&c.scrollIntoView({block:'nearest'})}catch(x){}};
+window.daniDayCanvasGo=function(d){try{load(d||todayISO());page='tools';db.set.tls=db.set.tls&&typeof db.set.tls==='object'?db.set.tls:{};db.set.tls.tab='dc';CF().pjo=1;render();window.scrollTo(0,0)}catch(e){console.error('dc go',e)}};
+H.pj_dc=()=>window.daniDayCanvasGo(todayISO());
 function html(){if(!DC.date)load(todayISO());
-  return'<div class="c dcwrap">'+head()+dateBar()+viewBar()+(CF().view==='ring'?ring():line())+summary()+'</div>'+fixedCard()+editor()+trayCard()+addCard()+actions()}
+  return'<div class="c dcwrap">'+head()+dateBar()+viewBar()+(CF().view==='ring'?ring():line())+summary()+'</div>'+pjCard()+fixedCard()+editor()+trayCard()+addCard()+actions()}
 /* ---------- رویدادها ---------- */
 const dirty=()=>{DC.dirty=true};
 H.dc_d=e=>{const n=e.dataset.n,t=todayISO();let d=DC.date;if(n==='tm')d=addD(t,1);else if(n==='0')d=t;else d=addD(DC.date,+n);
@@ -178,7 +216,7 @@ document.addEventListener('pointermove',e=>{const D=DC.drag;if(!D)return;const d
 function endDrag(){const D=DC.drag;if(!D)return;DC.drag=null;if(D.moved){DC.jd=1;setTimeout(()=>{DC.jd=0},120);if(D.sleep)save();setTimeout(()=>render(),0)}}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 /* ---------- ظاهر ---------- */
-try{const st=document.createElement('style');st.textContent='.dcwrap .row{margin:6px 0;align-items:center}.dcdate .chip{min-width:34px}.dctl{height:430px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;border-radius:12px;background:rgba(127,127,127,.07);-webkit-overflow-scrolling:touch}.dcin{position:relative;margin:0 40px 0 6px}.dcl{position:absolute;right:0;left:0;border-top:1px dashed rgba(127,127,127,.25)}.dch{position:absolute;right:-38px;width:34px;font-size:10px;opacity:.55;text-align:left;direction:ltr}.dcb{position:absolute;right:4px;left:4px;border-radius:10px;padding:3px 9px;font-size:12px;color:#fff;box-sizing:border-box;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;cursor:pointer}.dcb small{opacity:.85;font-size:10.5px;direction:ltr;white-space:nowrap}.dcbz{opacity:.75;pointer-events:none}.dcfree{border:1.5px dashed rgba(127,127,127,.45);color:inherit;opacity:.75;align-items:center;justify-content:center;background:transparent!important}.dcsel{outline:3px solid #111;outline-offset:1px;touch-action:none;z-index:3}.dcbad{box-shadow:inset 0 0 0 2px #ef4444}.dcg{position:absolute;left:50%;width:34px;height:6px;margin-left:-17px;background:rgba(255,255,255,.85);border-radius:9px;touch-action:none}.dcg1{top:2px}.dcg2{bottom:2px}.dcnow{position:absolute;right:-6px;left:-6px;border-top:2px solid #ef4444;z-index:4;pointer-events:none}.dcsum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;margin-top:8px}.dcp{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:3px}.dcfr{border:1px dashed #94a3b8;background:rgba(127,127,127,.15)}.dced .dcti{width:92px}.dcnud{gap:4px;flex-wrap:nowrap}.dcnud .chip{padding:4px 2px;min-width:0;flex:1 1 0;text-align:center;font-size:12.5px;white-space:nowrap}.dcnud .chip.on{flex:1.5 1 0}.dcdate{flex-wrap:nowrap;gap:5px}.dcdate .chip{padding:4px 9px}.dcn{font-variant-numeric:tabular-nums}.dcck{cursor:pointer}.dcact button[disabled]{opacity:.45}.dchint{margin:8px 2px}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='.dcwrap .row{margin:6px 0;align-items:center}.dcdate .chip{min-width:34px}.dctl{height:430px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;border-radius:12px;background:rgba(127,127,127,.07);-webkit-overflow-scrolling:touch}.dcin{position:relative;margin:0 40px 0 6px}.dcl{position:absolute;right:0;left:0;border-top:1px dashed rgba(127,127,127,.25)}.dch{position:absolute;right:-38px;width:34px;font-size:10px;opacity:.55;text-align:left;direction:ltr}.dcb{position:absolute;right:4px;left:4px;border-radius:10px;padding:3px 9px;font-size:12px;color:#fff;box-sizing:border-box;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;cursor:pointer}.dcb small{opacity:.85;font-size:10.5px;direction:ltr;white-space:nowrap}.dcbz{opacity:.75;pointer-events:none}.dcfree{border:1.5px dashed rgba(127,127,127,.45);color:inherit;opacity:.75;align-items:center;justify-content:center;background:transparent!important}.dcsel{outline:3px solid #111;outline-offset:1px;touch-action:none;z-index:3}.dcbad{box-shadow:inset 0 0 0 2px #ef4444}.dcg{position:absolute;left:50%;width:34px;height:6px;margin-left:-17px;background:rgba(255,255,255,.85);border-radius:9px;touch-action:none}.dcg1{top:2px}.dcg2{bottom:2px}.dcnow{position:absolute;right:-6px;left:-6px;border-top:2px solid #ef4444;z-index:4;pointer-events:none}.dcsum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;margin-top:8px}.dcp{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:3px}.dcfr{border:1px dashed #94a3b8;background:rgba(127,127,127,.15)}.dced .dcti{width:92px}.dcnud{gap:4px;flex-wrap:nowrap}.dcnud .chip{padding:4px 2px;min-width:0;flex:1 1 0;text-align:center;font-size:12.5px;white-space:nowrap}.dcnud .chip.on{flex:1.5 1 0}.dcdate{flex-wrap:nowrap;gap:5px}.dcdate .chip{padding:4px 9px}.dcn{font-variant-numeric:tabular-nums}.dcck{cursor:pointer}.dcact button[disabled]{opacity:.45}.dchint{margin:8px 2px}.dcpr{padding:6px 0;border-top:1px solid rgba(127,127,127,.18)}.dcpr .row{margin:3px 0}.dcpj .bar{height:6px}';document.head.appendChild(st)}catch(e){}
 window.daniDayCanvas={html,load:d=>{load(d);},firstScroll,state:()=>DC,stats};
 /* بعد از هر رندر: مکان اولیه‌ی اسکرول خط زمانی */
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const el=document.getElementById('dctl');if(el){if(DC._sc!=null&&!el._set){el._set=1;el.scrollTop=DC._sc;el.addEventListener('scroll',()=>{DC._sc=el.scrollTop},{passive:true})}else firstScroll()}}catch(e){}return r}}

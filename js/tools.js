@@ -7,14 +7,21 @@
 (function(){'use strict';
 const T=window.daniT||function(a){return a};
 const say=(m,b)=>{try{toast(m,b)}catch(e){}};
-const S=()=>{const s=db.set;if(!s.tls||typeof s.tls!=='object')s.tls={};const o=s.tls;if(!['cp','ei','two','dc'].includes(o.tab))o.tab='cp';if(!Array.isArray(o.ei))o.ei=[];if(!Array.isArray(o.two))o.two=[];return o};
+const S=()=>{const s=db.set;if(!s.tls||typeof s.tls!=='object')s.tls={};const o=s.tls;if(!['home','cp','ei','two','dc'].includes(o.tab))o.tab='home';if(!Array.isArray(o.ei))o.ei=[];if(!Array.isArray(o.two))o.two=[];return o};
 const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=[null,['🔥',T('همین حالا','Do now'),T('فوری + مهم','Urgent + important')],['📌',T('برنامه‌ریزی','Schedule'),T('مهم، غیرفوری','Important, not urgent')],['🤝',T('واگذار / کوتاه','Delegate / quick'),T('فوری، کم‌اهمیت','Urgent, less important')],['🗑',T('حذف','Drop'),T('نه فوری، نه مهم','Neither')]];
 const TL={sel:'',addq:2,imp:0,tm:null,iv:0};
 const MAXI=120;
 /* ---------- نمایش ---------- */
-const tabs=()=>{const o=S();return'<div class="row tltabs">'+[['cp','🧭',T('مسیر روشن','Clear Path')],['ei','🔲',T('آیزنهاور','Eisenhower')],['two','⚡',T('قانون ۲ دقیقه','2-minute rule')],['dc','⏳',T('ساعت‌های من','My Day')]].map(x=>'<button class="chip '+(o.tab===x[0]?'on':'')+'" data-a="tl_tab" data-k="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</div>'};
-function eiHTML(){const o=S(),L=o.ei;
+const TOOLS=[['dc','⏳','#6366f1','My Day','ساعت‌های من'],['cp','🧭','#10b981','Clear Path','مسیر روشن'],['ei','🔲','#f59e0b','Eisenhower','ماتریس اولویت'],['two','⚡','#3b82f6','2-minute rule','قانون ۲ دقیقه']];
+function toolStat(k){try{if(k==='dc'){const D=window.daniDayCanvas;if(D&&D.state().date){const f=D.stats().free;return T('آزاد ','Free ')+fa(Math.floor(f/60))+':'+fa(String(f%60).padStart(2,'0'))}return T('۲۴ ساعتت را بچین','Lay out your 24 h')}
+  if(k==='ei'){const n=S().ei.filter(x=>!x.done&&x.q===1).length;return n?T(fa(n)+' کار فوری',n+' urgent'):T('کار فوری نداری','Nothing urgent')}
+  if(k==='two'){const n=S().two.filter(x=>!x.done).length;return n?T(fa(n)+' مورد باز',n+' open'):T('خالی','Empty')}
+  if(k==='cp')return T('نگهبان مسیر','Path guardian')}catch(e){}return''}
+const tabs=()=>{const o=S();
+ if(o.tab==='home')return'<div class="c tlhd">'+daniH('🧰','ابزارها','Tools')+'<p class="m">'+T('یک ابزار را لمس کن؛ صفحه‌ی خودش باز می‌شود.','Tap a tool to open its own page.')+'</p></div><div class="tlgrid">'+TOOLS.map(t=>'<button class="tltile" data-a="tl_tab" data-k="'+t[0]+'"><span class="tlico" style="background:'+t[2]+'">'+t[1]+'</span><b>'+t[3]+'</b><span class="m">'+t[4]+'</span><span class="tlst">'+E(toolStat(t[0]))+'</span></button>').join('')+'</div>';
+ const t=TOOLS.find(x=>x[0]===o.tab)||TOOLS[0];
+ return'<div class="row tlbar"><button class="tlbk" data-a="tl_tab" data-k="home" aria-label="'+E(T('برگشت','Back'))+'">'+(T('›','‹'))+'</button><span class="tlico sm" style="background:'+t[2]+'">'+t[1]+'</span><b>'+t[3]+'</b> <span class="m">/ '+t[4]+'</span></div>'};function eiHTML(){const o=S(),L=o.ei;
  let h='<div class="c">'+daniH('🔲','ماتریس آیزنهاور','Eisenhower matrix')+'<p class="m">'+T('کارها را بر اساس «فوری» و «مهم» در چهار خانه بچین. اول خانه‌ی 🔥، بعد برنامه‌ریزی 📌.','Sort tasks by “urgent” and “important”. Start with 🔥, then schedule 📌.')+'</p><div class="tlq">';
  for(let q=1;q<=4;q++){const it=L.filter(x=>x.q===q);
   h+='<div class="tlc tlq'+q+'"><b>'+Q[q][0]+' '+Q[q][1]+'</b><span class="m">'+Q[q][2]+'</span>'+(it.length?it.map(x=>'<button class="chip tlit '+(x.done?'tldn':'')+(TL.sel===x.id?' on':'')+'" data-a="tl_sel" data-id="'+x.id+'" dir="auto">'+E(x.t)+'</button>').join(''):'<span class="m tlempty">—</span>')+'</div>'}
@@ -40,6 +47,7 @@ function tick(){const el=document.getElementById('tl-cd');if(!TL.tm){clearInterv
  if(el)el.textContent=cd()}
 PG.tools=function(){const o=S();
  let h=tabs();
+ if(o.tab==='home')return h;
  if(o.tab==='cp'){try{h+=window.daniClearPath?window.daniClearPath.card():''}catch(e){console.error('tools cp',e)}}
  else if(o.tab==='ei')h+=eiHTML();else if(o.tab==='dc'){try{h+=window.daniDayCanvas?window.daniDayCanvas.html():''}catch(e){console.error('tools dc',e)}}else h+=twoHTML();
  return h};
@@ -69,5 +77,5 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 try{BI_NAV.tools=['Tools','ابزارها'];EXT_PAGES.add('tools');ICONS.tools='<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'}catch(e){console.error('tools reg',e)}
 {const _s=syncNav;syncNav=function(){_s.apply(this,arguments);try{if(NAV.some(n=>n[0]==='tools'))return;let i=NAV.findIndex(n=>n[0]==='plan2');if(i<0)i=NAV.findIndex(n=>n[0]==='pj');if(i<0)i=NAV.findIndex(n=>n[0]==='set')-1;NAV.splice(i+1<=0?NAV.length:i+1,0,['tools','ابزارها'])}catch(e){console.error('toolsNav',e)}}}
 try{window.DANI_SECS.wp=[()=>'<div class="row tldoor"><button class="chip" data-a="go" data-p="tools">🧰 '+T('ابزارها: مسیر روشن · آیزنهاور · ۲ دقیقه','Tools: Clear Path · Eisenhower · 2-min')+'</button></div>',T('میان‌بر ابزارها','Tools shortcut')]}catch(e){console.error('tools door',e)}
-try{const st=document.createElement('style');st.textContent='.tltabs{flex-wrap:wrap;gap:6px;margin:0 0 10px}.tlq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tlc{border-radius:14px;padding:10px;min-height:110px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(127,127,127,.12)}.tlc>b{font-size:13.5px}.tlq1{background:rgba(239,68,68,.16)}.tlq2{background:rgba(59,130,246,.16)}.tlq3{background:rgba(245,158,11,.16)}.tlq4{background:rgba(148,163,184,.16)}.tlit{max-width:100%;text-align:start;font-size:12.5px}.tldn{text-decoration:line-through;opacity:.55}.tlsel{border:1px dashed currentColor;border-radius:12px;padding:8px;margin:6px 0}.tladd{margin-top:8px}.tltw{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.tlcd{font-size:18px;min-width:54px}.tlempty{opacity:.5}.tldoor{margin:6px 0}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='.tlgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.tltile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;min-height:150px;padding:16px 14px;border-radius:22px;border:0;background:var(--card,rgba(127,127,127,.12));box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;color:inherit;font:inherit}.tltile b{margin-top:auto;font-size:15px}.tlico{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:27px;color:#fff}.tlico.sm{width:30px;height:30px;border-radius:10px;font-size:16px}.tlst{font-size:12px;color:#059669;margin-top:2px}.tlbar{align-items:center;gap:8px;margin:0 0 10px}.tlbk{width:36px;height:36px;border-radius:12px;border:0;font-size:22px;line-height:1;background:rgba(127,127,127,.15);color:inherit;cursor:pointer}.tltabs{flex-wrap:wrap;gap:6px;margin:0 0 10px}.tlq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tlc{border-radius:14px;padding:10px;min-height:110px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(127,127,127,.12)}.tlc>b{font-size:13.5px}.tlq1{background:rgba(239,68,68,.16)}.tlq2{background:rgba(59,130,246,.16)}.tlq3{background:rgba(245,158,11,.16)}.tlq4{background:rgba(148,163,184,.16)}.tlit{max-width:100%;text-align:start;font-size:12.5px}.tldn{text-decoration:line-through;opacity:.55}.tlsel{border:1px dashed currentColor;border-radius:12px;padding:8px;margin:6px 0}.tladd{margin-top:8px}.tltw{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.tlcd{font-size:18px;min-width:54px}.tlempty{opacity:.5}.tldoor{margin:6px 0}';document.head.appendChild(st)}catch(e){}
 })();
