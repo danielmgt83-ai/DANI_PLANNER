@@ -761,7 +761,7 @@ await test('v169: مرور فلش‌کارت — قدم‌های یادگیری 
  o.goNow=(()=>{H.c2_go();return !!(C.cur()&&C.cur().id==='z1')})();
  /* کارت قدیمی فراموش‌شده: فاصله ۴۰٪، نه ۱ روز */
  A.cards=[mk('m1',{ivl:30,reps:5,ease:2.5})];A.rn=0;zMA.acd.rate('again');const m=A.cards[0];o.lapse=m.lap===1&&m.pv===12&&m.ls===0&&m.ease<2.5;
- for(let k=0;k<2;k++){m.rn=0;m.dt=0;zMA.acd.rate('good')}
+ for(let k=0;k<3;k++){m.rn=0;m.dt=0;zMA.acd.rate('good')}
  o.regrad=m.ls===-1&&m.ivl===12&&m.reps>=2&&!m.dt;
  /* آسان روی کارت تازه: فارغ‌التحصیل */
  A.cards=[mk('e1')];zMA.acd.rate('easy');o.easy=A.cards[0].ivl===3&&A.cards[0].ls===-1;
@@ -1402,6 +1402,33 @@ await test('v229: پرتکرارها، خواب، افسانه‌ی حلقه',as
   o.twice=daniDayCanvas.state().items.length===n0+2&&!!document.querySelector('[data-a=dc_fq]');
   o.leg=!!document.querySelector('.dcrl .dclg');
   H.dc_sld({dataset:{h:'8'}});await w(100);const c=db.set.dc.sl;o.sl=((tm(c.e)-tm(c.s))%1440+1440)%1440===480;
+  return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v230: فلش‌کارت پشت‌سرهم، جلو و پشت یکی',async pg=>{await pg.waitForTimeout(3500);
+ const r=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={bad:0,n:0};
+  const A=zAX();A.cards=[];for(let i=1;i<=9;i++)A.cards.push({id:'t'+i,fid:'t'+i,deck:'D',q:'word'+i,a:'mean'+i,ease:2.5,ivl:0,reps:0,lap:0,due:todayISO()});
+  A.nl=50;A.nlc={d:todayISO(),n:0};A.rl=A.rl||{};zMS.acd=zMS.acd||{};zMS.acd.tab='review';page='acd';try{render()}catch(e){}
+  const clk=sel=>{const b=document.querySelector(sel);if(b)b.click();return !!b};
+  const chk=()=>{const f=(document.querySelector('.acq,.c2w')||{}).textContent||'',b=(document.querySelector('.aca')||{}).textContent||'';if(!b)return;o.n++;const i=(f.match(/word(\d+)/)||[])[1],j=(b.match(/mean(\d+)/)||[])[1];if(i&&j&&i!==j)o.bad++};
+  const R=['good','again','good','easy','hard','good','again','good','good','easy','again','good'];
+  o.dbl=0;for(let k=0;k<14;k++){if(!document.querySelector('.acshow')&&!document.querySelector('.acb'))break;
+   if(document.querySelector('.acshow')){clk('.acshow');await w(400)}
+   chk();const q=R[k%R.length],r0=+A.rn||0;clk('[data-m="acd:rate:'+q+'"]');
+   clk('.acshow');clk('[data-m="acd:rate:good"]');clk('[data-m="acd:rate:good"]'); /* دابل/تریپل‌تپ */
+   if((+A.rn||0)-r0!==1)o.dbl++;await w(380)}
+  const cnt=A.cards.filter(c=>c.reps>0||c.ls>=0||c.dt).length;o.seen=cnt;return o});
+ console.log(JSON.stringify(r));if(r.bad||r.dbl)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v230: دوباره‌خورده سه بار تأیید + سقف مرور',async pg=>{await pg.waitForTimeout(3500);
+ const r=await pg.evaluate(async()=>{const o={};const A=zAX(),t=todayISO();
+  const mk=(id,x)=>Object.assign({id,fid:id,deck:'D',q:'a'+id,a:'b',ease:2.5,ivl:10,reps:3,lap:0,due:t,last:addD(t,-10)},x||{});
+  A.cards=[mk('c1')];A.rl=A.rl||{};
+  const R=q=>{const c=A.cards[0];Object.assign(c,srsNext(c,q))};
+  R('again');o.l0=A.cards[0].ls>=0&&A.cards[0].cn===3;
+  R('good');o.l1=A.cards[0].ls>=0&&A.cards[0].cn===2;
+  R('good');o.l2=A.cards[0].ls>=0&&A.cards[0].cn===1;
+  R('good');o.l3=!(A.cards[0].ls>=0)&&A.cards[0].cn===0&&A.cards[0].due>t;
+  A.cards=[];for(let i=0;i<8;i++)A.cards.push(mk('d'+i));A.nl=20;A.rvl=3;A.rvc={d:t,n:0};
+  o.cap=srsDue().length===3;A.rvl=0;o.nocap=srsDue().length===8;
   return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
