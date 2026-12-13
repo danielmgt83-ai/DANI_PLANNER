@@ -42,7 +42,7 @@ const learnOf=c=>(c.ls>=0)||(!c.ivl&&!c.reps&&!isNew(c));
 srsNext=function(c,q){const t=todayISO(),now=Date.now(),R=(+zAX().rn||0)+1;
  let ease=+c.ease||2.5,ivl=+c.ivl||0,reps=+c.reps||0,lap=+c.lap||0,ag=c.ag||'',ls=-1,pv=+c.pv||0,dt=0,rn=0,cn=+c.cn||0;
  const nw=isNew(c),ln=learnOf(c),s0=(c.ls>=0)?+c.ls:0;
- const quick=zAX().lq!==false;
+ const quick=zAX().lq===true; /* v233: پیش‌فرض «تکرار کامل»: «خوب» یک بار دیگر هم می‌آید */
  /* v187: مرور دوباره‌ی همان روز، فاصله را بالا نمی‌برد (فقط «دوباره» اثر دارد) */
  if(!nw&&!ln&&c.last===t&&reps>0&&q!=='again')return{ease:c.ease,ivl:c.ivl,reps:c.reps,lap:c.lap,due:c.due,dt:0,ag:c.ag||'',last:t,ls:-1,rn:0,pv:+c.pv||0,cn:0};
  const wait=x=>{ls=x;rn=R+STEP[x];dt=now+STEPM[x]*MIN;ag=t};
@@ -56,7 +56,7 @@ srsNext=function(c,q){const t=todayISO(),now=Date.now(),R=(+zAX().rn||0)+1;
   else if(q==='good'){if(!quick&&(nw||s0<1)&&!cn)wait(1);else{cn=0;ivl=rl?Math.max(1,pv):1;reps=Math.max(reps,rl?2:1);pv=0}}
   else{cn=0;ivl=rl?Math.max(2,Math.round(pv*1.3)):3;reps=Math.max(reps,rl?2:1);pv=0}}
  else if(q==='again'){lap++;ease=Math.max(1.3,ease-.2);pv=Math.max(1,Math.round(ivl*.4));ivl=pv;cn=CONF;wait(0)}
- else if(q==='hard'){ivl=Math.max(ivl+1,Math.round(ivl*1.2));ease=Math.max(1.3,ease-.15);reps++}
+ else if(q==='hard'){ivl=Math.max(ivl+1,Math.round(ivl*1.2));ease=Math.max(1.3,ease-.15);reps++;pv=ivl;cn=2;wait(0)}
  else if(q==='good'){ivl=good();reps++}
  else{const g=good();ivl=reps===0?3:Math.max(g+1,Math.round(Math.max(ivl,1)*ease*1.3));ease+=.15;reps++}
  ivl=Math.min(3650,ivl);return{ease:+ease.toFixed(2),ivl,reps,lap,due:ls>=0?t:addD(t,ivl),dt,ag,last:t,ls,rn,pv,cn:ls>=0?cn:0}};
@@ -127,7 +127,7 @@ acdReview=function(){const A=zAX(),t=todayISO(),d=srsDue(),dn=A.rl[t]||0;
  const sug=spOn&&st.res?(st.res==='ok'?'good':'again'):'';
  h+='<div class="acbtns">'+[['again','دوباره','#ef4444'],['hard','سخت','#f59e0b'],['good','خوب','#34d399'],['easy','آسان','#60a5fa']].map(x=>'<button class="acb" style="--c:'+x[2]+(sug===x[0]?';outline:3px solid '+x[2]:'')+'" data-m="acd:rate:'+x[0]+'">'+T(x[1],{again:'Again',hard:'Hard',good:'Good',easy:'Easy'}[x[0]])+'<small>'+lbl(c,x[0])+'</small></button>').join('')+'</div><p class="m">اصلاً یادت نبود «دوباره»؛ نیمه‌بلد بودی «سخت» بزن. کارت چند کارت بعد برمی‌گردد، نه پشت سر هم؛ اشتباه کردن یعنی کارت دارد کارش را می‌کند.</p></div>';
  return h};
-function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(A.la!==false?'on':'')+'" data-a="c2_la">↻ '+T('کارت‌های یادگیری بدون صبر','Learning cards without waiting')+'</button><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm" data-a="c2_voice">🗣 '+T('صدا و سرعت','Voice & speed')+'</button><button class="chip sm '+(A.lq!==false?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button><button class="chip sm" data-a="c2_rvl">🔁 '+T('سقف مرور روزانه','Daily review cap')+': '+fa(rvc().n)+'/'+(rvl()||'∞')+' ✎</button></div>'}
+function ctl(){const A=zAX();return'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(A.la!==false?'on':'')+'" data-a="c2_la">↻ '+T('کارت‌های یادگیری بدون صبر','Learning cards without waiting')+'</button><button class="chip sm '+(st.spell?'on':'')+'" data-a="c2_spell">✍ '+T('حالت املا','Spelling mode')+'</button><button class="chip sm '+(A.snd?'on':'')+'" data-a="c2_snd">🔊 '+T('خواندن خودکار پاسخ','Auto-speak answer')+'</button><button class="chip sm" data-a="c2_voice">🗣 '+T('صدا و سرعت','Voice & speed')+'</button><button class="chip sm '+(A.lq===true?'on':'')+'" data-a="c2_lq">⚡ '+T('تکرار کمتر (کارت «خوب» دیگر برنمی‌گردد)','Fewer repeats (a “Good” card does not come back)')+'</button><button class="chip sm" data-a="c2_nl">🆕 '+T('کارت جدید امروز','New today')+': '+fa(nlc().n)+'/'+(nl()||'∞')+' ✎</button><button class="chip sm" data-a="c2_rvl">🔁 '+T('سقف مرور روزانه','Daily review cap')+': '+fa(rvc().n)+'/'+(rvl()||'∞')+' ✎</button></div>'}
 H.c2_onl=()=>{const A=zAX();A.onl=!A.onl;zcommit();render();toast(A.onl?T('صدای آنلاین روشن شد؛ فقط وقتی صدای گوشی کار نکند، خود لغت به سرور گوگل می‌رود','Online voice on: only when the phone voice fails, the word is sent to Google'):T('صدای آنلاین خاموش شد','Online voice off'))};
 H.c2_snd=()=>{const N=DNp();if(N&&N.ttsSettings){N.ttsSettings().catch(()=>N.ttsInstall&&N.ttsInstall().catch(()=>{}));return}
  toast(T('تنظیمات گوشی ← متن به گفتار ← موتور Google یا Samsung را انتخاب و بسته‌ی صوتی انگلیسی را دانلود کن. اگر باز هم کار نکرد «صدای آنلاین» را روشن کن','Phone settings → Text-to-speech → pick Google/Samsung engine and download English voice data. If it still fails, turn on Online voice'),1)};
@@ -145,7 +145,7 @@ H.c2_say=e=>speak(e.dataset.t,!!e.dataset.s);
 H.c2_la=()=>{const A=zAX();A.la=A.la===false;zcommit();render()};
 H.c2_spell=()=>{st.spell=!st.spell;st.res=null;AR.show=false;render()};
 H.c2_snd=()=>{const A=zAX();A.snd=!A.snd;zcommit()};
-H.c2_lq=()=>{const A=zAX();A.lq=A.lq===false;zcommit();render()};
+H.c2_lq=()=>{const A=zAX();A.lq=A.lq!==true;zcommit();render()};
 H.c2_ft=()=>{const A=zAX();A.ft=!A.ft;st.fa=false;zcommit()};
 H.c2_fa=()=>{st.fa=true;render()};
 H.c2_menu=()=>{st.menu=!st.menu;render()};

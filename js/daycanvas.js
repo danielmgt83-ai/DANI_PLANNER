@@ -21,7 +21,7 @@ const tf=m=>{m=((Math.round(m)%1440)+1440)%1440;return fa(String(Math.floor(m/60
 const tHM=m=>{m=clampM(Math.round(m),0,1440);if(m>=1440)m=1439;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const actOf=id=>{try{return act(id)}catch(e){return null}};
 const COL=['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ec4899','#14b8a6','#ef4444','#84cc16'];
-const colOf=it=>{const a=it.actId&&actOf(it.actId);if(a&&a.color)return a.color;let h=0;String(it.nm||it.id).split('').forEach(c=>h=(h*31+c.charCodeAt(0))%997);return COL[h%COL.length]};
+const colOf=it=>{/* v233: هر فعالیتِ روز رنگ جدا (زاویه‌ی طلایی)، تا ۱۴ فعالیت هم قابل‌تشخیص باشند */let i=DC.items.findIndex(x=>x.id===it.id);if(i<0){const j=DC.tray.findIndex(x=>x.id===it.id);i=j<0?-1:DC.items.length+j}if(i<0){const a=it.actId&&actOf(it.actId);if(a&&a.color)return a.color;let h=0;String(it.nm||it.id).split('').forEach(c=>h=(h*31+c.charCodeAt(0))%997);return COL[h%COL.length]}return'hsl('+Math.round((i*137.508+200)%360)+','+(62+(i%2)*14)+'%,'+(46+(i%3)*5)+'%)'};
 const nameOf=it=>{const a=it.actId&&actOf(it.actId);return a?a.name:(it.nm||'—')};
 const isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||'');
 /* ---------- بارگیری پیش‌نویس از برنامه‌ی روز ---------- */

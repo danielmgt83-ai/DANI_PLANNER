@@ -20,7 +20,7 @@ const noLesson=c=>{if(!c.lid)return true;const C=CRs();return !!(C&&C.loaded&&!C
 const parked=c=>!c.keep&&!!(c.cid||c.lid)&&noLesson(c)&&!(c.reps>0||c.last);
 /* v209: مرور روزانه = «لغت‌های من» (کارت‌های دستی/بدون درس) + کارت‌های درس/دوره‌ای که خودت 🔔 زده‌ای؛ بقیه‌ی کارت‌های درس فقط داخل همان درس مرور می‌شوند */
 const dly=()=>{const A=zAX();if(!A.dly||typeof A.dly!=='object'||Array.isArray(A.dly))A.dly={};return A.dly};
-const inDaily=c=>!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid])||!!(c.cid&&dly()[c.cid]);
+const inDaily=c=>kind(c)==='w'&&(!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid])||!!(c.cid&&dly()[c.cid]));
 function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
 function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
@@ -32,7 +32,7 @@ srsDue=function(){
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
 const _rate=zMA.acd.rate;
 const cc=()=>{try{return window.daniCards2.cur()}catch(e){return srsDue()[0]}};
-zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0)return r;if(c&&SC.k!=='all'&&q!=='again')SC.done.add(c.id);
+zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0)return r;if(c&&SC.k!=='all'&&q!=='again'&&!(c.ls>=0))SC.done.add(c.id);
  /* v187: وقتی مرور یک مبحث تمام شد، تیک «مرور شد» برای آن مبحث می‌خورد و می‌ماند */
  if(SC.k==='lesson'&&SC.id&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};A.rvd[SC.id]=todayISO();zcommit()}
  if(SC.k==='ids'&&SC.md==='new'&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};const ids=SC.id.split(',');A.cards.filter(x=>ids.indexOf(x.id)>=0&&x.lid).forEach(x=>{A.rvd[x.lid]=todayISO()});zcommit()}
@@ -114,12 +114,12 @@ let _rv=acdReview;
 /* v231: سه کلید بالای مرور: همه · 🆕 کلمات جدید (درس‌های بازشده) · 🔁 مرور گذشته */
 const newQ=()=>{const A=zAX(),lim=A.nl==null?20:+A.nl,u=A.nlc&&A.nlc.d===todayISO()?A.nlc.n:0;return lim?Math.max(0,lim-u):1e9};
 function modeBar(){const A=zAX();if(!A.cards.length)return'';if(SC.k!=='all'&&SC.md!=='new')return'';
- const ok=A.cards.filter(srsOk).filter(opened),nw=Math.min(newQ(),ok.filter(isNewC).length);
+ const ok=A.cards.filter(srsOk).filter(opened),nw=Math.min(newQ(),ok.filter(isNewC).filter(c=>kind(c)==='w').length);
  let past=0;try{past=_d().filter(opened).filter(inDaily).filter(c=>!isNewC(c)).length}catch(e){}
  const m=SC.md,b=(k,on,t,n)=>'<button class="chip sm'+(on?' on':'')+'" data-a="rv_md" data-k="'+k+'">'+t+' <b>'+fa(n)+'</b></button>';
  return'<div class="row np" style="margin:0 2px 6px;flex-wrap:wrap">'+b('all',!m,'📚 '+T('همه','All'),ok.length&&_d().filter(opened).filter(inDaily).length)+b('new',m==='new','🆕 '+T('کلمات جدید','New words'),nw)+b('past',m==='past','🔁 '+T('مرور گذشته','Past review'),past)+'</div>'}
 H.rv_md=e=>{const k=e.dataset.k,A=zAX();SC.sc=false;
- if(k==='new'){const ids=A.cards.filter(srsOk).filter(opened).filter(isNewC).slice(0,newQ()).map(c=>c.id);SC.k='ids';SC.id=ids.join(',');SC.nm='';SC.md='new';SC.nn=false;SC.done=new Set();if(!ids.length)toast(T('کلمه‌ی جدیدی نیست؛ ابتدا درسی را باز کن یا از «محدوده» مبحث را فعال کن','No new words; open a lesson first'),1)}
+ if(k==='new'){const ids=A.cards.filter(srsOk).filter(opened).filter(isNewC).filter(c=>kind(c)==='w').slice(0,newQ()).map(c=>c.id);SC.k='ids';SC.id=ids.join(',');SC.nm='';SC.md='new';SC.nn=false;SC.done=new Set();if(!ids.length)toast(T('کلمه‌ی جدیدی نیست؛ ابتدا درسی را باز کن یا از «محدوده» مبحث را فعال کن','No new words; open a lesson first'),1)}
  else{setScope('all');SC.md=k==='past'?'past':'';SC.nn=k==='past'}
  try{zMS.acd.tab='review'}catch(x){}render()};
 acdReview=function(){const f=finishCard();return modeBar()+parkCard()+scopeCard()+(f||_rv.apply(this,arguments))};
