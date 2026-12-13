@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.192';
+const VER='2026.11.193';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🎨','«ساعت‌های من»: روی حلقه هر فعالیت با رنگ و آیکون خودش دیده می‌شود و زیر آن فهرست ساعت‌ها + «آزاد مانده»؛ صندوق «پرتکرارها» که با یک بار زدن حذف نمی‌شود؛ مدت خواب با یک ضربه (۶–۹ ساعت)؛ راهنمای رنگ‌ها در نمای هفته.','My Day: ring shows each activity with its own colour+icon, a list below with Free left; a persistent Frequent inbox; one-tap sleep length; legend in Week view.'],
  ['🎯','«ساعت‌های من» ← سناریو: هر روز هفته چقدر وقت بگذاری؟ بگو تا بفهمی پروژه کِی تمام می‌شود، چند روز زودتر/دیرتر از موعد، و روزی چقدر لازم است.','My Day → What-if: set time per weekday and see when the project finishes, days before/after the deadline, and the daily time you need.'],
  ['▥','«ساعت‌های من»: نمای «هفته» (ظرفیت ۷ روز + بهترین روزها + سهم پروژه‌ها) و اعلان 🔔 شروع هر کار با نام هدف و پروژه (سروقت یا ۵/۱۰ دقیقه قبل).','My Day: new Week view (7-day capacity, best days, project share) and 🔔 start-of-task notifications naming the goal and project.'],
  ['◔','حلقه‌ی ساعت‌های من نرم‌تر و زیباتر شد (مثل ساعت خواب گوشی)، و در «رشته» هم می‌شود خواب را تنظیم کرد.','The My Day ring is smoother and cleaner (like the phone sleep dial), and sleep can now be set in List view too.'],
