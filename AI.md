@@ -748,3 +748,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v240
 - kd ('w'|'k') روی کارت ذخیره می‌شود (acd4 wf). پک: flashcards/=لغت، concepts/=نکته (kd='k'). review2: cptList، H.rv_md cpt. courses.js: courseAIText/H.crs_aiexp، errOpts، CR.sy (اسکرول).
+
+## v241
+- صفحه‌ی دوره: hero+tiles در acd4.courseTabs؛ mixChips در lessonChip؛ chDef در courses.js.
