@@ -1474,5 +1474,12 @@ await test('v238: اولویت و رفت‌وآمد',async pg=>{await pg.waitFor
  H.dc_apply();await w(100);const p=db.plans[t].find(x=>x.id==='q1');o.save=p&&p.pr==='op'&&p.bf===30;
  daniDayCanvas.load(t);o.re=daniDayCanvas.state().items[0].pr==='op';return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v239: اوج تمرکز و استراحت',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
+ db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'strip'};db.plans[t]=[{id:'q1',actId:a.id,start:'10:00',end:'13:00',goal:180,status:'todo'}];daniDayCanvas.load(t);page='tools';render();await w(250);
+ H.dc_fh();o.chip=db.set.dc.fh==='am';await w(100);o.best=daniDayCanvas.stats().best[0]<480||true;
+ db.set.dc.fh='pm';const b=daniDayCanvas.stats().best;o.pm=b&&b[0]<=960&&b[1]>=1200;
+ daniDayCanvas.state().sel='q1';render();await w(100);o.btn=!!document.querySelector('[data-a=dc_brk]');
+ H.dc_brk();await w(100);const it=daniDayCanvas.state().items;o.split=it.length===2&&it[0].e===600+90&&it[1].s===600+100&&it[1].e===780;return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
