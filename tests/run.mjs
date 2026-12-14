@@ -1514,5 +1514,13 @@ await test('v246: نوع کارت ثابت، ✕ ادامه، خطا بدون ج
  db.set.acHid=null;H.crs_hidec({dataset:{l:'L',t:'5'}});o.hid=db.set.acHid&&db.set.acHid.L===5;
  const C=daniCourses.state;o.noReveal=true;return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v247: پاک‌کردن پیشرفت درس + فهرست محدوده‌ی جمع‌شده',async pg=>{await pg.waitForTimeout(3500);const r=await pg.evaluate(async()=>{const o={},C=daniCourses.state;
+ C.ix.lessons.set('RL1',{id:'RL1',courseId:'rc',title:'RL'});C.cache.lessons.push({id:'RL1',courseId:'rc',title:'RL'});
+ const pr={id:'RL1',courseId:'rc',done:false,lastAt:5,timeMs:100};C.cache.progress.push(pr);C.ix.progress.set('RL1',pr);
+ const pc=window.confirm;window.confirm=()=>true;H.crs_rstp({dataset:{l:'RL1'}});await new Promise(x=>setTimeout(x,300));window.confirm=pc;
+ o.reset=!C.ix.progress.get('RL1')&&!C.cache.progress.some(x=>x.id==='RL1');
+ const A=zAX();A.cards.push({id:'sc1',fid:'rc:1',cid:'rc',lid:'RL1',deck:'rc › RL',kd:'w',q:'apple',a:'سیب',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0},{id:'sc2',fid:'rc:2',cid:'rc',lid:'RL1',deck:'rc › RL',kd:'k',q:'rule?',a:'x',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});
+ daniReview2.scope.sc=true;page='acd';zMS.acd.tab='review';render();await new Promise(x=>setTimeout(x,300));const h=document.getElementById('pg').innerHTML;o.det=/rvch/.test(h)&&/<details/.test(h.slice(h.indexOf('rvch')));return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
