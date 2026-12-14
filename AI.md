@@ -751,3 +751,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v241
 - صفحه‌ی دوره: hero+tiles در acd4.courseTabs؛ mixChips در lessonChip؛ chDef در courses.js.
+
+## v242
+- daycanvas: paData/paBar/paSum (برنامه در برابر واقعی از db.entries).
