@@ -25,7 +25,9 @@ function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
 function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 /* v245: فلش‌کارت = فقط لغت؛ نکته/گرامر فقط در «📝 نکته‌ها و گرامر» */
-const wOnly=c=>SC.md==='cpt'||kind(c)==='w';
+/* v246: کارت‌های قدیمیِ دوره‌ها یک‌بار نوع (لغت/نکته) می‌گیرند و ذخیره می‌شوند تا دیگر حدس‌زده نشوند */
+function migKd(){try{const A=zAX();if(A.kdm)return;A.cards.forEach(c=>{if(c.cid&&c.kd!=='w'&&c.kd!=='k')c.kd=kind(c)});A.kdm=1;save()}catch(e){}}
+const wOnly=c=>{if(!zAX().kdm)migKd();return SC.md==='cpt'||kind(c)==='w'};
 const _d=srsDue;
 srsDue=function(){
  if(SC.k==='all')return _d().filter(opened).filter(inDaily).filter(c=>!SC.nn||!isNewC(c));

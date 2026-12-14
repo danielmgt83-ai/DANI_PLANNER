@@ -23,7 +23,7 @@ function tabsHTML(){const c=cur(),g=c[1];
  const top=G.map(x=>{const first=V.find(v=>v[1]===x[0]);const n=x[0]==='A'?dueN()+errN():0;
    return'<button class="chip '+(g===x[0]?'on':'')+'" data-a="acd3_go" data-k="'+first[0]+'">'+x[1]+' '+T(x[2],x[3])+(n?' ('+fa(n)+')':'')+'</button>'}).join('');
  let sub='';
- if(g==='A'&&RV.indexOf(c[0])>=0){const ks=['courses','review','cards','errors','bm'].concat(oldOn()?['learn']:[]);
+ if(false&&g==='A'&&RV.indexOf(c[0])>=0){const ks=['courses','review','cards','errors','bm'].concat(oldOn()?['learn']:[]);
   sub=ks.map(k=>{const v=V.find(x=>x[0]===k);return'<button class="chip sm '+(k===c[0]?'on':'')+'" data-a="acd3_go" data-k="'+k+'">'+(k==='courses'?'‹ ':'')+T(v[4],v[5])+'</button>'}).join('')}
  else if(g==='D'||g==='M')sub=V.filter(v=>v[1]==='D'||v[1]==='M').map(v=>'<button class="chip sm '+(v[0]===c[0]?'on':'')+'" data-a="acd3_go" data-k="'+v[0]+'">'+T(v[4],v[5])+'</button>').join('');
  else if(g==='C')sub=V.filter(v=>v[1]==='C').map(v=>'<button class="chip sm '+(v[0]===c[0]?'on':'')+'" data-a="acd3_go" data-k="'+v[0]+'">'+T(v[4],v[5])+'</button>').join('');
@@ -48,8 +48,8 @@ const TILES=[['courses','📚','#3b82f6','دوره‌ها','Courses',()=>{const 
  ['quiz','🎯','#f59e0b','آزمون','Exams',()=>T('آزمون تازه بساز','Build an exam')],
  ['bm','🔖','#10b981','نشانک و یادداشت','Bookmarks',()=>{const c=CRs();return c?fa((c.cache.bookmarks||[]).length+(c.cache.notes||[]).length)+' '+T('مورد','items'):''}],
  ['sources','⚙','#64748b','منابع و مدیریت','Library & setup',()=>T('ورود دوره، فایل‌ها، منابع','Import, files, resources')]];
-function contLesson(){try{const c=CRs();if(!c)return'';const p=(c.cache.progress||[]).filter(x=>x&&!x.done&&x.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];if(!p)return'';const l=c.ix.lessons.get(p.id),k=l&&c.ix.courses.get(l.courseId);if(!l)return'';
-  return'<button class="c a3cont" data-a="acd3_cont" data-c="'+E_(l.courseId)+'" data-l="'+E_(l.id)+'"><span class="tlico sm" style="background:#3b82f6">📘</span><span class="grow" dir="auto"><b>'+T('ادامه‌ی درس','Continue')+': '+E_(l.title||'')+'</b><span class="m"> '+E_(k?k.title:'')+'</span></span><span>'+T('›','‹')+'</span></button>'}catch(e){return''}}
+function contLesson(){try{const c=CRs();if(!c)return'';const p=(c.cache.progress||[]).filter(x=>x&&!x.done&&x.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];if(!p)return'';const hd=(db.set&&db.set.acHid)||{};if(hd[p.id]>=p.lastAt)return'';const l=c.ix.lessons.get(p.id),k=l&&c.ix.courses.get(l.courseId);if(!l)return'';
+  return'<div class="row" style="align-items:stretch"><button class="c a3cont sp" data-a="acd3_cont" data-c="'+E_(l.courseId)+'" data-l="'+E_(l.id)+'"><span class="tlico sm" style="background:#3b82f6">📘</span><span class="grow" dir="auto"><b>'+T('ادامه‌ی درس','Continue')+': '+E_(l.title||'')+'</b><span class="m"> '+E_(k?k.title:'')+'</span></span><span>'+T('›','‹')+'</span></button><button class="chip" data-a="crs_hidec" data-l="'+E_(l.id)+'" data-t="'+(+p.lastAt||0)+'" aria-label="'+T('پنهان','Hide')+'">✕</button></div>'}catch(e){return''}}
 function launcher(){let nw=0;try{const A=zAX();nw=Math.min(A.nl==null?20:+A.nl||1e9,A.cards.filter(x=>!(x.reps||x.ivl||x.lap||x.dt)).length)}catch(e){}
  const due=dueN(),er=errN();
  return'<div class="c tlhd">'+daniH('🎓','آکادمی','Academy')+'<p class="m">'+T('یک بخش را لمس کن؛ صفحه‌ی خودش باز می‌شود.','Tap a section to open its own page.')+'</p></div>'
