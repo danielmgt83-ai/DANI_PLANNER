@@ -53,7 +53,7 @@ H.rv_next=e=>{const c=e.dataset.c,l=e.dataset.l;if(!l)return;SC.done=new Set();t
 function setScope(k,id){SC.nm='';SC.md='';SC.nn=false;SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
 function goReview(){try{H.acd3_go({dataset:{k:'review'}})}catch(e){try{zMS.acd.tab='review'}catch(x){}}render()}
 /* آماره‌ها */
-function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk),op=all.filter(opened),by=new Map();
+function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk).filter(c=>kind(c)==='w'),op=all.filter(opened),by=new Map();
  all.forEach(c=>{if(!c.lid)return;let o=by.get(c.lid);if(!o){o={n:0,op:0,cid:c.cid,deck:c.deck};by.set(c.lid,o)}o.n++;if(opened(c))o.op++});
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
@@ -66,14 +66,15 @@ function scopeFull(){const s=stats(),A=zAX(),C=s.C;
  const row=(on,act,attrs,txt,n,dim)=>'<button class="rvr'+(on?' on':'')+(dim?' dim':'')+'" data-a="'+act+'" '+attrs+'><span dir="auto">'+txt+'</span><small>'+fa(n)+'</small></button>';
  let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('مرور روزانه (لغت‌های من + درس‌های 🔔)','Daily review (my words + 🔔 lessons)'),s.op.length);
  cs.forEach(cid=>{const ls=[];s.by.forEach((o,lid)=>{if((o.cid||'')===cid)ls.push([lid,o])});const n=s.all.filter(c=>(c.cid||'')===cid&&opened(c)).length;
+  const isIn=(SC.k==='course'&&SC.id===cid)||((SC.k==='lesson'||SC.k==='lessons')&&String(SC.id).split(',').some(x=>ls.some(y=>y[0]===x)));
   h+='<div class="rvch">'+row(SC.k==='course'&&SC.id===cid,'rv_pc','data-c="'+E(cid)+'"',E(cname(cid)),n)
-   +(()=>{const lrow=([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)};
+   +'<details'+(isIn?' open':'')+'><summary class="m" style="cursor:pointer;margin:2px 8px">▾ '+fa(ls.length)+' '+T('درس','lessons')+'</summary>'+(()=>{const lrow=([lid,o])=>{const lk=o.op===0&&!unl()[lid];return row(SC.k==='lesson'&&SC.id===lid,'rv_pl','data-l="'+E(lid)+'"','↳ '+(lk?'🔒 ':'')+E(lname(lid,{deck:o.deck})),o.n,lk)};
     const co=C.ix.courses.get(cid),chs=(co&&co.chapters)||[],chOf=lid=>{const L=C.ix.lessons.get(lid);return L?L.chapterId:''};
     if(chs.length<2)return ls.map(lrow).join('');
     let out='';const used=new Set();
     chs.forEach(ch=>{const g=ls.filter(x=>chOf(x[0])===ch.id);if(!g.length)return;g.forEach(x=>used.add(x[0]));const ids=g.map(x=>x[0]).join(',');
      out+=row(SC.k==='lessons'&&SC.id===ids,'rv_ph','data-l="'+E(ids)+'" data-n="'+E(ch.title)+'"','📂 '+E(ch.title),g.reduce((n,x)=>n+x[1].n,0))+g.map(lrow).join('')});
-    return out+ls.filter(x=>!used.has(x[0])).map(lrow).join('')})()+'</div>'});
+    return out+ls.filter(x=>!used.has(x[0])).map(lrow).join('')})()+'</details></div>'});
  try{const q=window.daniCourses.api.qDueCount();if(q)h+='<button class="rvr" data-a="rv_qrev"><span>🧩 '+T('مرور سؤال‌های غلط امروز','Review missed questions today')+'</span><small>'+fa(q)+'</small></button>'}catch(e){}
  const hid=s.all.length-s.op.length;
  if(hid>0)h+='<p class="m">🔒 '+fa(hid)+' '+T('کارت از درس‌هایی که هنوز باز نکرده‌ای کم‌رنگ است؛ با لمسش مرورش فعال می‌شود.','cards belong to lessons you have not opened (dimmed); tap one to start reviewing it.')+'</p>';

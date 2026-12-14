@@ -1125,7 +1125,8 @@ function vStudy(){
   h+='<div class="row">'+(i>0?'<button data-a="crs_open" data-c="'+E_(c.id)+'" data-l="'+E_(L[i-1].id)+'">‹ درس قبلی</button>':'')+'<span class="sp"></span>'+(i<L.length-1&&!p.done?'<button class="p" data-a="crs_open" data-c="'+E_(c.id)+'" data-l="'+E_(L[i+1].id)+'">درس بعدی ›</button>':'')+'</div>';
   /* v197: نوار ثابت پایین — «تمام کردم» یا «ادامه»، جای دکمه‌ی پراکنده و کارت ادامه */
   const nx=L[i+1],bar=p.done?'<div class="crs-sbar np">'+(nx?'<button class="p crs-go" data-a="crs_open" data-c="'+E_(c.id)+'" data-l="'+E_(nx.id)+'">▶ '+TT('ادامه','Continue')+': <span dir="auto">'+E_(nx.title)+'</span></button>':'<button class="p crs-go" data-a="crs_open" data-c="'+E_(c.id)+'">🎉 '+TT('پایان دوره — بازگشت به دوره','Course finished — back to course')+'</button>')+'<button class="chip sm" data-a="crs_done" data-l="'+E_(l.id)+'" title="'+TT('برگرداندن به ناتمام','Mark as not done')+'" aria-label="'+TT('برگرداندن به ناتمام','Mark as not done')+'">↩</button></div>':'<div class="crs-sbar np"><button class="p crs-go" data-a="crs_done" data-l="'+E_(l.id)+'">✓ '+TT('این درس را تمام کردم','I finished this lesson')+'</button>'+(qs.length?'<button data-a="crs_qstart" data-c="'+E_(c.id)+'" data-s="lesson:'+E_(l.id)+'" data-m="practice">'+TT('تمرین','Practice')+'</button>':'')+'</div>';
-  return '<div class="crs-sw">'+h+bar+'</div>';
+  const rst=(p&&(p.lastAt||p.done||p.timeMs))?'<div class="row np" style="margin-top:6px"><button class="chip sm d" data-a="crs_rstp" data-l="'+E_(l.id)+'">↺ '+TT('پاک‌کردن پیشرفت این درس (از اول شروع شود)','Reset this lesson’s progress')+'</button></div>':'';
+  return '<div class="crs-sw">'+h+bar+rst+'</div>';
 }
 const TT=(f,e)=>typeof window.daniT==='function'?window.daniT(f,e):f;
 CR.ev=CR.ev||'all';
@@ -1588,6 +1589,7 @@ hh('rpc',el=>{CR.rpc=el.dataset.c||'';rerender()});
 hh('rs',el=>{const d=el.dataset;CR.rsc=CR.rsc||{};CR.rsc[d.c]=d.h?{h:d.h,l:d.l||''}:{};rerender()});
 hh('es_t',el=>{const k=el.dataset.k||'es';CR.scO=CR.scO||{};CR.scO[k]=!CR.scO[k];rerender()});
 hh('es_p',el=>{const d=el.dataset,k=d.k||'es';CR.sc=CR.sc||{};CR.scO=CR.scO||{};CR.sc[k]=d.c?{c:d.c,h:d.h||'',l:d.l||''}:{};if(!d.c||d.l)CR.scO[k]=false;rerender()});
+hh('rstp',el=>{const l=CR.ix.lessons.get(el.dataset.l);if(!l)return;if(!confirm('پیشرفت این درس پاک شود و دوباره از اول شروع شود؟\n(سؤال‌ها، خطاها و کارت‌ها دست نمی‌خورند.)'))return;return delUser('progress',l.id).then(()=>{try{if(db.set.acHid)delete db.set.acHid[l.id]}catch(e){}toast('پیشرفت درس پاک شد');rerender()})});
 hh('hidec',el=>{db.set.acHid=db.set.acHid||{};db.set.acHid[el.dataset.l]=+el.dataset.t||Date.now();save();rerender()});
 hh('lerr',el=>{CR.sc=CR.sc||{};CR.sc.es={c:el.dataset.c,h:'',l:el.dataset.l};try{NAV.push()}catch(x){}CR.tab='errors';CR.ev='all';rerender();window.scrollTo(0,0)});
 hh('errprac',el=>{const dc=el&&el.dataset&&el.dataset.c,dl=el&&el.dataset&&el.dataset.l;if(dl||CR.tab==='courses'){try{NAV.push()}catch(x){}}const op=CR.cache.errors.filter(e=>!e.resolved&&(dc?(()=>{const q=CR.ix.questions.get(e.qid);return q&&q.courseId===dc&&(!dl||(q.lessonIds||[]).includes(dl))})():esOk(e)));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!dc||!!(CR.sc&&CR.sc.es&&CR.sc.es.c);
