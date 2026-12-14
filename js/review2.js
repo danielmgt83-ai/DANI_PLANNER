@@ -24,11 +24,13 @@ const inDaily=c=>kind(c)==='w'&&(!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid]
 function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
 function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
+/* v245: فلش‌کارت = فقط لغت؛ نکته/گرامر فقط در «📝 نکته‌ها و گرامر» */
+const wOnly=c=>SC.md==='cpt'||kind(c)==='w';
 const _d=srsDue;
 srsDue=function(){
  if(SC.k==='all')return _d().filter(opened).filter(inDaily).filter(c=>!SC.nn||!isNewC(c));
  const due=_d(),rank=new Map(due.map((c,i)=>[c.id,i]));
- const l=zAX().cards.filter(srsOk).filter(c=>inScope(c)&&opened(c)&&!SC.done.has(c.id));
+ const l=zAX().cards.filter(srsOk).filter(c=>inScope(c)&&wOnly(c)&&opened(c)&&!SC.done.has(c.id));
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
 const _rate=zMA.acd.rate;
 const cc=()=>{try{return window.daniCards2.cur()}catch(e){return srsDue()[0]}};
@@ -82,7 +84,7 @@ H.rv_pl=e=>{const l=e.dataset.l;if(!l)return;unl()[l]=1;zcommit();SC.k='lesson';
 let OPEN='';
 function bucket(c,t){if(!c.reps&&!c.ivl&&!c.lap&&!c.dt)return'n';if(c.ls>=0||(c.dt&&c.dt>Date.now()))return'l';if(c.due<=t)return'r';if((+c.ivl||0)>=21)return'm';return'z'}
 function statusInline(){const A=zAX();if(!A.cards.length)return'';const t=todayISO();
- const l=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)),g={n:[],l:[],r:[],m:[],z:[]};l.forEach(c=>g[bucket(c,t)].push(c));
+ const l=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&wOnly(c)&&opened(c)),g={n:[],l:[],r:[],m:[],z:[]};l.forEach(c=>g[bucket(c,t)].push(c));
  if(!l.length)return'';const tot=l.length,pc=x=>(g[x].length*100/tot).toFixed(1)+'%';
  const tile=(k,cls,lb)=>'<button class="tile '+cls+(OPEN===k?' on':'')+'" data-a="rv_tile" data-k="'+k+'"><b>'+fa(g[k].length)+'</b><small>'+lb+'</small></button>';
  let h='<div class="rvst"><div class="t">'
@@ -96,7 +98,7 @@ function statusInline(){const A=zAX();if(!A.cards.length)return'';const t=todayI
 window.daniRvStatus=statusInline;
 H.rv_sc=()=>{SC.sc=!SC.sc;render()};
 H.rv_tile=e=>{const k=e.dataset.k;OPEN=OPEN===k?'':k;render()};
-H.rv_tgo=e=>{const A=zAX(),t=todayISO(),L=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&opened(c)&&bucket(c,t)===e.dataset.k);if(!L.length)return;
+H.rv_tgo=e=>{const A=zAX(),t=todayISO(),L=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&wOnly(c)&&opened(c)&&bucket(c,t)===e.dataset.k);if(!L.length)return;
  L.forEach(c=>{if(c.ls>=0){c.dt=0;c.rn=0}});SC.k='ids';SC.id=L.map(c=>c.id).join(',');SC.done=new Set();OPEN='';zcommit();render()};
 function qrevCard(){try{const n=window.daniCourses.api.qDueCount();if(!n)return'';return'<div class="c"><div class="row"><b class="sp" dir="auto">🧩 '+T('مرور سؤال‌های امروز','Question review today')+' <span class="m">('+fa(n)+')</span></b><button class="p" data-a="rv_qrev">'+T('شروع','Start')+'</button></div><div class="m">'+T('سؤال‌هایی که غلط زدی، در زمان درست برمی‌گردند.','Questions you missed come back at the right time.')+'</div></div>'}catch(e){return''}}
 H.rv_qrev=()=>{const C=window.daniCourses.state;C.ev='self';C.edue=true;C.es='';H.acd3_go({dataset:{k:'errors'}})};

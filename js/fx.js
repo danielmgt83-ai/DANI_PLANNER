@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.208';
+const VER='2026.11.209';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🧹','فلش‌کارت فقط برای لغت: کارت‌های نکته/گرامر دیگر در صف مرور لغت نمی‌آیند (فقط در «📝 نکته‌ها و گرامر»). حذف دوره حالا همه‌چیزش (فلش‌کارت‌ها، خطاها، نشانک‌ها، پیشرفت) را پاک می‌کند و برای کارت‌های قدیمیِ مانده از دوره‌های حذف‌شده دکمه‌ی «🧹 پاک‌کردن» در بخش «دوره‌های نصب‌شده» هست.','Flashcards are words only: note/grammar cards no longer appear in the word queue (only in “Notes & grammar”). Deleting a course now removes everything (cards, mistakes, bookmarks, progress), and a 🧹 button cleans leftover cards of already-deleted courses.'],
  ['📌','«روز من»: الگوی هفتگی — چینش یک روز را برای همان روزِ هفته ذخیره کن و هر وقت خواستی روی آن روز اعمال کن. خودکار اعمال نمی‌شود؛ روزی که اعمال نکنی «روز استثنا» است. کارهایی که با چیزی تداخل دارند اضافه نمی‌شوند.','My Day: weekly pattern — save a day’s layout for that weekday and apply it whenever you like. Never auto-applied; a skipped day is an exception day. Overlapping tasks are not added.'],
  ['🔄','«روز من»: «بازچینی از الان» — کارهای انعطاف‌پذیرِ دیرشده و انجام‌نشده به اولین جای خالی بعد از اکنون می‌روند (ثابت/متعهد دست نمی‌خورند؛ جا نشد ⇒ سینی؛ چیزی حذف نمی‌شود). با «اعمال» ذخیره یا با ↶ برگردان.','My Day: “Rebalance from now” — late, unfinished flexible tasks move to the next free slot (fixed/committed untouched; no fit ⇒ tray; nothing deleted). Apply to save or ↶ to undo.'],
  ['📊','«روز من»: برنامه در برابر واقعی — هر کار چیده‌شده نوار «واقعی N از M دقیقه» می‌گیرد (از کرنومتر/ثبت‌ها) و بالای روز خلاصه‌ی چیده‌شده/انجام‌شده/بدون‌برنامه می‌آید. فقط وقتی ثبتی باشد دیده می‌شود.','My Day: plan vs actual — each planned task gets an “Actual N of M min” bar (from timer/entries) with a day summary of planned/done/unplanned. Shown only when entries exist.'],
