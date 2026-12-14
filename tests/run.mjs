@@ -1459,5 +1459,11 @@ await test('v236: پروژه‌ها — کارت خلاصه و حلقه',async p
  zmg('pj',()=>({v:'w',today:1}));db.mods.pj.items=db.mods.pj.items||[];db.mods.pj.items.push({id:'pt',name:'PT',hrs:10,pd:3,parts:[{id:'x1',a:a.id,hrs:10}]});db.mods.pj.v='w';page='pj';render();await w(300);
  return{a:!!document.querySelector('.pjhero'),b:!!document.querySelector('.pjc .pjrg')}});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v237: ظرفیت ماه/۱۴ روز/تا موعد',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={};
+ db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'week'};page='tools';daniDayCanvas.load(todayISO());render();await w(250);o.r7=document.querySelectorAll('.dcwr').length===7;
+ H.dc_wn({dataset:{n:'30'}});await w(200);o.m=document.querySelectorAll('.dchc').length===30;
+ H.dc_wn({dataset:{n:'14'}});await w(200);o.d14=document.querySelectorAll('.dchc').length===14;
+ H.dc_wn({dataset:{n:'dl'}});await w(200);o.dl=document.querySelectorAll('.dchc').length>=7;return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
