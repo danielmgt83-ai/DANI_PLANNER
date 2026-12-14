@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.200';
+const VER='2026.11.201';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🗓','«ساعت‌های من ← هفته»: بازه‌ی ۷ روز · ۱۴ روز · ماه · تا موعد؛ برای بازه‌های بلند، نقشه‌ی گرمایی روزها (سبزتر = وقت آزاد بیشتر، ⭐ خلوت‌ترین‌ها) و لمس هر روز.','My Day → Week: 7 / 14 days / Month / Until deadline; long ranges show a free-time heat map; tap a day to open it.'],
  ['🎓','پروژه‌ها: کارت خلاصه‌ی بالا (پروژه‌ی فعال · روز تا نزدیک‌ترین موعد · کل زمان مانده) و حلقه‌ی پیشرفت روی هر پروژه.','Projects: a summary card (active · days to next due · time left) and a progress ring on each project.'],
  ['🗓','«برنامه‌ی روز»: کارت سبز «وقت آزاد» بالای صفحه (مشغول · چیده‌شده · خواب)؛ لمس = باز شدن همان روز در «ساعت‌های من».','Day plan: a green Free-time card on top (busy · planned · sleep); tap opens that day in My Day.'],
  ['🎓','آکادمی تازه: صفحه‌ی اصلی با کارت «امروز» (مرور · لغت جدید · خطای باز · شروع مرور)، «ادامه‌ی درس» و ۶ کاشی بزرگ (دوره‌ها، مرور لغات، دفترچه خطا، آزمون، نشانک و یادداشت، منابع و مدیریت)؛ هر بخش صفحه‌ی جدا با «‹ برگشت».','New Academy: a home with a Today card, Continue-lesson and 6 big tiles; each section is its own page with a back button.'],
