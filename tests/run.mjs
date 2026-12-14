@@ -1481,5 +1481,7 @@ await test('v239: اوج تمرکز و استراحت',async pg=>{await pg.waitF
  daniDayCanvas.state().sel='q1';render();await w(100);o.btn=!!document.querySelector('[data-a=dc_brk]');
  H.dc_brk();await w(100);const it=daniDayCanvas.state().items;o.split=it.length===2&&it[0].e===600+90&&it[1].s===600+100&&it[1].e===780;return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v240 جدا بودن لغت/نکته و خروجی هوش مصنوعی', async pg=>{await pg.waitForTimeout(3500);return await pg.evaluate(async()=>{const A=zAX();A.cards.push({id:'t1',fid:'zz:1',cid:'zz',q:'area of circle?',a:'pi r2',kd:'k',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});A.cards.push({id:'t2',fid:'zz:2',cid:'zz',q:'apple',a:'سیب',kd:'w',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});
+const r={};r.k=daniReview2.kind(A.cards.find(c=>c.id==='t1'))==='k';r.w=daniReview2.kind(A.cards.find(c=>c.id==='t2'))==='w';r.fn=typeof daniCourses.courseAIText==='function';return r})});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
