@@ -754,3 +754,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v242
 - daycanvas: paData/paBar/paSum (برنامه در برابر واقعی از db.entries).
+
+## v243
+- daycanvas: lateItems/rebalance/H.dc_reb/rebBar (بازچینی از الان).
