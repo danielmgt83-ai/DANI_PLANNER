@@ -113,13 +113,15 @@ H.rv_pkd=e=>{const d=e.dataset.d||'',L=zAX().cards.filter(srsOk).filter(c=>parke
 let _rv=acdReview;
 /* v231: سه کلید بالای مرور: همه · 🆕 کلمات جدید (درس‌های بازشده) · 🔁 مرور گذشته */
 const newQ=()=>{const A=zAX(),lim=A.nl==null?20:+A.nl,u=A.nlc&&A.nlc.d===todayISO()?A.nlc.n:0;return lim?Math.max(0,lim-u):1e9};
-function modeBar(){const A=zAX();if(!A.cards.length)return'';if(SC.k!=='all'&&SC.md!=='new')return'';
+function modeBar(){const A=zAX();if(!A.cards.length)return'';if(SC.k!=='all'&&SC.md!=='new'&&SC.md!=='cpt')return'';
  const ok=A.cards.filter(srsOk).filter(opened),nw=Math.min(newQ(),ok.filter(isNewC).filter(c=>kind(c)==='w').length);
  let past=0;try{past=_d().filter(opened).filter(inDaily).filter(c=>!isNewC(c)).length}catch(e){}
  const m=SC.md,b=(k,on,t,n)=>'<button class="chip sm'+(on?' on':'')+'" data-a="rv_md" data-k="'+k+'">'+t+' <b>'+fa(n)+'</b></button>';
- return'<div class="row np" style="margin:0 2px 6px;flex-wrap:wrap">'+b('all',!m,'📚 '+T('همه','All'),ok.length&&_d().filter(opened).filter(inDaily).length)+b('new',m==='new','🆕 '+T('کلمات جدید','New words'),nw)+b('past',m==='past','🔁 '+T('مرور گذشته','Past review'),past)+'</div>'}
+ return'<div class="row np" style="margin:0 2px 6px;flex-wrap:wrap">'+b('all',!m,'📚 '+T('همه','All'),ok.length&&_d().filter(opened).filter(inDaily).length)+b('new',m==='new','🆕 '+T('کلمات جدید','New words'),nw)+b('past',m==='past','🔁 '+T('مرور گذشته','Past review'),past)+b('cpt',m==='cpt','📝 '+T('نکته‌ها و گرامر','Notes & grammar'),cptList().length)+'</div>'}
+function cptList(){try{return _d().filter(opened).filter(c=>kind(c)==='k')}catch(e){return[]}}
 H.rv_md=e=>{const k=e.dataset.k,A=zAX();SC.sc=false;
  if(k==='new'){const ids=A.cards.filter(srsOk).filter(opened).filter(isNewC).filter(c=>kind(c)==='w').slice(0,newQ()).map(c=>c.id);SC.k='ids';SC.id=ids.join(',');SC.nm='';SC.md='new';SC.nn=false;SC.done=new Set();if(!ids.length)toast(T('کلمه‌ی جدیدی نیست؛ ابتدا درسی را باز کن یا از «محدوده» مبحث را فعال کن','No new words; open a lesson first'),1)}
+ else if(k==='cpt'){const ids=cptList().map(c=>c.id);SC.k='ids';SC.id=ids.join(',');SC.nm='';SC.md='cpt';SC.nn=false;SC.done=new Set();if(!ids.length)toast(T('کارت نکته/گرامرِ موعدرسیده‌ای نیست','No due note cards'),1)}
  else{setScope('all');SC.md=k==='past'?'past':'';SC.nn=k==='past'}
  try{zMS.acd.tab='review'}catch(x){}render()};
 acdReview=function(){const f=finishCard();return modeBar()+parkCard()+scopeCard()+(f||_rv.apply(this,arguments))};

@@ -194,9 +194,10 @@ function askPlace(cid){const C=CRq(),c=C&&C.ix.courses.get(cid);if(!c)return;con
 function placed(cid,name){try{const L=cols();if(L.some(c=>c.cids.includes(cid)))return;
  if(typeof name==='string'&&name.trim()){let k=L.find(c=>c.title===name.trim());if(!k){k={id:'k'+uid(),title:name.trim().slice(0,40),cids:[]};L.push(k)}k.cids.push(cid);zcommit();toast(T('درس در مجموعه‌ی «'+k.title+'» قرار گرفت','Placed in “'+k.title+'”'));return}
  setTimeout(()=>{if(!cols().some(c=>c.cids.includes(cid)))askPlace(cid)},500)}catch(e){console.error(e)}}
-const IMGOK=/^(https:\/\/[^\s"'<>]{4,500}|data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]{20,60000})$/i,WK=['ipa','pos','def','fa','img','ex','split','syn','ant','fam','col','mn'];
+const IMGOK=/^(https:\/\/[^\s"'<>]{4,500}|data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]{20,60000})$/i,WK=['kd','ipa','pos','def','fa','img','ex','split','syn','ant','fam','col','mn'];
 function wf(f){const o={},s=(v,n)=>S_(String(v==null?'':v),n).trim();f=f||{};
  if(f.ipa&&s(f.ipa,80))o.ipa=s(f.ipa,80);if(f.pos&&s(f.pos,20))o.pos=s(f.pos,20);if(f.def&&s(f.def,300))o.def=s(f.def,300);if(f.fa&&s(f.fa,200))o.fa=s(f.fa,200);[['split',100],['syn',150],['ant',150],['fam',200],['col',200],['mn',300]].forEach(a=>{if(f[a[0]]&&s(f[a[0]],a[1]))o[a[0]]=s(f[a[0]],a[1])});
+ if(f.kd==='w'||f.kd==='k')o.kd=f.kd;
  if(f.img&&IMGOK.test(String(f.img).trim()))o.img=String(f.img).trim();
  if(Array.isArray(f.ex)){const e=f.ex.slice(0,6).map(x=>x&&typeof x==='object'?{en:s(x.en,200),fa:s(x.fa,200)}:null).filter(x=>x&&x.en);if(e.length)o.ex=e}
  return o}
