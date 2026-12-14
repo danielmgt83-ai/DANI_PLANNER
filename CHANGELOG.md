@@ -2,6 +2,7 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+- **v247 (۲۵۰)** — review2 scopeFull: فقط لغت (stats) و درس‌های هر دوره داخل details؛ courses.js: H.crs_rstp پاک‌کردن پیشرفت درس. چیزی حذف نشد.
 - **v246 (۲۴۹)** — acd4: rowCourse رنگی/ nextLes/ todayCard فشرده/ سربرگ تازه؛ courses.js: vHome (a4st/a4hero2/نیمه‌تمام جمع‌شونده)، H.crs_hidec (db.set.acHid)، errOpts بدون پاسخ + errReveal، H.crs_lerr (خطاهای فقط یک درس)، هشدار اعتبارسنج برای flashcards/ در دوره‌ی غیرزبان؛ acd3: ردیف چیپ مشترک حذف + ✕ ادامه‌ی درس؛ review2: migKd (kd ثابت). بسته‌ی DANI-ONE 2.3. چیزی حذف نشد.
 - **v245 (۲۴۸)** — review2: wOnly (فلش‌کارت فقط لغت؛ صف/تایل‌ها/rv_tgo)؛ courses.js: حذف دوره با همه‌چیزش + dropCards + orphanCards/H.crs_orphans (🧹). چیزی حذف نشد.
 - **v244 (۲۴۷)** — daycanvas.js: الگوی هفتگی db.set.dc.wp[روز]: wpBar/H.dc_wps/dc_wpa/dc_wpd؛ اعمال دستی؛ تداخل‌ها اضافه نمی‌شوند. چیزی حذف نشد.

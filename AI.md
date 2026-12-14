@@ -766,3 +766,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v246
 - صفحه‌ی آکادمی رنگی؛ kd ثابت (migKd)؛ concepts/ در پک (loadPackZip قبلاً)؛ DANI-ONE 2.3 قانون ۴-ت؛ خطا: errReveal/lerr؛ acHid.
+
+## v247
+- review2 scopeFull جمع‌شده/فقط لغت؛ crs_rstp.
