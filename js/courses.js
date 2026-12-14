@@ -1883,6 +1883,8 @@ function mount(){
     return retBar()+'<div class="c"><h3>'+BH('Academy','آکادمی')+'</h3>'+acdTabs()+'</div>'+crsView()};
   if(!zMS.acd.tab||zMS.acd.tab==='review')zMS.acd.tab='courses'; /* تب پیش‌فرضی که خود پلنر گذاشته (مثلاً learn) تغییر نمی‌کند */
   crLoad().then(()=>{if(inCrs())rerender()});
+  /* v233: ورود تازه به آکادمی (از منو/خانه) همیشه صفحه‌ی اصلی دوره‌هاست، نه فلش‌کارت یا دفترچه‌ی خطای دفعه‌ی قبل */
+  {const _g=H.go;if(typeof _g==='function')H.go=function(e){const d=e&&e.dataset;if(d&&d.p==='acd'&&page!=='acd'&&!CR.quiz){try{zMS.acd.tab='courses';CR.tab='home';CR.courseId='';CR.lessonId='';CR.stack=[]}catch(x){}}return _g.apply(this,arguments)}}
   window.daniCourses={nav:NAV,flashGuideText,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
 }
 mount();
