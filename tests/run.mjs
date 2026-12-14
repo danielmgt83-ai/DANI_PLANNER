@@ -1465,5 +1465,14 @@ await test('v237: ظرفیت ماه/۱۴ روز/تا موعد',async pg=>{await 
  H.dc_wn({dataset:{n:'14'}});await w(200);o.d14=document.querySelectorAll('.dchc').length===14;
  H.dc_wn({dataset:{n:'dl'}});await w(200);o.dl=document.querySelectorAll('.dchc').length>=7;return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v238: اولویت و رفت‌وآمد',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
+ db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'strip'};db.plans[t]=[{id:'q1',actId:a.id,start:'10:00',end:'11:00',goal:60,status:'todo'}];daniDayCanvas.load(t);page='tools';render();await w(250);
+ const f0=daniDayCanvas.stats().free;const S=daniDayCanvas.state();S.sel='q1';render();await w(100);
+ o.ui=!!document.querySelector('[data-a=dc_pr]')&&!!document.querySelector('[data-a=dc_bf]');
+ H.dc_bf({dataset:{m:'30'}});await w(100);o.buf=daniDayCanvas.stats().free===f0-30;
+ H.dc_pr({dataset:{k:'op'}});await w(100);o.opt=daniDayCanvas.stats().opt===90&&/dcop/.test(document.body.innerHTML);
+ H.dc_apply();await w(100);const p=db.plans[t].find(x=>x.id==='q1');o.save=p&&p.pr==='op'&&p.bf===30;
+ daniDayCanvas.load(t);o.re=daniDayCanvas.state().items[0].pr==='op';return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
