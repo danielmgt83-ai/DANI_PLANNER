@@ -230,7 +230,7 @@ function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
   const E2=[];busyOn().forEach(b=>E2.push({k:'b',s:b.s,e:b.e,t:b.t}));DC.items.forEach(i=>E2.push({k:'i',s:i.s,e:i.e,it:i}));st.freeIv.forEach(f=>{if(f[1]-f[0]>=15)E2.push({k:'g',s:f[0],e:f[1]})});
   E2.sort((a,b)=>a.s-b.s||(a.k==='g'?1:-1));
   const sug=needInfo().rows.filter(r=>r.nd>r.pl).sort((a,b)=>(a.pl/a.nd)-(b.pl/b.nd))[0];
-  const PA=paData();let h=paSum(PA)+'<div class="dcstrip">';
+  const PA=paData();let h=paSum(PA)+rebBar()+'<div class="dcstrip">';
   if(!E2.length)h+='<p class="m">'+T('امروز چیزی نچیده‌ای. روی «＋» بزن.','Nothing planned yet. Tap “＋”.')+'</p>';
   E2.forEach(x=>{
     if(x.k==='g'){const d=x.e-x.s;h+='<div class="dcgap"><span class="dctm" dir="ltr">'+tf(x.s)+'</span><div class="dcgb"><b>'+(fhOv(x.s,x.e)>=30?'⚡ ':'')+'⏳ '+E(hrs(d))+' '+T('آزاد','free')+'</b><div class="row">'
@@ -249,6 +249,17 @@ function paData(){const en=((db.entries)||[]).filter(e=>e.date===DC.date&&e.actI
  return{share,P,A,U}}
 function paBar(it,d){if(!d||!it.actId)return'';const m=d.share(it),t=it.e-it.s;if(!m)return'';const p=Math.min(100,Math.round(m*100/Math.max(1,t)));return'<div class="dcpa"><i style="width:'+p+'%;background:'+(m>t*1.1?'#f59e0b':'#16a34a')+'"></i></div><div class="m dcpat">'+T('واقعی ','Actual ')+E(mmm(m))+T(' از ',' of ')+E(mmm(t))+(m>t*1.1?' ⚠':m>=t*0.9?' ✔':'')+'</div>'}
 function paSum(d){if(!d||!d.P&&!d.A)return'';return'<div class="c dcpas"><b>📊 '+T('برنامه در برابر واقعی','Plan vs actual')+'</b><div class="m">'+T('چیده‌شده: ','Planned: ')+E(mmm(d.P))+' · '+T('انجام‌شده: ','Done: ')+E(mmm(d.A))+(d.P?' ('+fa(Math.round(d.A*100/d.P))+'٪)':'')+(d.U?' · '+T('بدون برنامه: ','Unplanned: ')+E(mmm(d.U)):'')+'</div></div>'}
+/* v243: بازچینی از الان — کارهای انعطاف‌پذیرِ دیرشده (و انجام‌نشده) به اولین جای خالی بعد از اکنون می‌روند؛ جا نشد ⇒ سینی (چیزی حذف نمی‌شود) */
+function nowMin(){const d=new Date();return Math.ceil((d.getHours()*60+d.getMinutes())/5)*5}
+function lateItems(){if(DC.date!==todayISO())return[];const n=nowMin(),P=(db.plans&&db.plans[DC.date])||[];
+ return DC.items.filter(i=>i.s<n&&i.actId&&i.pr!=='fx'&&i.pr!=='cm'&&i.from!==2&&!/done|skip|carried/.test(((P.find(x=>x.id===i.id)||{}).status)||'')&&!((db.entries||[]).some(e=>e.date===DC.date&&e.actId===i.actId&&(+e.min||0)>=(i.e-i.s)*0.5))&&(actOf(i.actId)||{}).cat!=='sleep').sort((a,b)=>a.s-b.s)}
+function rebalance(){const L=lateItems();if(!L.length)return{ok:0,no:0};const n=nowMin();let ok=0,no=0;
+ const ids=new Set(L.map(i=>i.id));DC.items=DC.items.filter(i=>!ids.has(i.id));
+ L.forEach(it=>{const d=it.e-it.s,bf=+it.bf||0;let put=false;for(const g of stats().freeIv){const st=Math.max(g[0],n)+bf;if(g[1]-st>=d){DC.items.push(Object.assign({},it,{s:st,e:st+d}));put=true;break}}
+  if(put)ok++;else{DC.tray.push({id:it.id,actId:it.actId,min:d,from:it.from||1});no++}});
+ return{ok,no}}
+H.dc_reb=()=>{const L=lateItems();if(!L.length)return;const r=rebalance();dirty();toast(fa(r.ok)+' '+T('کار به بعد از اکنون رفت','moved after now')+(r.no?' · '+fa(r.no)+' '+T('جا نشد؛ در سینی ماند','did not fit; kept in tray'):'')+' — '+T('«اعمال» را بزن یا ↶','tap Apply or ↶'));render()};
+function rebBar(){const L=lateItems();if(!L.length)return'';return'<div class="c dcreb"><button class="chip" data-a="dc_reb">🔄 '+T('بازچینی از الان','Rebalance from now')+' ('+fa(L.length)+')</button><span class="m"> '+T('کارهای عقب‌افتاده‌ی انعطاف‌پذیر به جای خالیِ بعدی می‌روند','Late flexible tasks move to the next free slot')+'</span></div>'}
 const BRK=[90,10];
 H.dc_brk=()=>{const it=selIt();if(!it)return;const cut=it.s+BRK[0];if(it.e-cut<BRK[1]+20)return;const n=Object.assign({},it,{id:'c'+uid(),s:cut+BRK[1],from:0,bf:0});it.e=cut;DC.items.push(n);dirty();render()};
 const PRS=[['fx','🔒','ثابت','Fixed'],['cm','🤝','متعهد','Committed'],['','〰','انعطاف‌پذیر','Flexible'],['op','◌','اختیاری','Optional']];
