@@ -760,3 +760,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v244
 - daycanvas: الگوی هفتگی db.set.dc.wp (wpBar، dc_wps/wpa/wpd).
+
+## v245
+- review2 wOnly؛ courses: dropCards/orphanCards/crs_orphans؛ حذف دوره همه‌چیز را پاک می‌کند.
