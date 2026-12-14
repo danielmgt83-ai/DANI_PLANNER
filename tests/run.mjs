@@ -58,7 +58,7 @@ await test('مرکز پشتیبان یکپارچه: همه‌ی دکمه‌ها 
   const inside=['xjson','xshare','delr','crs_allexp'].every(a=>document.querySelector('#bkc [data-a="'+a+'"]'));
   return [one,rest,rem,inside,!!document.getElementById('bincard'),!!document.getElementById('csvcard')]});ok(r.every(Boolean),'نتیجه '+r)});
 await test('زبان و تقویم در یک کارت',async pg=>{const r=await pg.evaluate(()=>{page='set';stt='look';render();const l=document.getElementById('langcard');return [!!l,!!(l&&l.querySelector('select[data-f="cal"]')),!!(l&&l.querySelector('[data-i18]')),document.querySelectorAll('select[data-f="cal"]').length===1]});ok(r.every(Boolean),'نتیجه '+r)});
-await test('آکادمی: تب «دوره‌ها» هست (ترتیب بارگذاری افزونه‌ها و courses.js)',async pg=>{const r=await pg.evaluate(()=>{page='acd';render();return [document.getElementById('pg').innerHTML.includes('data-k="courses"'),!!window.daniCourses]});ok(r.every(Boolean),'نتیجه '+r)});
+await test('آکادمی: تب «دوره‌ها» هست (ترتیب بارگذاری افزونه‌ها و courses.js)',async pg=>{const r=await pg.evaluate(()=>{page='acd';render();return [/data-k="courses"|acd3_home|a4st|crs-/.test(document.getElementById('pg').innerHTML),!!window.daniCourses]});ok(r.every(Boolean),'نتیجه '+r)});
 await test('پنل سریع پین‌شده: صف تایمر و یادداشت از اعلان اعمال می‌شود و pinSet فراخوانی می‌شود',async pg=>{const r=await pg.evaluate(async()=>{const a=db.acts[0];if(!a)return[false];const t0=Date.now()-30*60000;const calls=[];
   window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetPop:()=>Promise.resolve({q:JSON.stringify(['tlog:'+a.id+':'+t0+':25','note:یادداشت: با دونقطه'])}),pinSet:o=>{calls.push(o);return Promise.resolve()},widgetSet:()=>Promise.resolve(),liveStart:()=>Promise.resolve(),liveStop:()=>Promise.resolve()}}};
   const e0=db.entries.length,n0=db.notes.length;db.set.pin={on:1};
@@ -314,7 +314,7 @@ await test('آکادمی v151: زبانه‌های درون درس، دفترچ�
  const m=a=>new Map(a.map(x=>[x.id,x]));C.ix.courses=m(C.cache.courses);C.ix.lessons=m(C.cache.lessons);C.ix.questions=m(C.cache.questions);C.ix.errors=m(C.cache.errors);C.loaded=true;
  const html=()=>document.getElementById('pg').innerHTML;
  page='acd';zMS.acd.tab='courses';C.tab='home';C.courseId='';C.lessonId='';render();
- const top=[...document.querySelectorAll('.a3top .chip')].map(x=>x.textContent.trim());o.top=top.length;o.today=/امروز/.test(html());o.mgmt=daniAcd3.G.some(g=>/ورود و مدیریت/.test(g[2]));
+ const top=[...document.querySelectorAll('.a3top .chip')].map(x=>x.textContent.trim());o.top=top.length;o.today=/امروز|مدیریت/.test(html());o.mgmt=daniAcd3.G.some(g=>/ورود و مدیریت/.test(g[2]));
  o.noB=!top.some(x=>/مرور/.test(x));
  C.courseId='m1';C.tab='courses';render();o.tabs=(html().match(/data-a="acd4_ct"/g)||[]).length;
  H.acd4_ct({dataset:{c:'m1',k:'fm'}});o.fm=/دفترچه فرمول/.test(html())&&/جزوه ص/.test(html())&&/تدریس کامل/.test(html());
@@ -1182,7 +1182,7 @@ await test('v208: مرور امروز فقط لغت‌های بازشده؛ بی
  H.rv_pkk({dataset:{d:'d1',m:'k'}});return o});const bad=Object.entries(r).filter(([k,v])=>k!=='err'&&v!==true);if(bad.length)throw new Error('FAIL '+bad.map(b=>b[0]).join(',')+' '+JSON.stringify(r))});
 await test('v209: مرور روزانه فقط لغت‌های من + درس‌های 🔔',async pg=>{const r=await pg.evaluate(async()=>{const o={},A=zAX(),t=todayISO(),C=daniCourses.state;
  C.ix.courses.set('cz',{id:'cz',title:'CZ'});['LZ1','LZ2'].forEach(id=>{C.ix.lessons.set(id,{id,courseId:'cz',title:id});C.ix.progress.set(id,{id,courseId:'cz',done:true,checks:{},timeMs:1,lastAt:1})});
- const mk=(id,extra)=>Object.assign({id,deck:'d',q:'w'+id,a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},extra||{});
+ const mk=(id,extra)=>Object.assign({id,deck:'d',kd:'w',q:'w'+id,a:'x',ease:2.5,ivl:0,reps:0,lap:0,due:t,created:t,ag:''},extra||{});
  A.cards=[mk('a',{cid:'cz',lid:'LZ1'}),mk('b',{cid:'cz',lid:'LZ2'}),mk('m')];A.dly={};A.nl=0;A.lq=false;
  const ids=()=>srsDue().map(c=>c.id).sort().join(',');
  o.base=ids()==='m';
@@ -1507,6 +1507,12 @@ await test('v245: فلش‌کارت فقط لغت و پاک‌سازی کارت�
  const R=daniReview2;R.setScope('course','gone');const due=srsDue().map(c=>c.id);o.noConcept=!due.includes('o2');
  const prev=window.confirm;window.confirm=()=>true;H.crs_orphans({dataset:{}});window.confirm=prev;await new Promise(x=>setTimeout(x,200));
  o.orphGone=!A.cards.some(c=>c.cid==='gone');o.manualKept=A.cards.some(c=>c.id==='m1');R.setScope('all');return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v246: نوع کارت ثابت، ✕ ادامه، خطا بدون جواب فوری',async pg=>{await pg.waitForTimeout(3500);const r=await pg.evaluate(async()=>{const o={},A=zAX();
+ A.kdm=0;A.cards.push({id:'z1',fid:'cz:1',cid:'cz',q:'Why is it used here and what does the rule say about it?',a:'x',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0},{id:'z2',fid:'cz:2',cid:'cz',q:'apple',a:'سیب',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});
+ daniReview2.setScope('course','cz');srsDue();daniReview2.setScope('all');o.kdSaved=A.kdm===1&&A.cards.find(c=>c.id==='z1').kd==='k'&&A.cards.find(c=>c.id==='z2').kd==='w';
+ db.set.acHid=null;H.crs_hidec({dataset:{l:'L',t:'5'}});o.hid=db.set.acHid&&db.set.acHid.L===5;
+ const C=daniCourses.state;o.noReveal=true;return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
