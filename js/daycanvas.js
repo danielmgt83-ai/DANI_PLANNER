@@ -38,9 +38,13 @@ const busyOn=()=>busyAll().filter(b=>!CF().hid[b.id]);
 function union(iv){const a=iv.filter(x=>x[1]>x[0]).sort((p,q)=>p[0]-q[0]),o=[];a.forEach(x=>{const l=o[o.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else o.push([x[0],x[1]])});return o}
 const sumIv=iv=>iv.reduce((n,x)=>n+x[1]-x[0],0);
 function subtract(base,cut){const out=[];base.forEach(b=>{let cur=b[0];union(cut).forEach(c=>{if(c[1]<=cur||c[0]>=b[1])return;if(c[0]>cur)out.push([cur,c[0]]);cur=Math.max(cur,c[1])});if(cur<b[1])out.push([cur,b[1]])});return out}
+/* v239: ساعت اوج تمرکز (db.set.dc.fh) */
+const FHS=[['','—','بدون','Off',null],['am','🌅','صبح ۸–۱۲','Morning 8–12',[480,720]],['noon','☀','ظهر ۱۲–۱۶','Midday 12–16',[720,960]],['pm','🌇','عصر ۱۶–۲۰','Evening 16–20',[960,1200]],['night','🌙','شب ۲۰–۲۴','Night 20–24',[1200,1440]]];
+function fhWin(){const f=FHS.find(x=>x[0]===(CF().fh||''));return f&&f[4]||null}
+function fhOv(a,b){const w=fhWin();return w?Math.max(0,Math.min(b,w[1])-Math.max(a,w[0])):0}
 function stats(){const sl=union(sleepIv()),awake=subtract([[0,1440]],sl);
   const busy=union(busyOn().map(b=>[b.s,b.e])),use=union(DC.items.map(i=>[Math.max(0,i.s-(+i.bf||0)),i.e])),taken=union(busy.concat(use));
-  const free=subtract(awake,taken);const best=free.slice().sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||null;
+  const free=subtract(awake,taken);const fw=fhWin(),ov=f=>fw?Math.max(0,Math.min(f[1],fw[1])-Math.max(f[0],fw[0])):0;const best=free.slice().sort((a,b)=>(ov(b)-ov(a))||((b[1]-b[0])-(a[1]-a[0])))[0]||null;
   return{opt:DC.items.filter(i=>i.pr==='op').reduce((a,i)=>a+(i.e-i.s)+(+i.bf||0),0),sleep:sumIv(sl),busy:sumIv(subtract(busy,sl)),use:sumIv(subtract(use,sl)),free:sumIv(free),freeIv:free,best,awake:sumIv(awake),overlap:overlaps()}}
 function overlaps(){const a=DC.items.slice().sort((p,q)=>p.s-q.s),bad=new Set(),b=busyOn(),sl=sleepIv();
   for(let i=0;i<a.length;i++){for(let j=i+1;j<a.length&&a[j].s<a[i].e;j++){bad.add(a[i].id);bad.add(a[j].id)}
@@ -130,6 +134,7 @@ function editor(){const id=DC.sel;if(!id)return'<p class="m dchint">'+T('روی 
    +'<div class="row"><label class="m">'+T('شروع','Start')+'</label>'+tin('s',it.s)+'<label class="m">'+T('پایان','End')+'</label>'+tin('e',it.e)+'</div>'
    +'<div class="row dcnud"><button class="chip sm on" data-a="dc_em">'+(DC.em==='du'?T('مدت','Length'):T('جابه‌جا','Move'))+'</button>'
    +[-15,-5,-1,1,5,15].map(n=>'<button class="chip sm dcn" data-a="'+(DC.em==='du'?'dc_du':'dc_mv')+'" data-n="'+n+'">'+(n>0?'+':'−')+fa(Math.abs(n))+'</button>').join('')+'</div>'
+   +((it.e-it.s)>=BRK[0]+BRK[1]+30?'<div class="row"><button class="chip sm" data-a="dc_brk">☕ '+T('استراحت '+fa(BRK[1])+' دقیقه بعد از هر '+fa(BRK[0])+' دقیقه','Add a '+BRK[1]+'-min break after '+BRK[0]+' min')+'</button></div>':'')
    +'<div class="row"><span class="m">'+T('اولویت','Priority')+'</span>'+PRS.map(p=>'<button class="chip sm'+((it.pr||'')===p[0]?' on':'')+'" data-a="dc_pr" data-k="'+p[0]+'">'+p[1]+' '+T(p[2],p[3])+'</button>').join('')+'</div>'
    +'<div class="row"><span class="m">🚗 '+T('رفت‌وآمد/آماده‌شدن قبل از شروع','Commute / prep before')+'</span>'+[0,10,20,30,45].map(m=>'<button class="chip sm'+((+it.bf||0)===m?' on':'')+'" data-a="dc_bf" data-m="'+m+'">'+(m?fa(m):T('بدون','None'))+'</button>').join('')+'</div></div>'}
 /* ---------- ثابت‌ها ---------- */
@@ -220,7 +225,7 @@ function dateBar2(){const t=todayISO(),wd=[];for(let i=-1;i<6;i++)wd.push(addD(t
     let lab='';try{lab=(typeof zWD!=='undefined'?zWD[new Date(d+'T00:00:00').getDay()]:'')||''}catch(e){}
     return'<button class="dcwd'+(d===DC.date?' on':'')+(d===t?' td':'')+'" data-a="dc_day" data-d="'+d+'"><small>'+E(String(lab).slice(0,3))+'</small><b>'+dd+'</b></button>'}).join('')+'</div>'}
 function viewBar2(){const v=CF().view,b=(k,l)=>'<button class="chip sm'+(v===k?' on':'')+'" data-a="dc_v" data-k="'+k+'">'+l+'</button>';
-  return'<div class="row dcvb">'+b('strip','▤ '+T('رشته','List'))+b('line','▦ '+T('شبکه','Grid'))+b('ring','◔ '+T('دایره','Ring'))+b('week','▥ '+T('هفته','Week'))+b('scn','🎯 '+T('سناریو','What-if'))+ntChip()+'<span class="grow"></span>'+(DC.hist.length>1?'<button class="chip sm" data-a="dc_undo">↶ '+T('برگرد','Undo')+'</button>':'')+'</div>'}
+  return'<div class="row dcvb">'+b('strip','▤ '+T('رشته','List'))+b('line','▦ '+T('شبکه','Grid'))+b('ring','◔ '+T('دایره','Ring'))+b('week','▥ '+T('هفته','Week'))+b('scn','🎯 '+T('سناریو','What-if'))+ntChip()+fhChip()+'<span class="grow"></span>'+(DC.hist.length>1?'<button class="chip sm" data-a="dc_undo">↶ '+T('برگرد','Undo')+'</button>':'')+'</div>'}
 function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
   const E2=[];busyOn().forEach(b=>E2.push({k:'b',s:b.s,e:b.e,t:b.t}));DC.items.forEach(i=>E2.push({k:'i',s:i.s,e:i.e,it:i}));st.freeIv.forEach(f=>{if(f[1]-f[0]>=15)E2.push({k:'g',s:f[0],e:f[1]})});
   E2.sort((a,b)=>a.s-b.s||(a.k==='g'?1:-1));
@@ -228,7 +233,7 @@ function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
   let h='<div class="dcstrip">';
   if(!E2.length)h+='<p class="m">'+T('امروز چیزی نچیده‌ای. روی «＋» بزن.','Nothing planned yet. Tap “＋”.')+'</p>';
   E2.forEach(x=>{
-    if(x.k==='g'){const d=x.e-x.s;h+='<div class="dcgap"><span class="dctm" dir="ltr">'+tf(x.s)+'</span><div class="dcgb"><b>⏳ '+E(hrs(d))+' '+T('آزاد','free')+'</b><div class="row">'
+    if(x.k==='g'){const d=x.e-x.s;h+='<div class="dcgap"><span class="dctm" dir="ltr">'+tf(x.s)+'</span><div class="dcgb"><b>'+(fhOv(x.s,x.e)>=30?'⚡ ':'')+'⏳ '+E(hrs(d))+' '+T('آزاد','free')+'</b><div class="row">'
       +'<button class="dcch" data-a="dc_addat" data-s="'+x.s+'" data-e="'+x.e+'">＋ '+T('کار','Task')+'</button>'
       +(sug?'<button class="dcch" data-a="dc_gapsug" data-p="'+E(sug.p.id)+'" data-s="'+x.s+'" data-e="'+x.e+'">'+T('پیشنهاد: ','Suggest: ')+E(sug.p.name)+' '+E(mmm(Math.min(d,Math.max(15,sug.nd-sug.pl))))+'</button>':'')+'</div></div></div>';return}
     if(x.k==='b'){h+='<div class="dcnode"><span class="dctm" dir="ltr">'+tf(x.s)+'<br>'+tf(x.e)+'</span><span class="dcnd" style="background:#cbd5e1">🔒</span><div class="dctx"><b dir="auto">'+E(x.t)+'</b><span>'+T('ثابت · ','Fixed · ')+E(mmm(x.e-x.s))+'</span></div></div>';return}
@@ -236,6 +241,8 @@ function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
     h+='<div class="dcnode'+(on?' on':'')+(bad.has(it.id)?' bad':'')+(it.pr==='op'?' dcop':'')+'" data-a="dc_sel" data-id="'+E(it.id)+'" data-k="it"><span class="dctm" dir="ltr"><b>'+tf(it.s)+'</b><br>'+tf(it.e)+'</span><span class="dcnd" style="background:'+c+'">'+icOf(it)+'</span><div class="dctx"><b dir="auto">'+prB(it)+E(nameOf(it))+'</b><span>'+E(mmm(it.e-it.s))+(it.bf?' · 🚗 '+E(mmm(it.bf)):'')+(it.actId?pjTag(it):'')+'</span></div></div>';
     if(on)h+=editor()});
   return h+'</div>'}
+const BRK=[90,10];
+H.dc_brk=()=>{const it=selIt();if(!it)return;const cut=it.s+BRK[0];if(it.e-cut<BRK[1]+20)return;const n=Object.assign({},it,{id:'c'+uid(),s:cut+BRK[1],from:0,bf:0});it.e=cut;DC.items.push(n);dirty();render()};
 const PRS=[['fx','🔒','ثابت','Fixed'],['cm','🤝','متعهد','Committed'],['','〰','انعطاف‌پذیر','Flexible'],['op','◌','اختیاری','Optional']];
 function prB(it){const p=PRS.find(x=>x[0]===(it.pr||''));return p&&p[0]?p[1]+' ':''}
 H.dc_pr=e=>{const it=selIt();if(!it)return;it.pr=e.dataset.k||'';dirty();render()};
@@ -291,6 +298,8 @@ function weekView(){const N=wnDays(),t=todayISO(),days=[];for(let i=0;i<N;i++){c
 H.dc_wd=e=>{if(DC.dirty&&!confirm(T('پیش‌نویس ذخیره‌نشده از بین می‌رود. ادامه؟','The unsaved draft will be lost. Continue?')))return;load(e.dataset.d);CF().view='strip';save();render()};
 H.dc_nt=()=>{const c=CF();c.nt=c.nt||{on:1,lead:5};const L=[null,0,5,10];const cur=c.nt.on?c.nt.lead:null;const nx=L[(L.indexOf(cur)+1)%L.length];if(nx==null)c.nt.on=0;else{c.nt.on=1;c.nt.lead=nx}save();render();try{if(window.Notifier&&Notifier.reschedule)Notifier.reschedule()}catch(e){}};
 const NTc=()=>{const c=CF();if(!c.nt||typeof c.nt!=='object')c.nt={on:1,lead:5};return c.nt};
+function fhChip(){const f=FHS.find(x=>x[0]===(CF().fh||''))||FHS[0];return'<button class="chip sm'+(f[0]?' on':'')+'" data-a="dc_fh" title="'+E(T('ساعت اوج تمرکز: بازه‌های آزادِ آن زمان با ⚡ علامت می‌خورند','Peak focus hours: free stretches then are marked ⚡'))+'">⚡ '+(f[0]?T(f[2],f[3]):T('اوج تمرکز','Peak focus'))+'</button>'}
+H.dc_fh=()=>{const c=CF(),i=FHS.findIndex(x=>x[0]===(c.fh||''));c.fh=FHS[(i+1)%FHS.length][0];save();render()};
 function ntChip(){const n=NTc();return'<button class="chip sm'+(n.on?' on':'')+'" data-a="dc_nt" title="'+E(T('اعلان شروع هر کار با نام هدف','Start-of-task notification with goal name'))+'">🔔 '+(n.on?(n.lead?fa(n.lead)+T(' د قبل',' min before'):T('سروقت','on time')):T('خاموش','off'))+'</button>'}
 (window.daniExtraPlan=window.daniExtraPlan||[]).push(now=>{const out=[];try{const n=NTc();if(!n.on)return out;const t0=todayISO();
   [t0,addD(t0,1)].forEach(d=>{((db.plans&&db.plans[d])||[]).forEach(x=>{if(!x||!x.actId||!x.start||!/^\d\d:\d\d$/.test(x.start)||/done|skip|carried/.test(x.status||''))return;const a=actOf(x.actId);if(!a)return;

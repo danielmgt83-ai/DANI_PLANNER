@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.202';
+const VER='2026.11.203';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['⚡','«ساعت‌های من»: ⚡ ساعت اوج تمرکز (صبح/ظهر/عصر/شب) — بازه‌های آزادِ آن زمان علامت می‌خورند و «بهترین بازه» از همان‌ها انتخاب می‌شود؛ ☕ برای بلوک‌های بلند، دکمه‌ی استراحت ۱۰ دقیقه‌ای بعد از هر ۹۰ دقیقه.','My Day: ⚡ peak focus hours mark/choose the best free stretch; ☕ one-tap 10-min break after every 90 min on long blocks.'],
  ['🤝','«ساعت‌های من»: اولویت هر فعالیت (🔒 ثابت · 🤝 متعهد · 〰 انعطاف‌پذیر · ◌ اختیاری) و 🚗 زمان رفت‌وآمد/آماده‌شدن قبل از شروع که از وقت آزاد کم می‌شود؛ زیر حلقه می‌بینی با حذف اختیاری‌ها چقدر آزاد می‌شود.','My Day: per-activity priority (Fixed/Committed/Flexible/Optional) and a commute/prep buffer that is subtracted from free time; see how much frees up if optional ones are dropped.'],
  ['🗓','«ساعت‌های من ← هفته»: بازه‌ی ۷ روز · ۱۴ روز · ماه · تا موعد؛ برای بازه‌های بلند، نقشه‌ی گرمایی روزها (سبزتر = وقت آزاد بیشتر، ⭐ خلوت‌ترین‌ها) و لمس هر روز.','My Day → Week: 7 / 14 days / Month / Until deadline; long ranges show a free-time heat map; tap a day to open it.'],
  ['🎓','پروژه‌ها: کارت خلاصه‌ی بالا (پروژه‌ی فعال · روز تا نزدیک‌ترین موعد · کل زمان مانده) و حلقه‌ی پیشرفت روی هر پروژه.','Projects: a summary card (active · days to next due · time left) and a progress ring on each project.'],
