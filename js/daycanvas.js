@@ -230,7 +230,7 @@ function strip(){const st=stats(),bad=overlaps(),sel=DC.sel;
   const E2=[];busyOn().forEach(b=>E2.push({k:'b',s:b.s,e:b.e,t:b.t}));DC.items.forEach(i=>E2.push({k:'i',s:i.s,e:i.e,it:i}));st.freeIv.forEach(f=>{if(f[1]-f[0]>=15)E2.push({k:'g',s:f[0],e:f[1]})});
   E2.sort((a,b)=>a.s-b.s||(a.k==='g'?1:-1));
   const sug=needInfo().rows.filter(r=>r.nd>r.pl).sort((a,b)=>(a.pl/a.nd)-(b.pl/b.nd))[0];
-  const PA=paData();let h=paSum(PA)+rebBar()+'<div class="dcstrip">';
+  const PA=paData();let h=paSum(PA)+rebBar()+wpBar()+'<div class="dcstrip">';
   if(!E2.length)h+='<p class="m">'+T('امروز چیزی نچیده‌ای. روی «＋» بزن.','Nothing planned yet. Tap “＋”.')+'</p>';
   E2.forEach(x=>{
     if(x.k==='g'){const d=x.e-x.s;h+='<div class="dcgap"><span class="dctm" dir="ltr">'+tf(x.s)+'</span><div class="dcgb"><b>'+(fhOv(x.s,x.e)>=30?'⚡ ':'')+'⏳ '+E(hrs(d))+' '+T('آزاد','free')+'</b><div class="row">'
@@ -260,6 +260,18 @@ function rebalance(){const L=lateItems();if(!L.length)return{ok:0,no:0};const n=
  return{ok,no}}
 H.dc_reb=()=>{const L=lateItems();if(!L.length)return;const r=rebalance();dirty();toast(fa(r.ok)+' '+T('کار به بعد از اکنون رفت','moved after now')+(r.no?' · '+fa(r.no)+' '+T('جا نشد؛ در سینی ماند','did not fit; kept in tray'):'')+' — '+T('«اعمال» را بزن یا ↶','tap Apply or ↶'));render()};
 function rebBar(){const L=lateItems();if(!L.length)return'';return'<div class="c dcreb"><button class="chip" data-a="dc_reb">🔄 '+T('بازچینی از الان','Rebalance from now')+' ('+fa(L.length)+')</button><span class="m"> '+T('کارهای عقب‌افتاده‌ی انعطاف‌پذیر به جای خالیِ بعدی می‌روند','Late flexible tasks move to the next free slot')+'</span></div>'}
+/* v244: الگوی هفتگی — db.set.dc.wp[روزِ هفته]=[{a,s,e,pr,bf}]؛ دستی اعمال می‌شود پس روز استثنا همان روزی است که اعمال نکنی */
+const WDN=[['یکشنبه','Sunday'],['دوشنبه','Monday'],['سه‌شنبه','Tuesday'],['چهارشنبه','Wednesday'],['پنج‌شنبه','Thursday'],['جمعه','Friday'],['شنبه','Saturday']];
+const wdOf=()=>new Date(DC.date+'T12:00:00').getDay();
+function wpGet(){const d=db.set.dc||(db.set.dc={});return d.wp||(d.wp={})}
+H.dc_wps=()=>{const w=wdOf(),L=DC.items.filter(i=>i.actId&&(actOf(i.actId)||{}).cat!=='sleep').map(i=>({a:i.actId,s:i.s,e:i.e,pr:i.pr||'',bf:+i.bf||0}));if(!L.length){toast(T('اول کاری بچین','Plan something first'),1);return}wpGet()[w]=L;save();toast(T('الگوی ','Pattern for ')+T(WDN[w][0],WDN[w][1])+T(' ذخیره شد',' saved'));render()};
+H.dc_wpa=()=>{const w=wdOf(),L=wpGet()[w];if(!L||!L.length)return;let n=0;L.forEach(x=>{if(!actOf(x.a))return;if(DC.items.some(i=>i.s<x.e&&i.e>x.s))return;DC.items.push({id:'c'+uid(),actId:x.a,s:x.s,e:x.e,from:0,pr:x.pr||'',bf:+x.bf||0});n++});if(!n){toast(T('چیزی اضافه نشد؛ جاها پر است','Nothing added; slots are taken'),1);return}dirty();toast(fa(n)+' '+T('کار از الگو آمد — «اعمال» را بزن','tasks from the pattern — tap Apply'));render()};
+H.dc_wpd=()=>{const w=wdOf();if(wpGet()[w]){delete wpGet()[w];save();render()}};
+function wpBar(){const w=wdOf(),p=wpGet()[w],nm=T(WDN[w][0],WDN[w][1]);
+ return'<details class="c dcwp"><summary class="m">📌 '+T('الگوی هفتگی','Weekly pattern')+' · '+E(nm)+(p?' ('+fa(p.length)+')':'')+'</summary><div class="row">'
+ +'<button class="chip" data-a="dc_wps">💾 '+T('ذخیره‌ی چینش این روز به‌عنوان الگوی ','Save this day as the pattern for ')+E(nm)+'</button>'
+ +(p?'<button class="chip" data-a="dc_wpa">📥 '+T('اعمال الگو روی این روز','Apply pattern to this day')+'</button><button class="chip" data-a="dc_wpd">🗑</button>':'')
+ +'</div><div class="m">'+T('الگو خودکار اعمال نمی‌شود؛ هر روز که اعمالش نکنی همان «روز استثنا» است.','The pattern is never auto-applied; a day you skip is an exception day.')+'</div></details>'}
 const BRK=[90,10];
 H.dc_brk=()=>{const it=selIt();if(!it)return;const cut=it.s+BRK[0];if(it.e-cut<BRK[1]+20)return;const n=Object.assign({},it,{id:'c'+uid(),s:cut+BRK[1],from:0,bf:0});it.e=cut;DC.items.push(n);dirty();render()};
 const PRS=[['fx','🔒','ثابت','Fixed'],['cm','🤝','متعهد','Committed'],['','〰','انعطاف‌پذیر','Flexible'],['op','◌','اختیاری','Optional']];
