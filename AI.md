@@ -744,3 +744,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 
 <!-- v222: tools.js launcher (tab 'home' = grid of tiles; tl_tab k=home goes back). daycanvas.js pjCard() impact card (CF().pjo toggle), H.pj_dc, window.daniDayCanvasGo. Next: redesign My Day (timeline A / grid B / inbox C) + shared design kit. -->
+
+
+## v240
+- kd ('w'|'k') روی کارت ذخیره می‌شود (acd4 wf). پک: flashcards/=لغت، concepts/=نکته (kd='k'). review2: cptList، H.rv_md cpt. courses.js: courseAIText/H.crs_aiexp، errOpts، CR.sy (اسکرول).

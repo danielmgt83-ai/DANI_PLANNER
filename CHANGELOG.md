@@ -2,6 +2,7 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+- **v240 (۲۴۳)** — کارت لغت/نکته جدا: acd4 wf/WK فیلد kd؛ courses.js پوشه‌ی concepts/*.json ⇒ kd='k'؛ review2 چیپ «📝 نکته‌ها و گرامر» (H.rv_md cpt)؛ flashGuideText به‌روز؛ courseAIText + H.crs_aiexp (🤖 در سرصفحه‌ی دوره)؛ errOpts: دفترچه‌ی خطا گزینه‌ها را با qInput قفل‌شده نشان می‌دهد و آخرین پاسخ غلط e.la ذخیره می‌شود؛ حافظه‌ی اسکرول CR.sy هنگام open/back. چیزی حذف نشد.
 - **v239 (۲۴۲)** — daycanvas.js: db.set.dc.fh ('am'|'noon'|'pm'|'night')، FHS/fhWin/fhOv/fhChip/H.dc_fh؛ stats.best اولویت با هم‌پوشانی اوج؛ گپ‌ها ⚡. BRK=[90,10] و H.dc_brk: بلوک را در ۹۰ دقیقه می‌شکند و ۱۰ دقیقه استراحت می‌گذارد.
 - **v238 (۲۴۱)** — daycanvas.js: آیتم‌ها it.pr ('fx'|'cm'|''|'op') و it.bf (دقیقه‌ی رفت‌وآمد قبل از شروع) در db.plans[date][i].pr/.bf ذخیره می‌شوند؛ stats.use بافر را هم می‌گیرد و stats.opt جمع اختیاری‌ها؛ ویرایشگر: ردیف اولویت و 🚗؛ استریپ: نشان و نقطه‌چین برای اختیاری.
 - **v237 (۲۴۰)** — daycanvas.js: db.set.dc.wn (7|14|30|'dl')، wnDays/wnChips/H.dc_wn/heatGrid؛ weekView روی N روز؛ نیاز پروژه‌ها = nd×N. «تا موعد» = نزدیک‌ترین موعد پروژه (۷..۱۲۰ روز).
