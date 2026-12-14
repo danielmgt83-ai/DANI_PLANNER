@@ -757,3 +757,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v243
 - daycanvas: lateItems/rebalance/H.dc_reb/rebBar (بازچینی از الان).
+
+## v244
+- daycanvas: الگوی هفتگی db.set.dc.wp (wpBar، dc_wps/wpa/wpd).
