@@ -1494,5 +1494,12 @@ await test('v243: بازچینی از الان',async pg=>{await pg.waitForTimeo
  daniDayCanvas.load(t);page='tools';render();await w(300);o.btn=!!document.querySelector('[data-a=dc_reb]');
  H.dc_reb();await w(200);const it=daniDayCanvas.state().items,tr=daniDayCanvas.state().tray;const m=it.find(x=>x.id==='r1');o.moved=!!m&&m.s>=new Date().getHours()*60+new Date().getMinutes()||tr.some(x=>x.id==='r1');o.fixed=it.some(x=>x.id==='r2'&&x.s===50);o.none=!document.querySelector('[data-a=dc_reb]');return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v244: الگوی هفتگی',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
+ db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'strip'};db.plans[t]=[{id:'w1',actId:a.id,start:'10:00',end:'11:00',goal:60,status:'todo'}];
+ daniDayCanvas.load(t);page='tools';render();await w(300);o.bar=!!document.querySelector('[data-a=dc_wps]');
+ H.dc_wps();o.saved=Object.keys(db.set.dc.wp||{}).length===1;
+ daniDayCanvas.state().items.length=0;render();await w(100);H.dc_wpa();await w(100);const it=daniDayCanvas.state().items;o.applied=it.length===1&&it[0].s===600&&it[0].e===660;
+ H.dc_wpa();o.noDup=daniDayCanvas.state().items.length===1;return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
