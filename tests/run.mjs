@@ -1489,5 +1489,10 @@ await test('v242: برنامه در برابر واقعی',async pg=>{await pg.w
  daniDayCanvas.load(t);page='tools';render();await w(300);const h=document.getElementById('pg').innerHTML;
  o.sum=h.includes('dcpas');o.bar=h.includes('dcpa"');o.nums=/۷۵|75/.test(h);return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v243: بازچینی از الان',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={},t=todayISO(),a=db.acts.find(x=>x.active&&!x.arch&&x.cat!=='sleep');
+ db.entries=db.entries.filter(e=>e.date!==t);db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'strip'};db.plans[t]=[{id:'r1',actId:a.id,start:'00:10',end:'00:40',goal:30,status:'todo'},{id:'r2',actId:a.id,start:'00:50',end:'01:20',goal:30,status:'todo',pr:'fx'}];
+ daniDayCanvas.load(t);page='tools';render();await w(300);o.btn=!!document.querySelector('[data-a=dc_reb]');
+ H.dc_reb();await w(200);const it=daniDayCanvas.state().items,tr=daniDayCanvas.state().tray;const m=it.find(x=>x.id==='r1');o.moved=!!m&&m.s>=new Date().getHours()*60+new Date().getMinutes()||tr.some(x=>x.id==='r1');o.fixed=it.some(x=>x.id==='r2'&&x.s===50);o.none=!document.querySelector('[data-a=dc_reb]');return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
