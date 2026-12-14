@@ -686,7 +686,7 @@ await test('v167: مرور موضوعی — قفل تا مطالعه، محدو�
  H.rv_self({dataset:{l:'L1'}});o.self=ids()==='k1'&&!!A.unl.L1;
  zMA.acd.rate('good');A.cards.find(c=>c.id==='k1').dt=1;zMA.acd.rate('good');o.done=ids()==='';
  H.rv_k({dataset:{k:'all'}});o.all=ids()==='k2,k3';
- daniAcd4.zipCards('c1',[{id:'f9',q:'قضیه؟',a:'پاسخ',lessonId:'L2',groups:['g1']}],[{id:'g1',title:'تعریف‌ها',en:'Definitions',lessonIds:['L1']}]);
+ daniAcd4.zipCards('c1',[{id:'f9',q:'قضیه؟',a:'پاسخ',lessonId:'L2',groups:['g1'],kd:'w'}],[{id:'g1',title:'تعریف‌ها',en:'Definitions',lessonIds:['L1']}]);
  o.rg=A.rg.c1&&A.rg.c1.length===1&&A.rg.c1[0].l[0]==='L1';const f9=A.cards.find(c=>c.fid==='c1:f9');o.g=!!f9&&f9.g[0]==='g1';
  H.rv_g({dataset:{c:'c1',g:'g1'}});o.grp=ids().split(',').indexOf(f9.id)>=0&&ids().split(',').length===2;
  daniReview2.scope.sc=true;o.card=/rvscope/.test(acdReview())&&!/⭐/.test(acdReview());
@@ -1500,6 +1500,13 @@ await test('v244: الگوی هفتگی',async pg=>{await pg.waitForTimeout(3000
  H.dc_wps();o.saved=Object.keys(db.set.dc.wp||{}).length===1;
  daniDayCanvas.state().items.length=0;render();await w(100);H.dc_wpa();await w(100);const it=daniDayCanvas.state().items;o.applied=it.length===1&&it[0].s===600&&it[0].e===660;
  H.dc_wpa();o.noDup=daniDayCanvas.state().items.length===1;return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
+await test('v245: فلش‌کارت فقط لغت و پاک‌سازی کارت‌های دوره‌ی حذف‌شده',async pg=>{await pg.waitForTimeout(3500);const r=await pg.evaluate(async()=>{const o={},A=zAX();
+ A.cards.push({id:'o1',fid:'gone:1',cid:'gone',q:'old word',a:'x',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0},{id:'o2',fid:'gone:2',cid:'gone',q:'What does an adverb modify?',a:'verbs',kd:'k',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0},{id:'m1',q:'mine',a:'من',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});
+ o.has=typeof daniCourses.state==='object';
+ const R=daniReview2;R.setScope('course','gone');const due=srsDue().map(c=>c.id);o.noConcept=!due.includes('o2');
+ const prev=window.confirm;window.confirm=()=>true;H.crs_orphans({dataset:{}});window.confirm=prev;await new Promise(x=>setTimeout(x,200));
+ o.orphGone=!A.cards.some(c=>c.cid==='gone');o.manualKept=A.cards.some(c=>c.id==='m1');R.setScope('all');return o});
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
