@@ -763,3 +763,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v245
 - review2 wOnly؛ courses: dropCards/orphanCards/crs_orphans؛ حذف دوره همه‌چیز را پاک می‌کند.
+
+## v246
+- صفحه‌ی آکادمی رنگی؛ kd ثابت (migKd)؛ concepts/ در پک (loadPackZip قبلاً)؛ DANI-ONE 2.3 قانون ۴-ت؛ خطا: errReveal/lerr؛ acHid.
