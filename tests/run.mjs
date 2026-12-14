@@ -1483,5 +1483,11 @@ await test('v239: اوج تمرکز و استراحت',async pg=>{await pg.waitF
  const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 await test('v240 جدا بودن لغت/نکته و خروجی هوش مصنوعی', async pg=>{await pg.waitForTimeout(3500);return await pg.evaluate(async()=>{const A=zAX();A.cards.push({id:'t1',fid:'zz:1',cid:'zz',q:'area of circle?',a:'pi r2',kd:'k',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});A.cards.push({id:'t2',fid:'zz:2',cid:'zz',q:'apple',a:'سیب',kd:'w',due:'2000-01-01',ease:2.5,ivl:0,reps:0,lap:0});
 const r={};r.k=daniReview2.kind(A.cards.find(c=>c.id==='t1'))==='k';r.w=daniReview2.kind(A.cards.find(c=>c.id==='t2'))==='w';r.fn=typeof daniCourses.courseAIText==='function';return r})});
+await test('v242: برنامه در برابر واقعی',async pg=>{await pg.waitForTimeout(3000);const r=await pg.evaluate(async()=>{const w=ms=>new Promise(x=>setTimeout(x,ms));const o={},t=todayISO(),as=db.acts.filter(x=>x.active&&!x.arch&&x.cat!=='sleep'),a=as[0],b=as[1];
+ db.set.tls={tab:'dc',ei:[],two:[]};db.set.dc={view:'strip'};db.plans[t]=[{id:'q1',actId:a.id,start:'10:00',end:'12:00',goal:120,status:'todo'}];
+ db.entries.push({id:'pa1',date:t,actId:a.id,start:'10:00',end:'11:00',min:60,note:''},{id:'pa2',date:t,actId:b.id,start:'15:00',end:'15:30',min:30,note:''});
+ daniDayCanvas.load(t);page='tools';render();await w(300);const h=document.getElementById('pg').innerHTML;
+ o.sum=h.includes('dcpas');o.bar=h.includes('dcpa"');o.nums=/۷۵|75/.test(h);return o});
+ const bad=Object.entries(r).filter(([k,v])=>v!==true);if(bad.length)throw new Error('FAIL '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
