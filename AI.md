@@ -769,3 +769,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v247
 - review2 scopeFull جمع‌شده/فقط لغت؛ crs_rstp.
+
+## v248
+- backnav.js: برگشت سراسری (history). ورودی جدید = تغییر کلید snapshot؛ مودال=ورودی؛ NAV.mark خاموش.
