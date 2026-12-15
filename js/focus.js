@@ -38,7 +38,7 @@ function apply(){const h=document.documentElement,pg=document.getElementById('pg
   +(st.menu?'<div class="acfm"><button class="chip" data-a="acf_nav">'+(st.nav?'✓ ':'')+T('نمایش منوی برنامه','Show app menu')+'</button><button class="chip" data-a="acf_exit">'+T('خروج از تمرکز (فقط همین صفحه)','Leave focus (this page only)')+'</button><button class="chip" data-a="acf_tog">'+T('خاموش کردن تمرکز در آکادمی','Turn focus off')+'</button></div>':'');
  pg.insertBefore(bar,pg.firstChild);
  /* علامت‌گذاری بخش‌هایی که باید پنهان شوند */
- [...pg.children].forEach(c=>{if(c!==bar&&c.matches&&c.matches('div.c')&&!c.id&&c.querySelector(':scope>h3')&&/Academy|آکادمی/.test((c.querySelector(':scope>h3')||{}).textContent||'')&&c.querySelector('.tabs,.mrow'))c.classList.add('acf-h')});
+ [...pg.children].forEach(c=>{if(c!==bar&&c.matches&&c.matches('div.c')&&!c.id&&c.querySelector(':scope>h3')&&/Academy|آکادمی/.test((c.querySelector(':scope>h3')||{}).textContent||'')&&(c.querySelector('.tabs,.mrow')||c.children.length<=2))c.classList.add('acf-h')});
  const crs=document.getElementById('crs');if(crs){const f=crs.firstElementChild;if(f&&f.matches('div.c')&&f.querySelector('.tabs'))f.classList.add('acf-h');crs.querySelectorAll(':scope>.a4cr').forEach(e=>e.classList.add('acf-h'))}
  /* سنجاق: صورت سؤال (پیش‌فرض آزاد) و هر بخش `.acf-pin` (مثل متن مشترک؛ پیش‌فرض سنجاق) */
  document.querySelectorAll('.crs-stem,.acf-pin').forEach(x=>{x.classList.add('acf-pin');const k=pk(x);x.classList.toggle('on',pinned(k,x));if(!x.querySelector(':scope>.acf-pb'))x.insertAdjacentHTML('afterbegin','<button class="chip sm acf-pb np" data-a="acf_pin" data-k="'+E(k)+'" aria-label="pin">📌</button>')})}

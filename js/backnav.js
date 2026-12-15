@@ -32,5 +32,10 @@ if(typeof modal==='function'&&typeof closeM==='function'){const _m=modal,_c=clos
 window.addEventListener('popstate',e=>{if(ign>0){ign--;return}const i=e.state&&e.state.dnv;if(i===undefined||i===null||!ST.length)return;if(i>=ST.length-1)return;
  let closed=false;while(ST.length-1>i){const p=ST.pop();if(p.modal){closed=true;modalOn=false;try{document.getElementById('ovl').innerHTML=''}catch(x){}}}
  const t=ST[ST.length-1];if(!t)return;if(closed&&keyOf(t)===keyOf(snap())){last=keyOf(t);return}restore(t)});
+/* v251: برای دکمه‌ی برگشتِ بومیِ اندروید (MainActivity): اگر قدمی برای برگشت هست انجامش بده و true بده؛ وگرنه false = برنامه بسته شود. بدون تکیه بر history مرورگر. */
+window.daniBackNative=function(){try{
+ const o=document.getElementById('ovl');if(modalOn&&o&&o.innerHTML.trim()){closeM();return true}
+ if(ST.length>1){const p=ST.pop();const t=ST[ST.length-1];if(p&&p.modal){try{document.getElementById('ovl').innerHTML=''}catch(x){}modalOn=false;if(keyOf(t)===keyOf(snap())){last=keyOf(t);return true}}restore(t);return true}
+ }catch(e){console.error('backnative',e)}return false};
 window.daniBack={stack:()=>ST.length,peek:()=>ST.slice()};
 })();
