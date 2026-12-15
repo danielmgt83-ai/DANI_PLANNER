@@ -779,3 +779,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v250 — فشرده‌سازی عکس‌ها
 تمام jpg/png در img و android-shell/res با PIL بازذخیره شد (PNG optimize، JPEG q82 progressive)؛ فقط اگر ≥۵٪ کوچک‌تر می‌شد. کدی عوض نشد. APK لازم نیست مگر بخواهد res جدید در APK برود.
+
+
+## v251 — برگشت
+علت بسته‌شدن برنامه با برگشتِ گوشی روی گوشی واقعی: history.pushState در WebView قابل‌اعتماد نبود. راه‌حل بومی: MainActivity قبل از بستن، window.daniBackNative() را اجرا می‌کند (پشته‌ی ST را خودش پاپ و restore می‌کند؛ true=کار شد، false=ببند). نیاز به APK جدید. دکمه‌های برگشت تکراری در حالت تمرکز پنهان (dani.css).

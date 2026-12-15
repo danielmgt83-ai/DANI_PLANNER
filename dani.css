@@ -119,6 +119,7 @@ svg.ic.icfr .icfg{stroke-width:calc(var(--icw,1.7)*.85px)}
 svg.ic.icfr .icfg *{vector-effect:non-scaling-stroke}
 /* v162.3 — تمرکز در آکادمی */
 html[data-acf="1"] #hero,html[data-acf="1"] #atrow,html[data-acf="1"] #pgband,html[data-acf="1"] .acf-h{display:none!important}
+html[data-acf="1"] .crs-ret,html[data-acf="1"] .tlbar{display:none!important}
 html[data-acf="1"][data-acfn="0"] #nav,html[data-acf="1"][data-acfn="0"] #mb{display:none!important}
 html[data-acf="1"][data-acfn="0"] .app{padding-bottom:12px!important}
 .acfbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin:0 0 8px;background:var(--c);border:1px solid var(--b);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
