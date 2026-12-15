@@ -772,3 +772,10 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v248
 - backnav.js: برگشت سراسری (history). ورودی جدید = تغییر کلید snapshot؛ مودال=ورودی؛ NAV.mark خاموش.
+
+## v249
+- core.js E(): early date filter (a0=addD(a,-1)..b)؛ پروفایل: tm/regex برای همه‌ی ثبت‌ها در هر فراخوانی گلوگاه بود.
+
+
+## v250 — فشرده‌سازی عکس‌ها
+تمام jpg/png در img و android-shell/res با PIL بازذخیره شد (PNG optimize، JPEG q82 progressive)؛ فقط اگر ≥۵٪ کوچک‌تر می‌شد. کدی عوض نشد. APK لازم نیست مگر بخواهد res جدید در APK برود.
