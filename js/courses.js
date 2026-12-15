@@ -1552,7 +1552,7 @@ hh('cview',el=>{CR.cv=CR.cv||{};CR.cv[el.dataset.c]=el.dataset.v==='ch'?'ch':'se
 const goTab=k=>{stopStudy();if(CR.tab==='quiz'&&CR.quiz&&k!=='quiz')leaveQuiz();CR.tab=k;CR.msg=null;rerender();window.scrollTo(0,0)};
 /* v192: «برگشت به همان جا» — پشته‌ی بازگشت + دکمه‌ی برگشت گوشی */
 const NAV={n:0,ign:0,push(o){CR.stack=CR.stack||[];CR.stack.push({zt:(o&&o.zt)||zMS.acd.tab,tab:(o&&o.tab)||CR.tab,c:CR.courseId,l:CR.lessonId,y:window.scrollY||0,rq:CR.quiz?CR.quiz.id:''});if(CR.stack.length>6)CR.stack.shift();NAV.mark()},
- mark(){try{history.pushState({dn:1},'');NAV.n++}catch(e){}},
+ mark(){/* v248: تاریخچه را backnav.js مدیریت می‌کند */},
  pop(){if(NAV.n>0){NAV.n--;NAV.ign++;try{history.back()}catch(e){NAV.ign--}}},
  restore(st){if(CR.quiz){try{leaveQuiz()}catch(e){}clearInterval(CR.tmr);CR.quiz=null}stopStudy();zMS.acd.tab=st.zt;CR.tab=st.tab;CR.courseId=st.c;CR.lessonId=st.l;CR.keyId='';if(st.l)CR.studyAt=Date.now();rerender();if(st.rq)setTimeout(()=>resumeQuiz(st.rq),80);else setTimeout(()=>window.scrollTo(0,st.y||0),60)},
  back(){const st=(CR.stack||[]).pop();if(!st)return false;NAV.restore(st);return true},

@@ -11,6 +11,7 @@ const P2={tab:'day',date:'',f:null,sub:'busy'};
 const TABS=[['day','🗓',['برنامه‌ی روز','Day plan']],['exp','🎯',['توقع هفته و ماه','Week & month goals']],['bh','⛔',['ساعت پر · عادت · یادآور','Busy · Habits · Reminders']],['cal','📅',['تقویم و موعدها','Calendar & deadlines']]];
 const OLD={busy:['bh','busy'],hab:['bh','hab'],rem:['bh','rem'],dl:['cal'],tpl:['day']};
 window.daniP2Sel=d=>{P2.cm=d;P2.cs=d};
+window.daniP2St={get:()=>({tab:P2.tab,sub:P2.sub,date:P2.date}),set:o=>{if(!o)return;P2.tab=o.tab;P2.sub=o.sub;if(o.date)P2.date=o.date}};
 window.daniP2Go=(tab,date)=>{tab=tab||'day';if(OLD[tab]){if(OLD[tab][1])P2.sub=OLD[tab][1];tab=OLD[tab][0]}P2.tab=tab;if(date)P2.date=date;page='plan2';render();try{window.scrollTo(0,0)}catch(e){}};
 H.p2_pj=()=>{page='pj';render();try{window.scrollTo(0,0)}catch(e){};setTimeout(()=>{const d=document.getElementById('dlmv');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)};
 H.p2_t=e=>{P2.tab=e.dataset.k;render()};

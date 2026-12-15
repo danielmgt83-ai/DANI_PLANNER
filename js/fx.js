@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.211';
+const VER='2026.11.212';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['⬅️','دکمه‌ی برگشتِ گوشی حالا همه‌جا کار می‌کند: هر جابه‌جایی (صفحه، زبانه، دوره ← درس…) یک قدم در تاریخچه است و برگشت به همان جای قبلی با همان اسکرول می‌رود؛ باز بودن پنجره‌ی بازشو هم اول با برگشت بسته می‌شود. فقط در صفحه‌ی خانه برنامه بسته می‌شود.','Phone Back now works everywhere: every move (page, tab, course → lesson…) is one history step and Back returns to the previous place with its scroll; open pop-ups close first. The app only exits from Home.'],
  ['🧭','مرور لغت‌ها: فهرست محدوده کوتاه شد؛ فقط لغت‌ها شمرده می‌شوند و درس‌های هر دوره زیر «▾ N درس» جمع هستند (دوره‌ی انتخاب‌شده باز است). داخل هر درس «↺ پاک‌کردن پیشرفت این درس» هست تا «ادامه‌ی درس» نیمه‌کاره حذف شود. آزمون چنددرسی همان «آزمون‌ساز» در مرکز آزمون است.','Word review: shorter scope list, words only, lessons collapsed per course. Each lesson has ↺ Reset progress. Multi-subject exams = the Exam builder in Exam center.'],
  ['🎨','صفحه‌ی اصلی آکادمی جذاب‌تر شد: کارت رنگی «ادامه‌ی مطالعه» با ✕ (قابل‌حذف)، آمار در یک ردیف، دوره‌ها با نوار رنگی، درصد و «▶ بعدی». صف مرور، فلش‌کارت، خطا و نشانک هرکدام صفحه‌ی جدا شدند (بدون ردیف چیپِ مشترک). دفترچه‌ی خطا: جواب سبز اول نشان داده نمی‌شود («👁 نمایش پاسخ») و درس بدون خطا فقط پیام خودش را نشان می‌دهد. کارت‌های قدیمی یک‌بار به نوع لغت/نکته تبدیل و ذخیره می‌شوند.','Academy home is more attractive: colourful Continue card with ✕, one-row stats, coloured course rows with %, ▶ Next. Review, cards, mistakes and bookmarks are separate pages. Error notebook hides the answer until you tap 👁; a lesson with no mistakes shows only its own message. Old cards are converted once to word/note type.'],
  ['🧹','فلش‌کارت فقط برای لغت: کارت‌های نکته/گرامر دیگر در صف مرور لغت نمی‌آیند (فقط در «📝 نکته‌ها و گرامر»). حذف دوره حالا همه‌چیزش (فلش‌کارت‌ها، خطاها، نشانک‌ها، پیشرفت) را پاک می‌کند و برای کارت‌های قدیمیِ مانده از دوره‌های حذف‌شده دکمه‌ی «🧹 پاک‌کردن» در بخش «دوره‌های نصب‌شده» هست.','Flashcards are words only: note/grammar cards no longer appear in the word queue (only in “Notes & grammar”). Deleting a course now removes everything (cards, mistakes, bookmarks, progress), and a 🧹 button cleans leftover cards of already-deleted courses.'],

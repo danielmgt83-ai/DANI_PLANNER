@@ -64,5 +64,5 @@ H.acd3_cont=e=>{AH.home=false;zMS.acd.tab='courses';try{H.crs_open({dataset:{c:e
 {const _pg=PG.acd;if(typeof _pg==='function')PG.acd=function(){const c=CRs();if(AH.home&&!(c&&c.quiz))return launcher();return backBar()+_pg.apply(this,arguments)}}
 {const _g=H.go;if(typeof _g==='function')H.go=function(e){const d=e&&e.dataset;if(d&&d.p==='acd'&&page!=='acd')AH.home=true;return _g.apply(this,arguments)}}
 try{const st=document.createElement('style');st.textContent='.a3hero{background:linear-gradient(135deg,#4338ca,#6366f1)!important;color:#fff}.a3nums{display:flex;gap:10px;margin-bottom:12px}.a3nums div{flex:1;background:rgba(255,255,255,.16);border-radius:16px;padding:10px;text-align:center}.a3nums b{font-size:26px;display:block}.a3nums span{font-size:11px}.a3go{display:block;width:100%;border:0;border-radius:16px;padding:12px;background:#fff;color:#4338ca;font:inherit;font-weight:700;cursor:pointer}.a3cont{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;font:inherit;color:inherit;cursor:pointer}.a3cont .grow{flex:1;min-width:0}';document.head.appendChild(st)}catch(e){}
-window.daniAcd3={cur,V,G};
+window.daniAcd3={cur,V,G,AH};
 })();
