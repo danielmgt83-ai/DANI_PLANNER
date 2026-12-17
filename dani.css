@@ -163,3 +163,11 @@ html:has(.acrv) .rvst .t{display:flex;gap:4px;flex-wrap:wrap}html:has(.acrv) .rv
 html:has(.acrv) .rvst .bar{height:5px;margin:4px 0}
 html:has(.acrv) .c2card{max-height:calc(100dvh - 290px)}
 html:has(.acrv) .c{margin-block:6px}
+/* v255: مرور فشرده‌ی Anki‌وار */
+html:has(.acrv) .rvst .t{justify-content:center;gap:14px}
+html:has(.acrv) .rvst .tile{flex:0 1 auto;background:transparent!important;padding:0 2px;gap:4px}
+html:has(.acrv) .rvst .tile b{font-size:19px}
+html:has(.acrv) .acrv .acb{padding:6px 2px;gap:0;border-width:2px;border-radius:12px;font-size:14px}
+html:has(.acrv) .acrv .acb small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html:has(.acrv) .acrv .acbtns{gap:6px;padding:4px 0 2px}
+html:has(.acrv) .c2card{max-height:calc(100dvh - 250px)}

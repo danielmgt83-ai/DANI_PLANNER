@@ -799,3 +799,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 - courses.js: essay `crs_essa` (it.esa) show-answer; `scOk` supports `s.ls`; `ses_go` review→errors scoped to part lessons, cards→NAV.push+courseId.
 - review2.js `statusInline`: groups rebuilt from session queue when srsDue non-empty.
 - wordtap.js: `wt_net` (opt-in per tap: dictionaryapi.dev IPA/def + mymemory fa) and `wt_addn`.
+
+## v255 (2026.11.219)
+- dani.css: compact Anki-like review (tiles as one line, shorter .acb, bigger .c2card). CSS only.
