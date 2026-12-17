@@ -794,3 +794,8 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 ## v253
 - dani.css: .acrv>.acshow بدون background (قبلاً سفید روی سفید). html:has(.acrv) فشرده‌سازی مرور. focus.js: کارت Academy در تمرکز بی‌قید پنهان.
 - courses.js: studyOf/cardsStat/stChip/partStudy/lessonStudyChips/sesStudyChip.
+
+## v254 (2026.11.218)
+- courses.js: essay `crs_essa` (it.esa) show-answer; `scOk` supports `s.ls`; `ses_go` review→errors scoped to part lessons, cards→NAV.push+courseId.
+- review2.js `statusInline`: groups rebuilt from session queue when srsDue non-empty.
+- wordtap.js: `wt_net` (opt-in per tap: dictionaryapi.dev IPA/def + mymemory fa) and `wt_addn`.
