@@ -783,3 +783,9 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v251 — برگشت
 علت بسته‌شدن برنامه با برگشتِ گوشی روی گوشی واقعی: history.pushState در WebView قابل‌اعتماد نبود. راه‌حل بومی: MainActivity قبل از بستن، window.daniBackNative() را اجرا می‌کند (پشته‌ی ST را خودش پاپ و restore می‌کند؛ true=کار شد، false=ببند). نیاز به APK جدید. دکمه‌های برگشت تکراری در حالت تمرکز پنهان (dani.css).
+
+
+## v252
+- review2 rate: کارتِ تمام‌شده قبل از _rate به SC.done می‌رود و daniCards2.force(id) تا cur() همان کارت را بدهد (قبلاً رندر کارت قبلی را نشان می‌داد). finishCard در حالت learn-ahead ('la'!==false) تا وقتی srsDue() خالی نشده تمام نمی‌شود (قبلاً ۱۰ کلمه یک‌بار می‌آمد).
+- courses.js: نوار مطالعه #crs-rdb و علامت #crs-rd با tick هر ۷۰۰ms؛ p.rdi/p.rdn ذخیره (بی‌رندر). hh back/qpause داخل درس daniBackNative را صدا می‌زنند.
+- backnav: snapshot آزمون یک ورودی (t:'quiz',q:0)؛ ورودی مودالِ بسته‌شده در daniBackNative حذف.
