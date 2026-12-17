@@ -142,7 +142,8 @@ html[data-acf="1"][data-acfn="0"] .app{padding-bottom:12px!important}
 math{font-family:"DaniMath","Latin Modern Math","STIX Two Math","Cambria Math",math,serif}
 
 /* v252: فلش‌کارت — دکمه‌های نمایش پاسخ / امتیاز همیشه پایین صفحه می‌مانند و لازم نیست اسکرول کنی؛ فقط متن بلندِ پشت کارت داخل خودش اسکرول می‌شود */
-.acrv .acbtns,.acrv>.acshow{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:6;background:var(--c,#fff);padding:6px 0 4px;box-shadow:0 -8px 10px -8px #0003}
+.acrv .acbtns{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:6;background:var(--c,#fff);padding:6px 0 4px;box-shadow:0 -8px 10px -8px #0003}
+.acrv>.acshow{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:6;box-shadow:0 6px 16px #0004}
 .acrv .c2hint{margin-top:4px}.acrv .c2hint p{margin:4px 0}
 html:has(.acrv) body{overscroll-behavior-y:contain}
 
@@ -153,3 +154,12 @@ html:has(.acrv) body{overscroll-behavior-y:contain}
 .crs-rd{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px;color:var(--p,#3b82f6);font-weight:600}
 .crs-rd:before,.crs-rd:after{content:"";flex:1;border-top:2px dashed var(--p,#3b82f6);opacity:.6}
 html[data-acf="1"] .crs-rdb{top:58px}
+
+/* v253: نشانگرهای مطالعه/کار (خودکار) — جدا از تیک اطمینان */
+.rdchip{font-weight:600;font-size:11px;margin-inline-start:4px;background:rgba(127,127,127,.18);color:inherit}.rdchip.rd1{background:#f59e0b33;color:#b45309}.rdchip.rd2{background:#16a34a33;color:#15803d}
+/* v253: صفحه‌ی مرور فشرده تا بدون اسکرول جا شود */
+html:has(.acrv) .acrv>h3{display:none}
+html:has(.acrv) .rvst .t{display:flex;gap:4px;flex-wrap:wrap}html:has(.acrv) .rvst .tile{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 4px;border-radius:10px}html:has(.acrv) .rvst .tile b{display:inline;font-size:15px}html:has(.acrv) .rvst .tile small{font-size:10px}
+html:has(.acrv) .rvst .bar{height:5px;margin:4px 0}
+html:has(.acrv) .c2card{max-height:calc(100dvh - 290px)}
+html:has(.acrv) .c{margin-block:6px}
