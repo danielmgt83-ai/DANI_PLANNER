@@ -1568,7 +1568,7 @@ hh('msgx',()=>{CR.msg=null;rerender()});
 hh('retry',()=>{if(IDB.mem&&(CR.cache.courses.length||CR.cache.progress.length)&&!confirm('داده‌ی موقتیِ فعلی (دوره‌ها و پیشرفت) هنگام تلاش مجدد پاک می‌شود. اگر پشتیبان نگرفته‌ای انصراف بده. ادامه؟'))return;CR.err='';IDB.p=null;IDB.mem=false;IDB.memErr=null;Object.keys(MEMDB).forEach(k=>delete MEMDB[k]);CR.assetCourse='';return crLoad().then(rerender)});
 hh('open',el=>{stopStudy();const c=el.dataset.c,l=el.dataset.l;CR.sy=CR.sy||{};const _d0=CR.courseId?(CR.lessonId?2:1):0,_d1=l?2:1;CR.sy[_d0]=window.scrollY||0;{const away=zMS.acd.tab!=='courses'||CR.tab!=='courses';if(away){NAV.push({zt:zMS.acd.tab,tab:CR.tab});CR.tab='courses';zMS.acd.tab='courses'}else{const d0=CR.courseId?(CR.lessonId?2:1):0,d1=l?2:1;if(d1>d0)NAV.mark();else if(d1<d0)NAV.pop()}}CR.tab='courses';CR.courseId=c;CR.lessonId=l||'';CR.msg=null;
   return crAssets(c).then(()=>{if(l)CR.studyAt=Date.now();rerender();const y=_d1<_d0?(CR.sy[_d1]||0):0;window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),80)})});
-hh('back',()=>{CR.stack=[];CR.sy=CR.sy||{};const y=CR.sy[0]||0;if(CR.courseId)NAV.pop();stopStudy();CR.courseId='';CR.lessonId='';rerender();if(y){window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),80)}});
+hh('back',()=>{/* v252: داخل درس، «برگشت» = یک قدم عقب (همان جایی که از آن آمدی: دوره/جلسه‌ها، نه فهرست کل) */if(CR.lessonId&&window.daniBackNative){const l0=CR.lessonId;if(window.daniBackNative()&&CR.lessonId!==l0)return}CR.stack=[];CR.sy=CR.sy||{};const y=CR.sy[0]||0;if(CR.courseId)NAV.pop();stopStudy();CR.courseId='';CR.lessonId='';rerender();if(y){window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),80)}});
 hh('chtog',el=>{CR.chOpen=CR.chOpen||{};const k=el.dataset.k,c=CR.ix.courses.get(CR.courseId),def=c?chDef(c,c.chapters.find(x=>x.id===k)||{id:k}):true;CR.chOpen[k]=!(CR.chOpen[k]!==undefined?CR.chOpen[k]:def);rerender()});
 hh('mz',el=>{CR.mz=Math.min(2,Math.max(.7,+(CR.mz+(+el.dataset.d)*.15).toFixed(2)));try{localStorage.setItem('crs_mz',CR.mz)}catch(e){}rerender()});
 hh('zoom',el=>{const u=assetUrl(el.dataset.p);if(u)modal('<div class="crs-zm"><img src="'+u+'" alt=""></div><div class="row"><button data-a="cl">بستن</button></div>')});
@@ -1624,7 +1624,7 @@ hh('edue',()=>{CR.edue=!CR.edue;CR.es='';rerender()});
 hh('qcheck',()=>{touchQ();const q=CR.ix.questions.get(CR.quiz.qids[CR.qi]),it=curItem();it.checked=true;it.ok=grade(QR(q,it),it.answer).ok;persistSoon();rerender()});
 hh('qsubmit',()=>{const a=CR.quiz,un=a.qids.filter(id=>{const t=a.items[id];return!t||t.answer==null||t.answer===''||(Array.isArray(t.answer)&&!t.answer.length)}).length;if(un&&!confirm(faN(un)+' سؤال بی‌پاسخ است. پایان و تصحیح؟'))return;return submitQuiz()});
 hh('qquit',()=>{if(!confirm('آزمون رها و حذف شود؟'))return;const id=CR.quiz.id;clearInterval(CR.tmr);CR.quiz=null;return delUser('attempts',id).then(rerender)});
-hh('qpause',()=>{leaveQuiz();clearInterval(CR.tmr);CR.quiz=null;toast('ذخیره شد؛ از «نیمه‌تمام» ادامه بده');rerender()});
+hh('qpause',()=>{leaveQuiz();clearInterval(CR.tmr);CR.quiz=null;toast('ذخیره شد؛ از «نیمه‌تمام» ادامه بده');if(window.daniBackNative&&window.daniBackNative()&&CR.tab!=='quiz'&&!CR.quiz)return;CR.tab='courses';rerender()});
 hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scrollTo(0,0)});
 hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
 hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
@@ -1911,6 +1911,28 @@ function mount(){
   crLoad().then(()=>{if(inCrs())rerender()});
   /* v233: ورود تازه به آکادمی (از منو/خانه) همیشه صفحه‌ی اصلی دوره‌هاست، نه فلش‌کارت یا دفترچه‌ی خطای دفعه‌ی قبل */
   {const _g=H.go;if(typeof _g==='function')H.go=function(e){const d=e&&e.dataset;if(d&&d.p==='acd'&&page!=='acd'&&!CR.quiz){try{zMS.acd.tab='courses';CR.tab='home';CR.courseId='';CR.lessonId='';CR.stack=[]}catch(x){}}return _g.apply(this,arguments)}}
+  /* v252: «تا اینجا خواندی» — جای مطالعه خودکار ذخیره می‌شود (p.rdi)، یک خط باریک بالای درس پیشرفت را نشان می‌دهد و علامت 📍 جایی را که ماندی؛ تیک «تمام کردم» جدا و دستی می‌ماند */
+  (function(){let sv=0,svI=-1;
+   function kids(b){return[...b.children].filter(x=>!x.classList.contains('crs-rd')&&x.offsetHeight>0)}
+   function tick(){try{
+    if(page!=='acd'||CR.tab!=='courses'||!CR.lessonId)return;
+    const b=document.querySelector('.crs-body');if(!b)return;
+    const l=CR.ix.lessons.get(CR.lessonId);if(!l)return;
+    const ch=kids(b),n=ch.length;if(n<3)return;
+    const p=CR.ix.progress.get(l.id)||{};
+    if(b.dataset.rd!==l.id){b.dataset.rd=l.id;svI=-1;
+     b.querySelectorAll('.crs-rd').forEach(x=>x.remove());const o=document.getElementById('crs-rdb');if(o)o.remove();
+     const k=Math.min(p.rdi|0,n-1);
+     if(!p.done&&k>0&&k<n-1){const m=document.createElement('div');m.className='crs-rd np';m.id='crs-rd';m.innerHTML='<span>📍 '+TT('تا اینجا خواندی','You read up to here')+'</span>';ch[k].after(m)}
+     const bar=document.createElement('div');bar.className='crs-rdb np';bar.id='crs-rdb';bar.innerHTML='<i></i><b></b>';bar.setAttribute('data-a','crs_rdgo');bar.title=TT('برو به جایی که ماندی','Jump to where you stopped');b.parentNode.insertBefore(bar,b)}
+    let idx=-1;const vh=window.innerHeight*.9;for(let i=0;i<n;i++){if(ch[i].getBoundingClientRect().top<vh)idx=i;else break}
+    const best=Math.max(idx,p.rdi|0,svI);const frac=p.done?1:Math.min(1,(best+1)/n);
+    const bar=document.getElementById('crs-rdb');if(bar){bar.firstChild.style.width=Math.round(frac*100)+'%';bar.lastChild.textContent=faN(Math.round(frac*100))+'٪'}
+    if(idx>(p.rdi|0)&&idx>svI&&Date.now()-sv>1500){sv=Date.now();svI=idx;saveProg(l,{rdi:idx,rdn:n}).catch(()=>{})}
+   }catch(e){}}
+  setInterval(tick,700);
+  hh('rdgo',()=>{const m=document.getElementById('crs-rd');if(m)m.scrollIntoView({behavior:'smooth',block:'center'});else window.scrollTo({top:0,behavior:'smooth'})});
+  })();
   window.daniCourses={courseAIText,nav:NAV,flashGuideText,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
 }
 mount();

@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.215';
+const VER='2026.11.216';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🃏','فلش‌کارت درست شد: کلمه‌های درس حالا مثل Anki تکرار می‌شوند (سخت/خوب مهم است و جلسه تا تمام شدن همه‌ی کارت‌ها نمی‌بندد)؛ باگ «کلمه‌ی قبلی با جواب بعدی» رفع شد؛ دکمه‌ها همیشه پایین صفحه‌اند. در درس، نوار باریک «تا اینجا خواندی» و علامت 📍 هست و تیک «تمام کردم» جدا می‌ماند. «برگشت» داخل درس/آزمون/دفتر خطا یک قدم عقب می‌رود.','Flashcards fixed: lesson words now repeat Anki-style (Hard/Good matter, the session no longer ends early); the “previous word, next answer” bug is gone; buttons stay at the bottom. Lessons get a thin “read up to here” bar and a 📍 marker, with the Done tick kept separate. Back inside a lesson/quiz/error notebook steps back one level.'],
  ['⬅️','برگشت ساده‌تر: داخل درس (حالت تمرکز) فقط یک دکمه‌ی «برگشت» می‌ماند و دکمه‌های تکراری (‹ بالا، «برگشت به جای قبلی») پنهان می‌شوند؛ دکمه‌ی پایین حالا «✓ تمام‌شده» نوشته شده تا شبیه برگشت نباشد. دکمه‌ی برگشتِ گوشی هم (با APK جدید) اول یک قدم عقب می‌رود و فقط در خانه برنامه را می‌بندد.','Simpler back: inside a lesson (focus mode) only one Back button remains; duplicates are hidden and the bottom ↩ now reads “✓ Done”. The phone Back button (with the new APK) steps back first and only closes the app on Home.'],
  ['📦','حجم برنامه کمتر شد: عکس‌های تم‌ها و ویجت‌ها بدون تغییر محسوس در ظاهر فشرده شدند (حدود ۱٫۶ مگابایت سبک‌تر) و دانلود/بارگذاری سریع‌تر است.','App is lighter: theme and widget images were compressed with no visible change (~1.6 MB smaller), so loading is faster.'],
  ['⚡','سرعت: برنامه وقتی ثبت‌های زیاد (هزاران) دارد خیلی کند می‌شد؛ خواندن ثبت‌ها حالا فقط بازه‌ی لازم را بررسی می‌کند. صفحه‌ی خانه و «روز من» حدود ۴ تا ۵ برابر سریع‌تر و نتایج حدود ۳ برابر سریع‌تر شد.','Speed: the app slowed down with thousands of entries; reading entries now only checks the needed range. Home and My Day are about 4–5× faster, Results about 3×.'],

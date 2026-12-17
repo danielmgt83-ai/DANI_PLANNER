@@ -7,14 +7,14 @@ const ST=[];let last='',RS=false,ign=0,modalOn=false;
 const g=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
 function snap(){const CRs=g(()=>window.daniCourses&&window.daniCourses.state,null),ac=g(()=>window.daniAcd3&&window.daniAcd3.AH,null),p2=g(()=>window.daniP2St&&window.daniP2St.get(),null);
  return{page:g(()=>page,'home'),stt:g(()=>stt,undefined),ssub:window.daniSetSub,vd:g(()=>vd,undefined),p2,tls:g(()=>db.set.tls&&db.set.tls.tab,undefined),
-  zt:g(()=>zMS.acd.tab,undefined),ah:ac?!!ac.home:undefined,cr:CRs?{c:CRs.courseId||'',l:CRs.lessonId||'',t:CRs.tab||'',q:CRs.quiz?1:0}:undefined,y:0}}
+  zt:g(()=>zMS.acd.tab,undefined),ah:ac?!!ac.home:undefined,cr:CRs?{c:CRs.courseId||'',l:CRs.lessonId||'',t:(CRs.quiz||CRs.tab==='quiz')?'quiz':(CRs.tab||''),q:0}:undefined,y:0}}
 const keyOf=s=>{const o=Object.assign({},s);delete o.y;return JSON.stringify(o)};
 function restore(s){RS=true;try{
   page=s.page;if(s.stt!==undefined&&typeof stt!=='undefined')stt=s.stt;if('ssub' in s)window.daniSetSub=s.ssub;
   if(s.p2&&window.daniP2St)window.daniP2St.set(s.p2);
   if(s.tls!==undefined&&db.set.tls&&typeof db.set.tls==='object')db.set.tls.tab=s.tls;
   if(s.ah!==undefined&&window.daniAcd3&&window.daniAcd3.AH)window.daniAcd3.AH.home=s.ah;
-  if(s.page==='acd'&&s.cr&&window.daniCourses&&window.daniCourses.nav){zMS.acd.tab=s.zt;window.daniCourses.nav.restore({zt:s.zt,tab:s.cr.t,c:s.cr.c,l:s.cr.l,y:0,rq:''})}
+  if(s.page==='acd'&&s.cr&&window.daniCourses&&window.daniCourses.nav){zMS.acd.tab=s.zt;window.daniCourses.nav.restore({zt:s.zt,tab:s.cr.t==='quiz'?'courses':s.cr.t,c:s.cr.c,l:s.cr.l,y:0,rq:''})}
   else{if(s.zt!==undefined)zMS.acd.tab=s.zt;_render.call(window)}
   setTimeout(()=>{try{window.scrollTo(0,s.y||0)}catch(e){}},70);
  }catch(e){console.error('backnav',e)}
@@ -35,6 +35,7 @@ window.addEventListener('popstate',e=>{if(ign>0){ign--;return}const i=e.state&&e
 /* v251: برای دکمه‌ی برگشتِ بومیِ اندروید (MainActivity): اگر قدمی برای برگشت هست انجامش بده و true بده؛ وگرنه false = برنامه بسته شود. بدون تکیه بر history مرورگر. */
 window.daniBackNative=function(){try{
  const o=document.getElementById('ovl');if(modalOn&&o&&o.innerHTML.trim()){closeM();return true}
+ {const ov=document.getElementById('ovl');const open=!!(ov&&ov.innerHTML.trim());if(!open)while(ST.length>1&&ST[ST.length-1].modal)ST.pop()}/* ورودیِ مودالِ مانده/بسته‌شده قدمِ اضافه نشود */
  if(ST.length>1){const p=ST.pop();const t=ST[ST.length-1];if(p&&p.modal){try{document.getElementById('ovl').innerHTML=''}catch(x){}modalOn=false;if(keyOf(t)===keyOf(snap())){last=keyOf(t);return true}}restore(t);return true}
  }catch(e){console.error('backnative',e)}return false};
 window.daniBack={stack:()=>ST.length,peek:()=>ST.slice()};

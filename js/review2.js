@@ -36,14 +36,17 @@ srsDue=function(){
  return l.sort((a,b)=>{const x=rank.has(a.id),y=rank.has(b.id);if(x!==y)return x?-1:1;return x?rank.get(a.id)-rank.get(b.id):a.due.localeCompare(b.due)})};
 const _rate=zMA.acd.rate;
 const cc=()=>{try{return window.daniCards2.cur()}catch(e){return srsDue()[0]}};
-zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0)return r;if(c&&SC.k!=='all'&&q!=='again'&&!(c.ls>=0))SC.done.add(c.id);
+zMA.acd.rate=function(q){const c=cc(),rn0=+zAX().rn||0;
+ /* v252: کارتِ تمام‌شده باید *قبل از* رندرِ _rate به done برود؛ وگرنه رندر کارتِ قبلی را دوباره می‌گیرد و «کلمهٔ قبلی + پاسخ کارت بعدی» دیده می‌شد */
+ let pre=false;try{if(c&&SC.k!=='all'&&q!=='again'&&!SC.done.has(c.id)){const nx=window.daniCards2&&window.daniCards2.next?window.daniCards2.next(c,q):srsNext(c,q);if(nx&&!(nx.ls>=0)){SC.done.add(c.id);pre=true;if(window.daniCards2&&window.daniCards2.force)window.daniCards2.force(c.id)}}}catch(e){}
+ const r=_rate.apply(this,arguments);if((+zAX().rn||0)===rn0){if(pre&&c){SC.done.delete(c.id);try{window.daniCards2.force('')}catch(e){}}return r}if(c&&SC.k!=='all'&&q!=='again'&&!(c.ls>=0))SC.done.add(c.id);
  /* v187: وقتی مرور یک مبحث تمام شد، تیک «مرور شد» برای آن مبحث می‌خورد و می‌ماند */
- if(SC.k==='lesson'&&SC.id&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};A.rvd[SC.id]=todayISO();zcommit()}
- if(SC.k==='ids'&&SC.md==='new'&&c&&!cc()){const A=zAX();A.rvd=A.rvd||{};const ids=SC.id.split(',');A.cards.filter(x=>ids.indexOf(x.id)>=0&&x.lid).forEach(x=>{A.rvd[x.lid]=todayISO()});zcommit()}
+ if(SC.k==='lesson'&&SC.id&&c&&!srsDue().length){const A=zAX();A.rvd=A.rvd||{};A.rvd[SC.id]=todayISO();zcommit()}
+ if(SC.k==='ids'&&SC.md==='new'&&c&&!srsDue().length){const A=zAX();A.rvd=A.rvd||{};const ids=SC.id.split(',');A.cards.filter(x=>ids.indexOf(x.id)>=0&&x.lid).forEach(x=>{A.rvd[x.lid]=todayISO()});zcommit()}
  return r};
 function nextLesson(){const C=CRs();if(!C||SC.k!=='lesson'||!SC.id)return null;const l=C.ix.lessons.get(SC.id);if(!l)return null;
  const L=[...C.ix.lessons.values()].filter(x=>x.courseId===l.courseId).sort((a,b)=>(a.order||0)-(b.order||0));const i=L.findIndex(x=>x.id===l.id);return i>=0&&L[i+1]?L[i+1]:null}
-function finishCard(){if(SC.k==='all'||cc())return'';const A=zAX(),n=SC.done.size,wait=srsDue().length,nx=nextLesson(),ok=SC.k==='lesson'&&A.rvd&&A.rvd[SC.id];
+function finishCard(){if(SC.k==='all'||cc())return'';if(zAX().la!==false&&srsDue().length)return'';const A=zAX(),n=SC.done.size,wait=srsDue().length,nx=nextLesson(),ok=SC.k==='lesson'&&A.rvd&&A.rvd[SC.id];
  return'<div class="c" id="rvfin"><h3>🎉 '+T('مرور این محدوده تمام شد','This scope is finished')+(ok?' ✓':'')+'</h3><p class="m">'+fa(n)+' '+T('کارت مرور شد','cards reviewed')+(wait?' · '+fa(wait)+' '+T('کارتِ «دوباره» بعداً برمی‌گردد','“Again” cards return later'):'')+'</p><div class="row" style="flex-wrap:wrap;gap:8px">'
  +(nx?'<button class="p" data-a="rv_next" data-c="'+E(nx.courseId)+'" data-l="'+E(nx.id)+'">'+T('درس بعد ←','Next lesson →')+' <small dir="auto">'+E(nx.title||'')+'</small></button>':'<button class="p" data-a="rv_k" data-k="all">'+T('بازگشت به همه‌ی مرورها','Back to all reviews')+'</button>')
  +'<button data-a="rv_again">🔁 '+T('مرور دوباره‌ی همین کلمات','Review these again')+'</button></div><p class="m">'+T('مرور دوباره‌ی همان روز فاصله‌ی زمانی کارت‌ها را زیاد نمی‌کند؛ فقط «دوباره» اثر دارد. تیک مرورِ مبحث می‌ماند.','Re-reviewing the same day does not push intervals; only “Again” counts. The topic tick stays.')+'</p></div>'}
