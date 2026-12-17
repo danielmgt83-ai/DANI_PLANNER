@@ -91,6 +91,8 @@ let OPEN='';
 function bucket(c,t){if(!c.reps&&!c.ivl&&!c.lap&&!c.dt)return'n';if(c.ls>=0||(c.dt&&c.dt>Date.now()))return'l';if(c.due<=t)return'r';if((+c.ivl||0)>=21)return'm';return'z'}
 function statusInline(){const A=zAX();if(!A.cards.length)return'';const t=todayISO();
  const l=A.cards.filter(srsOk).filter(c=>(SC.k==='ids'||inScope(c))&&wOnly(c)&&opened(c)),g={n:[],l:[],r:[],m:[],z:[]};l.forEach(c=>g[bucket(c,t)].push(c));
+ /* v254: در جلسه‌ی درس/چند مبحث، شمارنده‌ها همان «صف جلسه»‌اند (کارتِ مرور-دوباره هم موعد ندارد و قبلاً همه ۰ بود) */
+ if(SC.k!=='all'){try{const q=srsDue(),dn=l.filter(c=>SC.done.has(c.id));if(q.length){['n','l','r','m','z'].forEach(k=>g[k]=[]);q.forEach(c=>g[(c.ls>=0||(c.dt&&c.dt>Date.now()))?'l':((!c.reps&&!c.ivl&&!c.lap)?'n':'r')].push(c));g.z=dn}}catch(e){}}
  if(!l.length)return'';const tot=l.length,pc=x=>(g[x].length*100/tot).toFixed(1)+'%';
  const tile=(k,cls,lb)=>'<button class="tile '+cls+(OPEN===k?' on':'')+'" data-a="rv_tile" data-k="'+k+'"><b>'+fa(g[k].length)+'</b><small>'+lb+'</small></button>';
  let h='<div class="rvst"><div class="t">'

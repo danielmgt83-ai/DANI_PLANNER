@@ -1157,10 +1157,10 @@ function errSelf(l){const open=l.filter(e=>!e.resolved&&CR.ix.questions.get(e.qi
 const scMapQ=e=>{const q=CR.ix.questions.get(e.qid);return q?{c:q.courseId,l:q.lessonIds||[]}:null};
 const scMapB=b=>{if(b.kind==='lesson'){const L=CR.ix.lessons.get(b.refId);return L?{c:L.courseId,l:[L.id]}:null}const q=CR.ix.questions.get(b.refId);return q?{c:q.courseId,l:q.lessonIds||[]}:null};
 const scMapN=n=>{const L=n.lessonId&&CR.ix.lessons.get(n.lessonId);return L?{c:L.courseId,l:[L.id]}:null};
-function scOk(key,m){const s=(CR.sc&&CR.sc[key])||{};if(!s.c)return true;if(!m||m.c!==s.c)return false;if(!s.l&&!s.h)return true;if(s.l)return m.l.includes(s.l);return m.l.some(id=>{const L=CR.ix.lessons.get(id);return L&&L.chapterId===s.h})}
+function scOk(key,m){const s=(CR.sc&&CR.sc[key])||{};if(!s.c)return true;if(!m||m.c!==s.c)return false;if(s.ls&&s.ls.length)return m.l.some(id=>s.ls.includes(id));if(!s.l&&!s.h)return true;if(s.l)return m.l.includes(s.l);return m.l.some(id=>{const L=CR.ix.lessons.get(id);return L&&L.chapterId===s.h})}
 const esOk=e=>scOk('es',scMapQ(e));
 function scDef(key,l0,mf){CR.sc=CR.sc||{};if(CR.sc[key]!==undefined)return;const cnt={};l0.forEach(x=>{const m=mf(x);if(m)cnt[m.c]=(cnt[m.c]||0)+1});const ids=Object.keys(cnt);if(ids.length<2)return;CR.sc[key]={c:(CR.courseId&&cnt[CR.courseId]?CR.courseId:ids.sort((a,b)=>cnt[b]-cnt[a])[0]),h:'',l:''}}
-function scBar(key,l0,mf){CR.sc=CR.sc||{};CR.scO=CR.scO||{};const s=CR.sc[key]||{},open=!!CR.scO[key];const nm=s.l?((CR.ix.lessons.get(s.l)||{}).title||''):s.h?((((CR.ix.courses.get(s.c)||{}).chapters||[]).find(x=>x.id===s.h)||{}).title||''):s.c?((CR.ix.courses.get(s.c)||{}).title||''):TT('همه','All');
+function scBar(key,l0,mf){CR.sc=CR.sc||{};CR.scO=CR.scO||{};const s=CR.sc[key]||{},open=!!CR.scO[key];const nm=(s.ls&&s.ls.length)?faN(s.ls.length)+' '+TT('درس','lessons'):s.l?((CR.ix.lessons.get(s.l)||{}).title||''):s.h?((((CR.ix.courses.get(s.c)||{}).chapters||[]).find(x=>x.id===s.h)||{}).title||''):s.c?((CR.ix.courses.get(s.c)||{}).title||''):TT('همه','All');
   let h='<div class="row np" style="margin-top:8px"><button class="chip sm'+(open?' on':'')+'" data-a="crs_es_t" data-k="'+key+'">📚 '+TT('محدوده','Scope')+': <span dir="auto">'+E_(nm)+'</span> '+(open?'▴':'▾')+'</button>'+(s.c?'<button class="chip sm" data-a="crs_es_p" data-k="'+key+'" data-c="">✕ '+TT('همه','All')+'</button>':'')+'</div>';
   if(!open)return h;
   const M=l0.map(x=>({x,m:mf(x)})).filter(r=>r.m);
@@ -1177,7 +1177,7 @@ function scBar(key,l0,mf){CR.sc=CR.sc||{};CR.scO=CR.scO||{};const s=CR.sc[key]||
 const esBar=l0=>scBar('es',l0,scMapQ);
 function vErrors(){
   const l0=CR.cache.errors.slice().sort((a,b)=>b.lastAt-a.lastAt);scDef('es',l0,scMapQ);const l=l0.filter(esOk);
-  {const s=CR.sc&&CR.sc.es;if(s&&s.l&&l0.length&&!l.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3>'+esBar(l0)+'<p class="m">✅ '+TT('این درس هنوز خطایی ندارد.','This lesson has no mistakes yet.')+'</p></div>'}
+  {const s=CR.sc&&CR.sc.es;if(s&&(s.l||(s.ls&&s.ls.length))&&l0.length&&!l.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3>'+esBar(l0)+'<p class="m">✅ '+TT('این درس هنوز خطایی ندارد.','This lesson has no mistakes yet.')+'</p></div>'}
   if(!l0.length)return'<div class="c"><h3>'+TT('دفترچه‌ی خطا','Error notebook')+'</h3><p class="m">هنوز اشتباهی ثبت نشده است. اشتباه‌های آزمون‌ها به‌صورت خودکار اینجا جمع می‌شوند.</p></div>';
   const cnt={};l.forEach(e=>{if(e.cause)cnt[e.cause]=(cnt[e.cause]||0)+1});
   const V=[['all','همه‌ی اشتباهات','All mistakes'],['lesson','به‌تفکیک درس','By lesson'],['topic','به‌تفکیک مبحث','By topic'],['self','خودآزمایی','Self-test']];
@@ -1354,7 +1354,7 @@ function qInput(q,it,locked){
       return'<label class="crs-ch '+(on?'on':'')+rk+'"><input type="'+(T1==='single'?'radio':'checkbox')+'" name="crq" data-crq="'+T1+'" value="'+E_(c.id)+'" '+(on?'checked':'')+dis+'>'+chHTML(c)+'</label>'}).join('')+'</div>'}
   if(q.type==='numeric')return'<input data-crq="text" inputmode="decimal" dir="ltr" value="'+E_(a||'')+'" placeholder="پاسخ عددی" style="max-width:240px"'+dis+'>';
   if(q.type==='short')return'<input data-crq="text" dir="auto" value="'+E_(a||'')+'" placeholder="پاسخ کوتاه" style="width:100%;max-width:420px"'+dis+'>';
-  if(q.type==='essay')return'<textarea data-crq="text" rows="6" dir="auto" placeholder="پاسخ تشریحی خود را بنویس…"'+dis+'>'+E_(a||'')+'</textarea>';
+  if(q.type==='essay')return'<textarea data-crq="text" rows="6" dir="auto" placeholder="'+TT('پاسخ تشریحی خود را بنویس…','Write your essay answer…')+'"'+dis+'>'+E_(a||'')+'</textarea>'+(dis?'':'<div class="row np"><button class="chip sm" data-a="crs_essa">'+(it.esa?'🙈 '+TT('پنهان‌کردن پاسخ','Hide answer'):'👁 '+TT('نمایش پاسخ','Show answer'))+'</button></div>')+(it.esa?'<div class="crs-fb"><div><b>'+TT('پاسخ نمونه:','Model answer:')+'</b> '+correctText(q)+'</div>'+(q.solution?'<div class="crs-sol">'+blocks(q.solution)+'</div>':'')+'</div>':'');
   if(q.type==='match'){if(!it.order)it.order=shuffle(q.pairs.map((p,i)=>i));const ans=a||{};
     return'<div class="crs-match">'+q.pairs.map((p,i)=>'<div class="row"><span class="crs-ml" dir="auto">'+inl(p.l)+'</span><select data-crq="match" data-i="'+i+'"'+dis+'><option value="">— انتخاب —</option>'+it.order.map(k=>'<option value="'+E_(q.pairs[k].r)+'" '+(String(ans[i])===String(q.pairs[k].r)?'selected':'')+'>'+E_(String(q.pairs[k].r).replace(/\$/g,''))+'</option>').join('')+'</select></div>').join('')+'</div>'}
   return'';
@@ -1623,6 +1623,7 @@ hh('qbegin',()=>{const S=CR.setup,cid=S.courseId||CR.cache.courses[0].id,diffs=[
   return startQuiz({courseId:cid,scope:S.tokens&&S.tokens.length?S.tokens:(S.scope||'all'),diffs,count:Math.max(1,parseInt(document.getElementById('crsq-count').value,10)||10),mode:S.mode||'exam',timed,minutes:parseInt(document.getElementById('crsq-min').value,10)||20,neg:!!S.neg,shuffle:!((S.tokens||[]).some(t=>String(t).startsWith('exam:'))&&S.orig!==false)})});
 hh('qgo',el=>{touchQ();CR.qi=+el.dataset.n;if(CR.quiz.secs){const s=CR.quiz.secs[secOfQ(CR.qi)];CR.qi=Math.max(s.from,Math.min(s.to-1,CR.qi))}persistSoon();rerender();window.scrollTo(0,0)});
 hh('qnext',el=>{touchQ();{const q0=CR.quiz,s=q0.secs?q0.secs[secOfQ(CR.qi)]:{from:0,to:q0.qids.length};CR.qi=Math.max(s.from,Math.min(s.to-1,CR.qi+(+el.dataset.n)))}persistSoon();rerender();window.scrollTo(0,0)});
+hh('essa',()=>{const it=curItem();it.esa=!it.esa;if(it.esa)it.sawAns=true;persistSoon();rerender()});
 hh('hint',()=>{const it=curItem();it.hints=(it.hints||0)+1;persistSoon();rerender()});
 hh('qflag',()=>{const it=curItem();it.flag=!it.flag;persistSoon();rerender()});
 hh('secend',()=>{const a=CR.quiz;if(!a||!a.secs)return;const i=secOfQ(CR.qi);if(i>=a.secs.length-1)return;if(!confirm(TT('بخش را تمام می‌کنی؟ دیگر برنمی‌گردی.','End this section? You cannot come back.')))return;touchQ();const st=secState();a.skip=(a.skip||0)+Math.max(0,st.left);CR.qi=a.secs[i+1].from;persistSoon();rerender();window.scrollTo(0,0)});
@@ -1683,8 +1684,8 @@ hh('ses_pick',el=>{CR.sesSel=CR.sesSel||{};CR.sesSel[el.dataset.c]=el.dataset.s;
 hh('ses_go',el=>{const c=CR.ix.courses.get(el.dataset.c),x=c&&(c.sessions||[]).find(y=>y.id===el.dataset.s),p=x&&x.parts[+el.dataset.i];if(!p)return;const ids=p.lessonIds.filter(l=>CR.ix.lessons.get(l));
   const lc=l=>(CR.ix.lessons.get(l)||{}).courseId||c.id;
   if(p.kind==='learn'){const l=ids.find(i=>{const g=CR.ix.progress.get(i);return!(g&&g.done)})||ids[0];if(l)H.crs_open({dataset:{c:lc(l),l}});return}
-  if(p.kind==='cards'){if(window.daniReview2&&window.daniReview2.go){window.daniReview2.unlock(ids);window.daniReview2.setScope('lessons',ids.join(','));window.daniReview2.go()}return}
-  if(p.kind==='review'){CR.courseId=c.id;CR.tab='errors';rerender();return}
+  if(p.kind==='cards'){if(window.daniReview2&&window.daniReview2.go){CR.courseId=c.id;try{NAV.push()}catch(e){}window.daniReview2.unlock(ids);window.daniReview2.setScope('lessons',ids.join(','));window.daniReview2.go()}return}
+  if(p.kind==='review'){CR.courseId=c.id;try{NAV.push()}catch(e){}CR.sc=CR.sc||{};if(ids.length)CR.sc.es={c:c.id,h:'',l:ids.length===1?ids[0]:'',ls:ids.length>1?ids.slice():null};CR.ev='all';CR.tab='errors';rerender();window.scrollTo(0,0);return}
   if(p.kind==='practice'||p.kind==='test'){const cc=ids.length?lc(ids[0]):c.id,same=ids.filter(i=>lc(i)===cc);return startQuiz({courseId:cc,scope:same.length?same.map(i=>'lesson:'+i):'all',diffs:[1,2,3,4,5],count:p.count||10,mode:p.kind==='test'?'exam':'practice',timed:p.kind==='test',minutes:p.minutes||10,part:{c:c.id,s:x.id,i:+el.dataset.i}})}});
 hh('ses_next',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const n=sesNextPart(c);if(n&&!n.done&&MANUAL[n.p.kind]){const d=sesData(c.id),e=d[n.ses.id]=d[n.ses.id]||{p:{}};e.p=e.p||{};e.p[n.i]=1;e.t=Date.now();zcommit()}sesAdvance(c.id)});
 hh('ses_redo',el=>{sesGo(el.dataset.c,el.dataset.s,+el.dataset.i)});
