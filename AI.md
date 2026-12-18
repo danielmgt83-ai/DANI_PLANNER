@@ -805,3 +805,9 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v256 (2026.11.220)
 - android-shell: res/xml/shortcuts.xml (dani://go/<id>), strings, apply.mjs adds meta-data android.app.shortcuts to MainActivity, MainActivity.handleGo/tryGo/onNewIntent → window.daniShortcut(id) (quickaccess.js, reuses BYID/go). APK rebuild needed.
+
+## v257 (2026.11.221)
+- wordtap.js `wt_net`: adds synonyms/antonyms (dictionaryapi + datamuse rel_syn/rel_ant) and collocations (datamuse rel_jja/rel_jjb); stored on card as syn/ant/col; bubble shows ≈ ≠ 🔗.
+
+## v258 (2026.11.222)
+- wordtap.js: fetchInfo/infoHtml refactor; localStorage cache `dani_wtc` (cget/cput, cap 3000); `wt_pre` prefetch of card words (350ms spacing, stop, 3 failures abort, merges ipa/pos/def/syn/ant/col/fa into cards if missing). cards2.js voice modal gets the button + hint.
