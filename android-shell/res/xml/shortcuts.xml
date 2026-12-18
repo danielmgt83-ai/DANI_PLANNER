@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v256: میان‌بر نگه‌داشتن آیکون برنامه. هر کدام فقط همان صفحه‌ی موجود را باز می‌کند (daniShortcut در quickaccess.js) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="dani_sc_today" android:enabled="true" android:shortcutShortLabel="@string/dani_sc_today_s" android:shortcutLongLabel="@string/dani_sc_today_l">
+        <intent android:action="android.intent.action.VIEW" android:data="dani://go/today" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="dani_sc_plan" android:enabled="true" android:shortcutShortLabel="@string/dani_sc_plan_s" android:shortcutLongLabel="@string/dani_sc_plan_l">
+        <intent android:action="android.intent.action.VIEW" android:data="dani://go/plan" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="dani_sc_learn" android:enabled="true" android:shortcutShortLabel="@string/dani_sc_learn_s" android:shortcutLongLabel="@string/dani_sc_learn_l">
+        <intent android:action="android.intent.action.VIEW" android:data="dani://go/ac-learn" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="dani_sc_cards" android:enabled="true" android:shortcutShortLabel="@string/dani_sc_cards_s" android:shortcutLongLabel="@string/dani_sc_cards_l">
+        <intent android:action="android.intent.action.VIEW" android:data="dani://go/ac-cards" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />
+    </shortcut>
+</shortcuts>
