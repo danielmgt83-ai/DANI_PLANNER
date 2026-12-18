@@ -158,6 +158,15 @@ function android() {
     x = x.replace('</manifest>', '    <queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>\n    </queries>\n</manifest>');
     fs.writeFileSync(mf, x);
   }
+  // میان‌بر آیکون (v256): نگه‌داشتن آیکون برنامه
+  x = fs.readFileSync(mf, 'utf8');
+  if (!x.includes('android.app.shortcuts')) {
+    const re = /(<activity[^>]*android:name="[^"]*MainActivity"[\s\S]*?)(<\/activity>)/;
+    if (re.test(x)) {
+      x = x.replace(re, '$1    <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />\n        $2');
+      fs.writeFileSync(mf, x);
+    } else console.warn('هشدار: MainActivity در مانیفست پیدا نشد؛ میان‌بر آیکون اضافه نشد');
+  }
   console.log('مجوزها:', add ? 'اضافه شد' : 'از قبل بود', '| res کپی شد | افزونه‌ی DaniNative اضافه شد');
 }
 
