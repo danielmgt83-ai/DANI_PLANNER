@@ -48,4 +48,12 @@
     <string name="dani_wx_ar_d">تعداد فلش‌کارت‌ها و سؤال‌های موعدرسیده؛ دکمه‌ی ▶ مستقیم صفحه‌ی مرور را باز می‌کند.</string>
     <string name="dani_wx_gp_l">Goal · هدف امروز</string>
     <string name="dani_wx_gp_d">درصد پیشرفت هدف امروز (مجموع ساعت پروژه‌ها) و روزهای پیاپی؛ دکمه‌ی 🛡 مسیر روشن را باز می‌کند.</string>
+    <string name="dani_sc_today_s">تایمر و ثبت</string>
+    <string name="dani_sc_today_l">شروع تایمر / ثبت فعالیت</string>
+    <string name="dani_sc_plan_s">برنامهٔ امروز</string>
+    <string name="dani_sc_plan_l">برنامهٔ امروز</string>
+    <string name="dani_sc_learn_s">ادامهٔ درس</string>
+    <string name="dani_sc_learn_l">ادامهٔ درس آکادمی</string>
+    <string name="dani_sc_cards_s">مرور کارت‌ها</string>
+    <string name="dani_sc_cards_l">مرور فلش‌کارت‌ها</string>
 </resources>
