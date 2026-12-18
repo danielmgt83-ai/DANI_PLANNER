@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.220';
+const VER='2026.11.222';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📴','فرهنگ لغت آفلاین: هر کلمه‌ای که یک‌بار جستجو کنی روی گوشی می‌ماند و بعداً بدون اینترنت نمایش داده می‌شود. در «صدا و سرعت» دکمهٔ «آماده‌سازی آفلاین کارت‌ها» همهٔ کلمه‌های کارت‌ها را یک‌جا می‌گیرد.','Offline dictionary: every word you look up is kept on the phone and shown without internet. In «Voice & speed», «Prepare cards offline» fetches all card words at once.'],
+ ['📖','جستجوی آنلاین کلمه حالا مترادف، متضاد و همنشین (collocation) هم نشان می‌دهد و همه با «افزودن به کارت‌ها» ذخیره می‌شوند.','Online word lookup now also shows synonyms, antonyms and collocations, all saved with «Add to cards».'],
  ['📲','میان‌بر روی آیکون برنامه (بعد از ساخت APK جدید): با نگه‌داشتن آیکون، «تایمر و ثبت»، «برنامهٔ امروز»، «ادامهٔ درس» و «مرور کارت‌ها» باز می‌شود.','App-icon shortcuts (after a new APK): long-press the icon for Timer & log, Today\'s plan, Continue lesson, Review cards.'],
  ['🃏','صفحه‌ی مرور فلش‌کارت فشرده‌تر شد (مثل Anki): شمارنده‌ها یک خط، دکمه‌های پاسخ کوتاه‌تر و کارت بزرگ‌تر.','Flashcard review is more compact (Anki-like): one-line counters, shorter answer buttons, bigger card.'],
  ['🔎','سؤال تشریحی دکمه‌ی «نمایش پاسخ» دارد. نگه‌داشتن انگشت روی کلمه‌ی ناشناخته: دکمه‌ی «جستجوی آنلاین» (معنی، تلفظ، تعریف انگلیسی) + افزودن به کارت‌ها. مرور خطای هر درس جداست، «برگشت به جای قبلی» به همان دوره برمی‌گردد و شمارنده‌های مرور دیگر صفر نیست.','Essay questions have «Show answer». Hold an unknown word: «Look up online» (meaning, IPA, definition) + add to cards. Error review is per lesson, «Back» returns to the course, review counters no longer show 0.'],
