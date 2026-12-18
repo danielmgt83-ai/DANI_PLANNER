@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DaniNativePlugin.class);
         super.onCreate(savedInstanceState);
         launchK = readK(getIntent());
+        handleGo(getIntent());
         /* v251: دکمه‌ی برگشتِ گوشی اول از خودِ برنامه می‌پرسد «قدمی برای برگشت هست؟»؛ اگر نه، مثل همیشه برنامه بسته می‌شود */
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -35,6 +36,39 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         });
+    }
+
+    /* v256: میان‌بر آیکون (dani://go/<id>) → صفحه‌ی موجود را با daniShortcut باز می‌کند؛ اگر برنامه هنوز بالا نیامده چند بار دوباره تلاش می‌کند */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleGo(intent);
+    }
+
+    private void handleGo(Intent in) {
+        try {
+            if (in == null || in.getData() == null) return;
+            final android.net.Uri u = in.getData();
+            if (!"dani".equals(u.getScheme()) || !"go".equals(u.getHost())) return;
+            String p = u.getPath() == null ? "" : u.getPath().replace("/", "");
+            if (!p.matches("[a-z0-9-]{1,20}")) return;
+            in.setData(null);
+            tryGo(p, 0);
+        } catch (Exception e) { }
+    }
+
+    private void tryGo(final String id, final int n) {
+        try {
+            final WebView wv = getBridge().getWebView();
+            wv.postDelayed(() -> {
+                try {
+                    wv.evaluateJavascript("(function(){try{return !!(window.daniShortcut&&window.daniShortcut('" + id + "'))}catch(e){return false}})()", value -> {
+                        if (!"true".equals(value) && n < 12) tryGo(id, n + 1);
+                    });
+                } catch (Exception e) { }
+            }, n == 0 ? 400 : 800);
+        } catch (Exception e) { }
     }
 
     /* v85: اگر برنامه با لمس یک اعلان از حالت بسته باز شد، کلید همان اعلان را نگه می‌داریم (افزونه‌ی اعلان این رویداد را در شروع سرد گاهی نمی‌فرستد). */
