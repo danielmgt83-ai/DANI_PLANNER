@@ -802,3 +802,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v255 (2026.11.219)
 - dani.css: compact Anki-like review (tiles as one line, shorter .acb, bigger .c2card). CSS only.
+
+## v256 (2026.11.220)
+- android-shell: res/xml/shortcuts.xml (dani://go/<id>), strings, apply.mjs adds meta-data android.app.shortcuts to MainActivity, MainActivity.handleGo/tryGo/onNewIntent → window.daniShortcut(id) (quickaccess.js, reuses BYID/go). APK rebuild needed.
