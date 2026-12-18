@@ -276,6 +276,7 @@ html.qa-lock body{overflow:hidden}
 }`;
 document.head.appendChild(st);
 decorate();LASTID=curId();
+window.daniShortcut=id=>{try{if(!/^[a-z0-9-]{1,20}$/.test(id)||!BYID.has(id)||typeof H.go!=='function'||!document.getElementById('nav'))return false;go(BYID.get(id));return true}catch(e){return false}};
 window.daniQuickAccess={byid:BYID,catalog:C,search:search,open:open,close:close,go:id=>go(BYID.get(id)),state:Q,load:load,version:1};
 })();
 

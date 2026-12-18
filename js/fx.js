@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.219';
+const VER='2026.11.220';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📲','میان‌بر روی آیکون برنامه (بعد از ساخت APK جدید): با نگه‌داشتن آیکون، «تایمر و ثبت»، «برنامهٔ امروز»، «ادامهٔ درس» و «مرور کارت‌ها» باز می‌شود.','App-icon shortcuts (after a new APK): long-press the icon for Timer & log, Today\'s plan, Continue lesson, Review cards.'],
  ['🃏','صفحه‌ی مرور فلش‌کارت فشرده‌تر شد (مثل Anki): شمارنده‌ها یک خط، دکمه‌های پاسخ کوتاه‌تر و کارت بزرگ‌تر.','Flashcard review is more compact (Anki-like): one-line counters, shorter answer buttons, bigger card.'],
  ['🔎','سؤال تشریحی دکمه‌ی «نمایش پاسخ» دارد. نگه‌داشتن انگشت روی کلمه‌ی ناشناخته: دکمه‌ی «جستجوی آنلاین» (معنی، تلفظ، تعریف انگلیسی) + افزودن به کارت‌ها. مرور خطای هر درس جداست، «برگشت به جای قبلی» به همان دوره برمی‌گردد و شمارنده‌های مرور دیگر صفر نیست.','Essay questions have «Show answer». Hold an unknown word: «Look up online» (meaning, IPA, definition) + add to cards. Error review is per lesson, «Back» returns to the course, review counters no longer show 0.'],
  ['📖','کنار هر درس، جلسه و فلش‌کارت دو نشانگر دیده می‌شود: «چقدر خوانده/انجام شده» (خودکار: ۶۰٪، ۸/۲۰) و «تیک اطمینان» (دست خودت). دکمه‌ی «نمایش پاسخ» دوباره دیده می‌شود و صفحه‌ی مرور فلش‌کارت فشرده شد تا بدون اسکرول جا شود.','Next to each lesson, session and flashcard set you now see two markers: automatic “how much read/done” (60%, 8/20) and your own confirm tick. “Show answer” is visible again and the flashcard review page is compact so it fits without scrolling.'],
