@@ -814,3 +814,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v259 (2026.11.223)
 - wordtap.js had no local `const T=window.daniT` → global T returned an object ([object Object]). Fixed. check(): strips bidi marks, uses commonAncestorContainer, allows buttons inside .crs-chs/.crs-lesson. Unknown-word bubble simplified (details for manual add).
+
+## v260 (2026.11.224)
+- courses.js LIM.json 8→48MB (entry cap 80MB, zip 300MB unchanged). Verified with real MBA-VOCAB 0.15.0 pack: zipRead+loadPackZip+validatePack 0 errors, importFile+commitPack ok in ~2s.
