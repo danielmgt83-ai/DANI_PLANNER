@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.223';
+const VER='2026.11.224';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📦','پکیج‌های بزرگ آکادمی (مثل لغت ارشد با ۸٬۰۰۰ سؤال) حالا بارگذاری می‌شوند؛ سقف هر فایل داخل پکیج از ۸ به ۴۸ مگابایت رفت.','Large Academy packs (e.g. a vocab pack with ~8,000 questions) now import; per-file limit raised from 8 to 48 MB.'],
  ['🔧','درست شد: «[object Object]» در حباب کلمه؛ حباب حالا روی گزینه‌های آزمون هم باز می‌شود؛ بخش کلمه‌ی ناشناخته ساده‌تر شد (یک دکمه‌ی «جستجو و ذخیره برای آفلاین» و افزودن دستی زیر یک ▸ جمع‌شده).','Fixed: «[object Object]» in the word bubble; bubble now opens on quiz options; unknown-word area simplified (one «Look up & save offline» button, manual add collapsed).'],
  ['📴','فرهنگ لغت آفلاین: هر کلمه‌ای که یک‌بار جستجو کنی روی گوشی می‌ماند و بعداً بدون اینترنت نمایش داده می‌شود. در «صدا و سرعت» دکمهٔ «آماده‌سازی آفلاین کارت‌ها» همهٔ کلمه‌های کارت‌ها را یک‌جا می‌گیرد.','Offline dictionary: every word you look up is kept on the phone and shown without internet. In «Voice & speed», «Prepare cards offline» fetches all card words at once.'],
  ['📖','جستجوی آنلاین کلمه حالا مترادف، متضاد و همنشین (collocation) هم نشان می‌دهد و همه با «افزودن به کارت‌ها» ذخیره می‌شوند.','Online word lookup now also shows synonyms, antonyms and collocations, all saved with «Add to cards».'],

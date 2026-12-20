@@ -19,7 +19,7 @@ const extOf=p=>(String(p).split('.').pop()||'').toLowerCase();
 /* ---------- CRC32 + ZIP ---------- */
 const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32b(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
-const LIM={zip:300*1024*1024,entry:80*1024*1024,json:8*1024*1024,entries:6000};
+const LIM={zip:300*1024*1024,entry:80*1024*1024,json:48*1024*1024,entries:6000};
 async function inflateRaw(u8,max){
   if(typeof DecompressionStream==='undefined')throw new Error('این مرورگر فشرده‌سازی ZIP را پشتیبانی نمی‌کند؛ از Chrome/Edge/Safari جدید استفاده کنید');
   const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')),rd=s.getReader(),parts=[];let n=0;
