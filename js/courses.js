@@ -767,10 +767,10 @@ async function commitPack(P,pl){
   await IDB.tx(['courses','lessons','questions','sources','assets','meta'],'readwrite',async t=>{
     await rq(t.objectStore('meta').put({key:'schema',version:CRV.schema,at:now}));
     await rq(t.objectStore('courses').put(course));
-    for(const x of lessons)await rq(t.objectStore('lessons').put(x));
-    for(const x of questions)await rq(t.objectStore('questions').put(x));
-    for(const x of sources)await rq(t.objectStore('sources').put(x));
-    for(const x of assets)await rq(t.objectStore('assets').put(x));
+    const tot=lessons.length+questions.length+sources.length+assets.length||1;let done=0;
+    const putAll=async(name,arr)=>{const st=t.objectStore(name);for(let i=0;i<arr.length;i+=300){const ch=arr.slice(i,i+300);await Promise.all(ch.map(o=>rq(st.put(o))));done+=ch.length;bz(T('در حال ذخیره روی گوشی… ','Saving to phone… ')+faN(Math.min(done,tot))+' / '+faN(tot),done*100/tot)}};
+    await putAll('lessons',lessons);await putAll('questions',questions);await putAll('sources',sources);await putAll('assets',assets);
+    bz(T('در حال نهایی‌کردن…','Finalizing…'));
     for(const id of (pl._rmL||[]))await rq(t.objectStore('lessons').delete(id));
     for(const id of (pl._rmQ||[]))await rq(t.objectStore('questions').delete(id));
     const RM=(P.manifest&&P.manifest.remove)||(C.remove)||null;
@@ -922,7 +922,12 @@ const ctBadge=l=>l.contentType?badge(CT_FA[l.contentType]||l.contentType,'#2563e
 function msg(t,h){CR.msg={t,h}}
 function banner(){if(!CR.msg)return'';const m=CR.msg;return'<div class="c crs-msg '+(m.t==='err'?'crs-e':'crs-o')+'"><div>'+m.h+'</div><button data-a="crs_msgx">بستن</button></div>'}
 const rerender=()=>{try{render()}catch(e){console.error(e)}};
-async function guard(fn,okmsg){CR.busy='1';rerender();try{await fn();if(okmsg)msg('ok',okmsg)}catch(e){console.error(e);msg('err',E_(storeErr(e)))}CR.busy='';rerender()}
+/* v261: نوار پیشرفت ثابت — کاربر ببیند کار در جریان است و دکمه را دوباره نزند */
+function bz(t,pct){let e=document.getElementById('crs-bz');if(t==null){if(e)e.remove();return}
+  if(!e){if(!document.getElementById('crs-bz-css')){const s=document.createElement('style');s.id='crs-bz-css';s.textContent='#crs-bz{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;background:var(--c,#fff);color:var(--t,#111);border:1px solid var(--b,#ddd);border-radius:14px;box-shadow:0 8px 28px #0005;padding:12px 14px;display:flex;gap:12px;align-items:center}#crs-bz .sp{width:22px;height:22px;border:3px solid #8884;border-top-color:var(--a,#6366f1);border-radius:50%;animation:crsbz 0.9s linear infinite;flex:none}#crs-bz .tx{flex:1;min-width:0;font-size:14px}#crs-bz .bar{height:6px;border-radius:3px;background:#8883;margin-top:6px;overflow:hidden}#crs-bz .bar i{display:block;height:100%;background:var(--a,#6366f1);transition:width .2s}@keyframes crsbz{to{transform:rotate(360deg)}}';document.head.appendChild(s)}
+    e=document.createElement('div');e.id='crs-bz';e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><div class="tx"><b></b><div class="bar" hidden><i></i></div></div>';document.body.appendChild(e)}
+  e.querySelector('b').textContent=t;const br=e.querySelector('.bar');if(pct==null)br.hidden=true;else{br.hidden=false;br.firstChild.style.width=Math.max(2,Math.min(100,pct))+'%'}}
+async function guard(fn,okmsg){if(CR.busy)return;CR.busy='1';bz(T('در حال انجام… لطفاً صبر کن و دکمه را دوباره نزن','Working… please wait and do not tap again'));rerender();try{await fn();if(okmsg)msg('ok',okmsg)}catch(e){console.error(e);msg('err',E_(storeErr(e)));try{toast('❌ '+String(storeErr(e)).slice(0,120),1)}catch(_){}}CR.busy='';bz(null);rerender()}
 function pgOf(l){const p=CR.ix.progress.get(l.id);return p||null}
 function courseProg(cid){const L=lessonsOf(cid),d=L.filter(l=>{const p=CR.ix.progress.get(l.id);return p&&p.done}).length;return{n:L.length,done:d,p:L.length?Math.round(d/L.length*100):0}}
 function saveProg(l,patch){const o=CR.ix.progress.get(l.id)||{id:l.id,courseId:l.courseId,done:false,checks:{},timeMs:0};const n={...o,...patch,lastAt:Date.now()};CR.ix.progress.set(l.id,n);const i=CR.cache.progress.findIndex(x=>x.id===l.id);if(i<0)CR.cache.progress.push(n);else CR.cache.progress[i]=n;return IDB.put('progress',n)}
@@ -1532,7 +1537,7 @@ function vManage(){
       if(pl.cmp<0)h+='<label class="crs-ck"><input type="checkbox" data-crs-down '+(pd.down?'checked':'')+'> نسخه‌ی این بسته از نسخه‌ی نصب‌شده قدیمی‌تر است؛ با این حال جایگزین شود</label>';
       if(pl.nothing)h+='<p class="m">این نسخه عیناً نصب است؛ تغییری برای ثبت وجود ندارد.</p>';
       h+='<details><summary>پیش‌نمایش محتوا</summary><div class="crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'">'+pd.P.lessons.slice(0,6).map(l=>'<div class="c"><h4 dir="auto">'+E_(l.title)+'</h4>'+blocks(l.blocks)+'</div>').join('')+pd.P.questions.slice(0,4).map(q=>'<div class="c"><div class="m">سؤال '+E_(q.id)+'</div>'+stemHTML(q)+'</div>').join('')+'</div></details>'}
-    h+='<div class="row" style="margin-top:10px"><button class="p" data-a="crs_commit" '+((r.errors.length||!pl||pl.nothing||(pl.cmp<0&&!pd.down))?'disabled':'')+'>ثبت نهایی</button><button data-a="crs_cancel">لغو (چیزی ذخیره نمی‌شود)</button></div></div>'}
+    h+='<div class="row" style="margin-top:10px"><button class="p" data-a="crs_commit" '+((CR.busy||r.errors.length||!pl||pl.nothing||(pl.cmp<0&&!pd.down))?'disabled':'')+'>ثبت نهایی</button><button data-a="crs_cancel">لغو (چیزی ذخیره نمی‌شود)</button></div></div>'}
   const R=CR.restore;
   if(R){const rep=planUser(R.j.data,R.mode==='replace'?'keep':R.policy);
     h+='<div class="c crs-pv"><h3>پیش‌نمایش بازیابی اطلاعات کاربر</h3><div class="m">فایل: <bdi dir="ltr">'+E_(R.name)+'</bdi> · ساخته‌شده در '+E_(R.j.exportedAt||'؟')+'</div>'+
@@ -1640,7 +1645,7 @@ hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scroll
 hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
 hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
-hh('commit',()=>{const pd=CR.pending;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').')})});
+hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+T('دوره ثبت شد','Course saved'))}catch(e){}})});
 hh('cancel',()=>{CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;toast('ورود لغو شد؛ چیزی ذخیره نشد');rerender()});
 const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad()};
 hh('know',el=>{const qid=el.dataset.q,v=el.dataset.v==='1',act=CR.quiz&&CR.quiz.qids.includes(qid)?CR.quiz:null;
