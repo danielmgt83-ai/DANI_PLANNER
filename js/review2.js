@@ -23,7 +23,7 @@ const dly=()=>{const A=zAX();if(!A.dly||typeof A.dly!=='object'||Array.isArray(A
 const inDaily=c=>kind(c)==='w'&&(!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid])||!!(c.cid&&dly()[c.cid]));
 function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
-function inScope(c){if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
+function inScope(c){if(SC.k==='star')return!!c.st;if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 /* v245: فلش‌کارت = فقط لغت؛ نکته/گرامر فقط در «📝 نکته‌ها و گرامر» */
 /* v246: کارت‌های قدیمیِ دوره‌ها یک‌بار نوع (لغت/نکته) می‌گیرند و ذخیره می‌شوند تا دیگر حدس‌زده نشوند */
 function migKd(){try{const A=zAX();if(A.kdm)return;A.cards.forEach(c=>{if(c.cid&&c.kd!=='w'&&c.kd!=='k')c.kd=kind(c)});A.kdm=1;save()}catch(e){}}
@@ -61,13 +61,14 @@ function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk).filter(c=>kind(
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
 function scopeCard(){const A=zAX();if(!A.cards.length)return'';const nm=(()=>{try{const C=CRs();if(SC.k==='course'){const k=C.ix.courses.get(SC.id);return k&&k.title}if(SC.k==='lesson'){const l=C.ix.lessons.get(SC.id);return l&&l.title}if(SC.k==='lessons'&&SC.nm)return SC.nm;}catch(e){}return''})();
- const lb=nm||{all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
+ const lb=nm||{star:T('⭐ سخت‌ها','⭐ Hard ones'),all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
  return'<div class="row np" style="margin:0 2px 6px"><button class="chip sm'+(SC.sc?' on':'')+'" data-a="rv_sc">📚 '+T('محدوده','Scope')+': '+lb+' '+(SC.sc?'▴':'▾')+'</button></div>'+(SC.sc?scopeFull():'')}
 function scopeFull(){const s=stats(),A=zAX(),C=s.C;
  const cname=cid=>{try{const k=C.ix.courses.get(cid);return k?k.title:(cid||T('سایر کارت‌ها','Other cards'))}catch(e){return cid||''}};
  const cs=[];s.all.forEach(c=>{const k=c.cid||'';if(cs.indexOf(k)<0)cs.push(k)});
  const row=(on,act,attrs,txt,n,dim)=>'<button class="rvr'+(on?' on':'')+(dim?' dim':'')+'" data-a="'+act+'" '+attrs+'><span dir="auto">'+txt+'</span><small>'+fa(n)+'</small></button>';
  let h='<div class="c rvsheet" id="rvscope">'+row(SC.k==='all','rv_k','data-k="all"','📚 '+T('مرور روزانه (لغت‌های من + درس‌های 🔔)','Daily review (my words + 🔔 lessons)'),s.op.length);
+ {const ns=A.cards.filter(c=>c.st).length;if(ns||SC.k==='star')h+=row(SC.k==='star','rv_k','data-k="star"','⭐ '+T('فقط سخت‌ها (علامت‌زده‌ها)','Only hard ones (starred)'),ns)}
  cs.forEach(cid=>{const ls=[];s.by.forEach((o,lid)=>{if((o.cid||'')===cid)ls.push([lid,o])});const n=s.all.filter(c=>(c.cid||'')===cid&&opened(c)).length;
   const isIn=(SC.k==='course'&&SC.id===cid)||((SC.k==='lesson'||SC.k==='lessons')&&String(SC.id).split(',').some(x=>ls.some(y=>y[0]===x)));
   h+='<div class="rvch">'+row(SC.k==='course'&&SC.id===cid,'rv_pc','data-c="'+E(cid)+'"',E(cname(cid)),n)

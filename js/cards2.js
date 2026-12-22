@@ -59,7 +59,8 @@ srsNext=function(c,q){const t=todayISO(),now=Date.now(),R=(+zAX().rn||0)+1;
  else if(q==='hard'){ivl=Math.max(ivl+1,Math.round(ivl*1.2));ease=Math.max(1.3,ease-.15);reps++;pv=ivl;cn=2;wait(0)}
  else if(q==='good'){ivl=good();reps++}
  else{const g=good();ivl=reps===0?3:Math.max(g+1,Math.round(Math.max(ivl,1)*ease*1.3));ease+=.15;reps++}
- ivl=Math.min(3650,ivl);return{ease:+ease.toFixed(2),ivl,reps,lap,due:ls>=0?t:addD(t,ivl),dt,ag,last:t,ls,rn,pv,cn:ls>=0?cn:0}};
+ ivl=Math.min(3650,ivl);if(c.st&&ls<0&&q!=='again'&&ivl>2)ivl=Math.max(2,Math.min(Math.round(ivl*.6),21)); /* v262: «⭐ سخته» فاصله‌ی کوتاه‌تر */
+ return{ease:+ease.toFixed(2),ivl,reps,lap,due:ls>=0?t:addD(t,ivl),dt,ag,last:t,ls,rn,pv,cn:ls>=0?cn:0}};
 function lbl(c,q){const o=srsNext(c,q);
  if(o.ls>=0)return'~'+fa(STEP[o.ls])+' '+T('کارت بعد','cards')+(o.cn>0?' · '+fa(o.cn)+'×':'');
  const d=o.ivl;if(d<30)return fa(d)+' '+T('روز','d');if(d<365)return fa(+(d/30.4).toFixed(1))+' '+T('ماه','mo');return fa(+(d/365).toFixed(1))+' '+T('سال','y')}
@@ -93,7 +94,7 @@ const counts=d=>{let n=0,l=0,r=0;d.forEach(c=>{if(isNew(c))n++;else if(c.ls>=0||
 function bar(d){const k=counts(d),A=zAX(),c=cur(),fl=c&&c.flag?FLAG[c.flag]:'';
  const sx=window.daniRvStatus?window.daniRvStatus():'';
  return sx+'<div class="c2bar"'+(sx?' style="justify-content:flex-end"':'')+'>'+(sx?'':'<div class="c2cnt"><span style="color:#60a5fa"><b>'+fa(k[0])+'</b><small>'+T('جدید','New')+'</small></span><span style="color:#ef4444"><b>'+fa(k[1])+'</b><small>'+T('یادگیری','Learning')+'</small></span><span style="color:#34d399"><b>'+fa(k[2])+'</b><small>'+T('مرور','Review')+'</small></span></div>')
-  +'<div class="c2ic"><button class="chip sm" data-a="c2_undo" '+(st.undo.length?'':'disabled style="opacity:.35" ')+'aria-label="undo" title="'+T('برگشت','Undo')+'">↩</button><button class="chip sm" data-a="c2_flag" aria-label="flag" title="'+T('پرچم','Flag')+'" style="'+(fl?'color:'+fl:'')+'">⚑</button><button class="chip sm '+(st.menu?'on':'')+'" data-a="c2_menu" aria-label="menu">⋮</button></div></div>'}
+  +'<div class="c2ic"><button class="chip sm" data-a="c2_undo" '+(st.undo.length?'':'disabled style="opacity:.35" ')+'aria-label="undo" title="'+T('برگشت','Undo')+'">↩</button><button class="chip sm" data-a="c2_star" aria-label="hard" title="'+T('سخته (بیشتر مرور شود)','Hard (review more)')+'" style="'+(c&&c.st?'color:#f59e0b':'')+'">'+(c&&c.st?'⭐':'☆')+'</button><button class="chip sm" data-a="c2_flag" aria-label="flag" title="'+T('پرچم','Flag')+'" style="'+(fl?'color:'+fl:'')+'">⚑</button><button class="chip sm '+(st.menu?'on':'')+'" data-a="c2_menu" aria-label="menu">⋮</button></div></div>'}
 function menu(c){const A=zAX();if(!st.menu)return'';return'<div class="c2menu">'+ctl()+'<div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="chip sm '+(A.ft?'on':'')+'" data-a="c2_ft">🇮🇷 '+T('فارسی با یک لمس دیگر','Persian on a second tap')+'</button><button class="chip sm '+(A.onl?'on':'')+'" data-a="c2_onl">🌐 '+T('صدای آنلاین','Online voice')+'</button><button class="chip sm" data-a="c2_snd">🔊 '+T('تنظیم صدا','Voice setup')+'</button><button class="chip sm" data-a="c2_edit">✎ '+T('ویرایش کارت','Edit card')+'</button><button class="chip sm" data-a="c2_del">🗑 '+T('حذف کارت','Delete card')+'</button></div></div>'}
 function wordBack(c){const A=zAX(),fa0=c.fa||c.a,ex=c.ex||[],gate=A.ft&&c.def&&!st.fa;
  let h='<div class="aca c2back">'+(c.ipa?'<div class="c2ipa" dir="ltr">'+E(c.ipa)+'</div>':'');
@@ -149,6 +150,8 @@ H.c2_lq=()=>{const A=zAX();A.lq=A.lq!==true;zcommit();render()};
 H.c2_ft=()=>{const A=zAX();A.ft=!A.ft;st.fa=false;zcommit()};
 H.c2_fa=()=>{st.fa=true;render()};
 H.c2_menu=()=>{st.menu=!st.menu;render()};
+function starSet(c,on){c.st=on?1:0;if(on){const t=todayISO();if(!isNew(c)&&c.due>t)c.due=(c.last===t)?addD(t,1):t}}
+H.c2_star=()=>{const c=cur();if(!c)return;starSet(c,!c.st);zcommit()};
 H.c2_flag=()=>{const c=cur();if(!c)return;c.flag=((c.flag||0)+1)%FLAG.length;zcommit()};
 H.c2_edit=()=>{const c=cur();if(c)zMA.acd.cedit(c.id)};
 H.c2_del=()=>{const c=cur();if(c){st.force='';zMA.acd.cdel(c.id)}};
@@ -168,5 +171,5 @@ const _add=zMA.acd.addcard;
 zMA.acd.addcard=function(){const A=zAX(),n=A.cards.length,g=id=>((document.getElementById(id)||{}).value||'').trim(),x=g('ac-x'),f={ipa:g('ac-ipa'),pos:g('ac-pos'),def:g('ac-def'),fa:g('ac-fa'),split:g('ac-split'),syn:g('ac-syn'),ant:g('ac-ant'),fam:g('ac-fam'),col:g('ac-col'),mn:g('ac-mn')},e1=g('ac-e1'),e1f=g('ac-e1f');
  _add.apply(this,arguments);if(A.cards.length>n){const c=A.cards[A.cards.length-1];if(x)c.x=x.slice(0,200);
   const w=window.daniAcd4&&window.daniAcd4.wf?window.daniAcd4.wf(Object.assign(f,e1?{ex:[{en:e1,fa:e1f}]}:{})):{};Object.assign(c,w);zcommit()}};
-window.daniCards2={voiceModal:()=>vsModal(),speak,norm,spellText,lbl,isWord,cur,next:srsNext,force:id=>{st.force=id||''}};
+window.daniCards2={star:(id,on)=>{const c=zAX().cards.find(x=>x.id===id);if(!c)return null;starSet(c,on==null?!c.st:!!on);zcommit();return!!c.st},voiceModal:()=>vsModal(),speak,norm,spellText,lbl,isWord,cur,next:srsNext,force:id=>{st.force=id||''}};
 })();
