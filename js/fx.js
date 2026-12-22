@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.226';
+const VER='2026.11.227';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📌','بخش «کارت‌ها»ی هر جلسه حالا بعد از لغت‌های تازه تا ۸ لغت مشکل‌دار روزهای قبل همان دوره را هم می‌آورد (⭐، چندبار «دوباره»، ضریب پایین، موعدرسیده، یا غلط در تمرین). تعداد را در «صدا و سرعت» می‌شود عوض یا خاموش کرد.','The «Cards» part of each session now adds up to 8 hard words from earlier days of the same course after the new words (⭐, repeated «Again», low ease, due, or missed in practice). Change or turn off in «Voice & speed».'],
  ['⭐','علامت «سخته»: با نگه‌داشتن روی کلمه، ⭐ کنار 🔊 می‌آید؛ کلمه‌ی ⭐ در مرور زودتر و بیشتر برمی‌گردد. عبارت چندکلمه‌ای را از متن درس انتخاب کن تا با جمله‌اش به «⭐ سخت‌ها» برود. در مرور هم گزینه‌ی «فقط سخت‌ها» و ⭐ کنار کارت هست.','Hard mark: hold a word and tap ⭐ next to 🔊; ⭐ words return sooner in review. Select a multi-word phrase in a lesson to save it with its sentence to «⭐ Hard ones». Review has «Only hard ones» and a ⭐ on the card.'],
  ['⏳','بارگذاری دوره در آکادمی: حالا نوار «در حال ذخیره…» با پیشرفت پایین صفحه می‌آید، دکمهٔ «ثبت نهایی» هنگام کار قفل است (دیگر لازم نیست چند بار بزنی)، ذخیره‌سازی سؤال‌های زیاد سریع‌تر شد و پایانِ موفق یا خطا با پیام اعلام می‌شود.','Course import: a progress bar «Saving…» now shows at the bottom, «Commit» is locked while working (no need to tap repeatedly), saving many questions is faster, and success/error is announced.'],
  ['📦','پکیج‌های بزرگ آکادمی (مثل لغت ارشد با ۸٬۰۰۰ سؤال) حالا بارگذاری می‌شوند؛ سقف هر فایل داخل پکیج از ۸ به ۴۸ مگابایت رفت.','Large Academy packs (e.g. a vocab pack with ~8,000 questions) now import; per-file limit raised from 8 to 48 MB.'],

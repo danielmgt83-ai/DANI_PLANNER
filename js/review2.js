@@ -23,7 +23,7 @@ const dly=()=>{const A=zAX();if(!A.dly||typeof A.dly!=='object'||Array.isArray(A
 const inDaily=c=>kind(c)==='w'&&(!(c.cid||c.lid)||!!c.my||!!(c.lid&&dly()[c.lid])||!!(c.cid&&dly()[c.cid]));
 function opened(c){if(parked(c))return false;if(!c.lid)return true;if(c.reps>0||c.last)return true;if(unl()[c.lid])return true;const C=CRs();if(!C)return true;if(!C.ix.lessons.get(c.lid))return true;return !!C.ix.progress.get(c.lid)}
 function inGroup(c,cid,gid){if(c.cid!==cid)return false;if(Array.isArray(c.g)&&c.g.indexOf(gid)>=0)return true;const g=rgs(cid).find(x=>x.id===gid);return !!(g&&c.lid&&Array.isArray(g.l)&&g.l.indexOf(c.lid)>=0)}
-function inScope(c){if(SC.k==='star')return!!c.st;if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0;if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
+function inScope(c){if(SC.k==='star')return!!c.st;if(SC.k==='all')return inDaily(c);if(SC.k==='ids')return SC.id.split(',').indexOf(c.id)>=0;if(SC.k==='lessons')return SC.id.split(',').indexOf(c.lid)>=0||!!(SC.xi&&SC.xi.has(c.id));if(SC.k==='course')return c.cid===SC.id;if(SC.k==='lesson')return c.lid===SC.id;if(SC.k==='group'){const i=SC.id.indexOf('|');return inGroup(c,SC.id.slice(0,i),SC.id.slice(i+1))}return true}
 /* v245: فلش‌کارت = فقط لغت؛ نکته/گرامر فقط در «📝 نکته‌ها و گرامر» */
 /* v246: کارت‌های قدیمیِ دوره‌ها یک‌بار نوع (لغت/نکته) می‌گیرند و ذخیره می‌شوند تا دیگر حدس‌زده نشوند */
 function migKd(){try{const A=zAX();if(A.kdm)return;A.cards.forEach(c=>{if(c.cid&&c.kd!=='w'&&c.kd!=='k')c.kd=kind(c)});A.kdm=1;save()}catch(e){}}
@@ -53,15 +53,23 @@ function finishCard(){if(SC.k==='all'||cc())return'';if(zAX().la!==false&&srsDue
 H.rv_again=()=>{SC.done=new Set();render()};
 H.rv_next=e=>{const c=e.dataset.c,l=e.dataset.l;if(!l)return;SC.done=new Set();try{zMS.acd.tab='courses'}catch(x){}try{H.crs_open({dataset:{c,l}})}catch(x){render()}};
 
-function setScope(k,id){SC.nm='';SC.md='';SC.nn=false;SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
+function setScope(k,id){SC.xi=null;SC.nm='';SC.md='';SC.nn=false;SC.k=k||'all';SC.id=id||'';SC.done=new Set();try{zMS.acd.tab='review'}catch(e){}}
 function goReview(){try{H.acd3_go({dataset:{k:'review'}})}catch(e){try{zMS.acd.tab='review'}catch(x){}}render()}
 /* آماره‌ها */
 function stats(){const A=zAX(),C=CRs(),all=A.cards.filter(srsOk).filter(c=>kind(c)==='w'),op=all.filter(opened),by=new Map();
  all.forEach(c=>{if(!c.lid)return;let o=by.get(c.lid);if(!o){o={n:0,op:0,cid:c.cid,deck:c.deck};by.set(c.lid,o)}o.n++;if(opened(c))o.op++});
  return{all,op,by,C}}
 const lname=(l,c)=>{const k=c.deck||'';const i=k.indexOf(' › ');return i>=0?k.slice(i+3):(l||'')};
+/* v263: کنار لغت‌های تازه‌ی هر روز، چند لغتِ مشکل‌دارِ روزهای قبل همان دوره هم بیاید */
+const XN=()=>{const n=zAX().xn;return n==null?8:+n};
+function hardScore(c,t){let s=0;if(c.st)s+=100;s+=(+c.lap||0)*10;s+=Math.max(0,2.5-(+c.ease||2.5))*15;if(c.due&&c.due<=t)s+=6;if(c.ag){const d=(Date.parse(t)-Date.parse(c.ag))/864e5;if(d>=0&&d<=7)s+=5}if(c.qe&&c.qd){const d=(Date.parse(t)-Date.parse(c.qd))/864e5;if(d>=0&&d<=14)s+=Math.min(+c.qe,3)*8}return s}
+function extra(cid,ids){try{SC.xi=null;const n=XN();if(!n||!cid)return 0;const t=todayISO(),inS=new Set(ids||[]);
+  const l=zAX().cards.filter(c=>c.cid===cid&&c.lid&&!inS.has(c.lid)&&(c.reps>0||c.last)&&!parked(c)&&srsOk(c)&&kind(c)==='w').map(c=>[c,hardScore(c,t)]).filter(x=>x[1]>=6).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  if(l.length)SC.xi=new Set(l.map(x=>x[0].id));return l.length}catch(e){return 0}}
+H.rv_xn=e=>{const A=zAX(),o=[0,5,8,12],i=o.indexOf(XN());A.xn=o[(i+1)%o.length];zcommit();if(e&&e.textContent!=null)e.textContent='📌 '+T('لغت‌های مشکل‌دار قبلی کنار درس: ','Earlier hard words beside the lesson: ')+(A.xn?fa(A.xn):T('خاموش','off'))};
 function scopeCard(){const A=zAX();if(!A.cards.length)return'';const nm=(()=>{try{const C=CRs();if(SC.k==='course'){const k=C.ix.courses.get(SC.id);return k&&k.title}if(SC.k==='lesson'){const l=C.ix.lessons.get(SC.id);return l&&l.title}if(SC.k==='lessons'&&SC.nm)return SC.nm;}catch(e){}return''})();
- const lb=nm||{star:T('⭐ سخت‌ها','⭐ Hard ones'),all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'';
+ const xs=(SC.k==='lessons'&&SC.xi&&SC.xi.size)?' + '+fa(SC.xi.size)+' '+T('مشکل‌دار قبلی','earlier hard'):'';
+ const lb=(nm||{star:T('⭐ سخت‌ها','⭐ Hard ones'),all:T('همه‌ی بازشده‌ها','All opened'),course:T('یک دوره','A course'),lesson:T('یک مبحث','A topic'),lessons:T('چند مبحث','Topics'),group:T('بسته‌ی پیشنهادی','Suggested pack'),ids:T('گروه انتخابی','Chosen group')}[SC.k]||'')+xs;
  return'<div class="row np" style="margin:0 2px 6px"><button class="chip sm'+(SC.sc?' on':'')+'" data-a="rv_sc">📚 '+T('محدوده','Scope')+': '+lb+' '+(SC.sc?'▴':'▾')+'</button></div>'+(SC.sc?scopeFull():'')}
 function scopeFull(){const s=stats(),A=zAX(),C=s.C;
  const cname=cid=>{try{const k=C.ix.courses.get(cid);return k?k.title:(cid||T('سایر کارت‌ها','Other cards'))}catch(e){return cid||''}};
@@ -144,5 +152,5 @@ zMA.acd.rvsel=function(_,el){const v=el&&el.value||'';SC.id=v;SC.done=new Set();
 H.rv_self=e=>{const l=e.dataset.l;if(!l)return;try{daniCourses.nav.push()}catch(x){}unl()[l]=1;setScope('lesson',l);zcommit();goReview()};
 /* خروج از صفحه‌ی آکادمی = برگشت به «همه» */
 {const _r=render;render=function(){try{if(typeof page!=='undefined'&&page!=='acd'&&SC.k!=='all')setScope('all')}catch(e){}return _r.apply(this,arguments)}}
-window.daniReview2={isDaily:inDaily,isDly:k=>!!dly()[k],kind,parked,opened,setScope,scope:SC,inGroup,go:goReview,unlock:ids=>{ids.forEach(l=>{unl()[l]=1});zcommit()}};
+window.daniReview2={extra,xn:XN,isDaily:inDaily,isDly:k=>!!dly()[k],kind,parked,opened,setScope,scope:SC,inGroup,go:goReview,unlock:ids=>{ids.forEach(l=>{unl()[l]=1});zcommit()}};
 })();
