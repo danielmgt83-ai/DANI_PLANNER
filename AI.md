@@ -820,3 +820,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v261 (2026.11.225)
 - courses.js: `bz(text,pct)` fixed progress bar (#crs-bz), guard() re-entry lock + toast on error, commit button disabled while CR.busy, commitPack puts in chunks of 300 via Promise.all (was sequential awaits) with progress.
+
+## v262 (2026.11.226)
+- Card field `st`=1 means hard. cards2.js: `starSet`, `H.c2_star`, `daniCards2.star(id,on)`, srsNext shortens ivl for st; review2.js: SC.k==='star' scope + row; wordtap.js: hd star button, `wt_star`, phrase bubble (`showPhrase`, `wt_ph`) creating a card (deck '⭐ سخت‌ها', lid/cid/src, def=context sentence), `wt_addn` data-st.
