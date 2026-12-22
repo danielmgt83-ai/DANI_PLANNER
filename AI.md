@@ -823,3 +823,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v262 (2026.11.226)
 - Card field `st`=1 means hard. cards2.js: `starSet`, `H.c2_star`, `daniCards2.star(id,on)`, srsNext shortens ivl for st; review2.js: SC.k==='star' scope + row; wordtap.js: hd star button, `wt_star`, phrase bubble (`showPhrase`, `wt_ph`) creating a card (deck '⭐ سخت‌ها', lid/cid/src, def=context sentence), `wt_addn` data-st.
+
+## v263 (2026.11.227)
+- review2.js: `extra(cid,ids)` builds SC.xi (hard cards of the same course from other lessons, hardScore≥6, top A.xn default 8; 0 = off); inScope('lessons') includes SC.xi; label '+ N earlier hard'; `H.rv_xn` cycles 0/5/8/12 (button in the cards voice modal). courses.js: ses_go cards calls extra(); `linkCard(q)` in recordErrors marks card qe/qd when the correct choice text equals a card word of the lesson.
