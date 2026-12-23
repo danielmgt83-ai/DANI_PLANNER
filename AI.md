@@ -843,3 +843,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v268 (2026.11.232)
 - courses.js: no top-level `T` exists here (a bare `T(` hits the global object ⇒ '[object Object]'); always use `TT(fa,en)` (line ~1151) in this file. Fixed 4 spots (bz in commitPack/guard, commit toast). Test 'v268 نوار ثبت…' guards it.
+
+## v269 (2026.11.233)
+- cards2.js: leech warning (lap>=4) gets a `c2_star` button. acd4.js: `weakTopics(c)` (memo by attempts/questions) + `weakLine(c)` in course hero: topics with n>=3 && p<60 (top 3); button `crs_weakprac` → courses.js `hh('weakprac')` → startQuiz scope ['topic:id',…] practice 20. courses.js `dlyAsk(P,pl)` after commit of a NEW language course with word cards: bar #crs-dly Yes/No (default No) → `H.rv_dly({dataset:{k:courseId}})`; acd4 cfg line shows course-level 🔔 chip for language courses (toggle any time). review2 rv_dly toast differs for course-level.
