@@ -1628,6 +1628,7 @@ hh('lerr',el=>{CR.sc=CR.sc||{};CR.sc.es={c:el.dataset.c,h:'',l:el.dataset.l};try
 hh('errprac',el=>{const dc=el&&el.dataset&&el.dataset.c,dl=el&&el.dataset&&el.dataset.l;if(dl||CR.tab==='courses'){try{NAV.push()}catch(x){}}const op=CR.cache.errors.filter(e=>!e.resolved&&(dc?(()=>{const q=CR.ix.questions.get(e.qid);return q&&q.courseId===dc&&(!dl||(q.lessonIds||[]).includes(dl))})():esOk(e)));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!dc||!!(CR.sc&&CR.sc.es&&CR.sc.es.c);
   if(!scoped)return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0});
   return cs.length===1?startQuiz({courseId:cs[0],scope:'ids:'+by[cs[0]].join(','),mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'ids:'+by[c].join(',')})),order:'pick',mode:'practice',diffs:[1,2,3],count:0})});
+hh('weakprac',el=>{const dc=el&&el.dataset&&el.dataset.c;if(!dc)return;const M=mastery(dc).filter(x=>x.t!=='_none'&&x.n>=3&&x.p<60).slice(0,3);if(!M.length){toast(TT('مبحث ضعیفی نیست','No weak topics'));return}try{NAV.push()}catch(x){}return startQuiz({courseId:dc,scope:M.map(x=>'topic:'+x.t),mode:'practice',diffs:[1,2,3],count:20})});
 hh('flagprac',el=>{const f=new Set();CR.cache.attempts.forEach(a=>Object.entries(a.items||{}).forEach(([q,i])=>{if(i.flag)f.add(q)}));let dc=el&&el.dataset&&el.dataset.c;if(!dc){const q=CR.ix.questions.get([...f][0]);dc=q&&q.courseId}if(!dc)return;return startQuiz({courseId:dc,scope:'flagged',mode:'practice',diffs:[1,2,3],count:0})});
 hh('ev',el=>{CR.ev=el.dataset.k;rerender()});
 hh('ef',el=>{CR.ef=el.dataset.k;rerender()});
@@ -1663,7 +1664,18 @@ hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scroll
 hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
 hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
-hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+TT('دوره ثبت شد','Course saved'))}catch(e){}})});
+/* v269: دورهٔ زبانِ تازه که لغت دارد → یک پرسش کوچک و اختیاری «لغات این دوره در مرور روزانه بیایند؟» (پیش‌فرض نه؛ هر وقت خواستی با 🔔 همان دوره برداشته می‌شود) */
+function dlyAsk(P,pl){const C=P&&P.course;if(!C||C.kind!=='language'||!pl||pl.mode!=='new')return;
+  if(!(P.flashcards||[]).some(f=>f&&f.kd!=='k'))return;const R2=window.daniReview2;if(!R2||R2.isDly(C.id))return;
+  const old=document.getElementById('crs-dly');if(old)old.remove();const u=document.createElement('div');u.id='crs-dly';u.setAttribute('role','status');
+  u.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99998;background:#1f2937;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0006;font-size:14px;line-height:1.7';
+  const b='border:0;border-radius:10px;padding:8px 14px;font-weight:700;margin-inline-end:8px;';
+  u.innerHTML='<div>🔔 '+TT('لغات این دوره در «مرور روزانه» بیایند؟','Add this course\'s words to the daily review?')+'</div><div class="m" style="opacity:.75;font-size:12px">'+TT('فقط لغت‌های درس‌هایی که بازشان می‌کنی وارد می‌شود. هر وقت خواستی از صفحهٔ دوره برش می‌داری.','Only words of lessons you open. You can remove it any time from the course page.')+'</div><div style="margin-top:8px"><button id="dly-y" style="'+b+'background:#fff;color:#1f2937">'+TT('بله','Yes')+'</button><button id="dly-n" style="'+b+'background:#374151;color:#fff">'+TT('نه','No')+'</button></div>';
+  document.body.appendChild(u);let done=0;const close=()=>{done=1;try{u.remove()}catch(e){}};
+  u.querySelector('#dly-y').onclick=()=>{if(done)return;close();H.rv_dly({dataset:{k:C.id}})};
+  u.querySelector('#dly-n').onclick=()=>{close()};
+  setTimeout(()=>{if(!done)close()},15000)}
+hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+TT('دوره ثبت شد','Course saved'))}catch(e){}try{dlyAsk(pd.P,pd.pl)}catch(e){}})});
 hh('cancel',()=>{CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;toast('ورود لغو شد؛ چیزی ذخیره نشد');rerender()});
 const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad(['courses'])};
 hh('know',el=>{const qid=el.dataset.q,v=el.dataset.v==='1',act=CR.quiz&&CR.quiz.qids.includes(qid)?CR.quiz:null;

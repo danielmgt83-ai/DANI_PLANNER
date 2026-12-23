@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.232';
+const VER='2026.11.233';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,9 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📉','صفحهٔ دوره: خط «ضعیف‌ترین» (مبحث‌های زیر ۶۰٪) با دکمهٔ «تمرین این‌ها»؛ فقط وقتی مبحث ضعیفی باشد دیده می‌شود.','Course page: a «Weakest» line (topics under 60%) with a «Practise these» button; shown only when a topic is weak.'],
+ ['⭐','هشدار «کارت سخت‌گیر» حالا دکمهٔ ⭐ دارد تا با یک لمس به «سخت‌ها» بروی.','The «leech» warning now has a ⭐ button to add the card to your hard ones in one tap.'],
+ ['🔔','دورهٔ زبانِ تازه می‌پرسد «لغاتش در مرور روزانه بیایند؟» (پیش‌فرض نه). هر وقت خواستی از صفحهٔ دوره با 🔔 برش می‌داری.','A new language course asks «add its words to the daily review?» (default no). Switch it off any time with 🔔 on the course page.'],
  ['🛠','متن نوار پیشرفت هنگام ثبت دوره («[object Object]») درست شد و حالا «در حال ذخیره روی گوشی… N / M» را نشان می‌دهد.','The progress bar text while saving a course (it showed «[object Object]») is fixed; it now reads «Saving to phone… N / M».'],
  ['⚡','دورهٔ بزرگ (مثل ۸ هزار سؤال لغت) حالا سریع‌تر کار می‌کند: تغییر کوچک روی دوره دیگر کل اطلاعات را دوباره نمی‌خواند.','Big courses (e.g. 8,000 vocab questions) are much faster: a small change no longer reloads all data.'],
  ['⚠','اگر آپلود ناقص باشد، نوار کوچکی نام فایل‌هایی را که هنوز نسخهٔ قبلی‌اند می‌گوید (فقط وقتی مشکل باشد دیده می‌شود).','If an upload is incomplete, a small bar names the files that are still the old version (shown only when there is a problem).'],
