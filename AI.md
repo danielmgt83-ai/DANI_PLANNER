@@ -840,3 +840,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 ## v267 (2026.11.231)
 - courses.js: `crLoad(only)` — optional list of stores to reload (parallel Promise.all); `crIndex(only)` rebuilds only those maps. Callers that touch one store pass it (setUnit/savePath/saveCourse→['courses'], addQuestion→['questions'], deleteLesson→lessons/questions/progress/errors/bookmarks…). Full load only at first load/import/merge/restore. Rule: when you change a store in IDB, reload exactly those stores.
 - Upload check: tools/update-sw.py writes `const FILEHASH={file:sha1[:8]}` into sw.js for index.html + every ?v= file in index.html (so ALWAYS run update-sw.py last, after the final edit of any file). boot.js `daniUploadCheck()` (25 s after boot, once per VER, retry ≤ every 6 h, skipped offline/saveData) fetches sw.js + each file with `?_g=` (SW bypass) and compares; `daniUploadBar(bad)` shows `#upwarn` only when mismatch (✕ remembers the list in localStorage dani_upwx).
+
+## v268 (2026.11.232)
+- courses.js: no top-level `T` exists here (a bare `T(` hits the global object ⇒ '[object Object]'); always use `TT(fa,en)` (line ~1151) in this file. Fixed 4 spots (bz in commitPack/guard, commit toast). Test 'v268 نوار ثبت…' guards it.
