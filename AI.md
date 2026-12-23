@@ -829,3 +829,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v264 (2026.11.228)
 - courses.js: session `cards` part row gets `rv_xn` chip (data-s=1 short label + toast). Default A.xn undefined => 8 (already on).
+
+## v265 (2026.11.229)
+- UI English for «درس» = Course (was Subject) in acd3.js/acd4.js/courses.js; مبحث stays Topic, فصل Chapter. Historical fx.js WN texts untouched.
