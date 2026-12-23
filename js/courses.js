@@ -773,9 +773,9 @@ async function commitPack(P,pl){
     await rq(t.objectStore('meta').put({key:'schema',version:CRV.schema,at:now}));
     await rq(t.objectStore('courses').put(course));
     const tot=lessons.length+questions.length+sources.length+assets.length||1;let done=0;
-    const putAll=async(name,arr)=>{const st=t.objectStore(name);for(let i=0;i<arr.length;i+=300){const ch=arr.slice(i,i+300);await Promise.all(ch.map(o=>rq(st.put(o))));done+=ch.length;bz(T('در حال ذخیره روی گوشی… ','Saving to phone… ')+faN(Math.min(done,tot))+' / '+faN(tot),done*100/tot)}};
+    const putAll=async(name,arr)=>{const st=t.objectStore(name);for(let i=0;i<arr.length;i+=300){const ch=arr.slice(i,i+300);await Promise.all(ch.map(o=>rq(st.put(o))));done+=ch.length;bz(TT('در حال ذخیره روی گوشی… ','Saving to phone… ')+faN(Math.min(done,tot))+' / '+faN(tot),done*100/tot)}};
     await putAll('lessons',lessons);await putAll('questions',questions);await putAll('sources',sources);await putAll('assets',assets);
-    bz(T('در حال نهایی‌کردن…','Finalizing…'));
+    bz(TT('در حال نهایی‌کردن…','Finalizing…'));
     for(const id of (pl._rmL||[]))await rq(t.objectStore('lessons').delete(id));
     for(const id of (pl._rmQ||[]))await rq(t.objectStore('questions').delete(id));
     const RM=(P.manifest&&P.manifest.remove)||(C.remove)||null;
@@ -932,7 +932,7 @@ function bz(t,pct){let e=document.getElementById('crs-bz');if(t==null){if(e)e.re
   if(!e){if(!document.getElementById('crs-bz-css')){const s=document.createElement('style');s.id='crs-bz-css';s.textContent='#crs-bz{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;background:var(--c,#fff);color:var(--t,#111);border:1px solid var(--b,#ddd);border-radius:14px;box-shadow:0 8px 28px #0005;padding:12px 14px;display:flex;gap:12px;align-items:center}#crs-bz .sp{width:22px;height:22px;border:3px solid #8884;border-top-color:var(--a,#6366f1);border-radius:50%;animation:crsbz 0.9s linear infinite;flex:none}#crs-bz .tx{flex:1;min-width:0;font-size:14px}#crs-bz .bar{height:6px;border-radius:3px;background:#8883;margin-top:6px;overflow:hidden}#crs-bz .bar i{display:block;height:100%;background:var(--a,#6366f1);transition:width .2s}@keyframes crsbz{to{transform:rotate(360deg)}}';document.head.appendChild(s)}
     e=document.createElement('div');e.id='crs-bz';e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><div class="tx"><b></b><div class="bar" hidden><i></i></div></div>';document.body.appendChild(e)}
   e.querySelector('b').textContent=t;const br=e.querySelector('.bar');if(pct==null)br.hidden=true;else{br.hidden=false;br.firstChild.style.width=Math.max(2,Math.min(100,pct))+'%'}}
-async function guard(fn,okmsg){if(CR.busy)return;CR.busy='1';bz(T('در حال انجام… لطفاً صبر کن و دکمه را دوباره نزن','Working… please wait and do not tap again'));rerender();try{await fn();if(okmsg)msg('ok',okmsg)}catch(e){console.error(e);msg('err',E_(storeErr(e)));try{toast('❌ '+String(storeErr(e)).slice(0,120),1)}catch(_){}}CR.busy='';bz(null);rerender()}
+async function guard(fn,okmsg){if(CR.busy)return;CR.busy='1';bz(TT('در حال انجام… لطفاً صبر کن و دکمه را دوباره نزن','Working… please wait and do not tap again'));rerender();try{await fn();if(okmsg)msg('ok',okmsg)}catch(e){console.error(e);msg('err',E_(storeErr(e)));try{toast('❌ '+String(storeErr(e)).slice(0,120),1)}catch(_){}}CR.busy='';bz(null);rerender()}
 function pgOf(l){const p=CR.ix.progress.get(l.id);return p||null}
 function courseProg(cid){const L=lessonsOf(cid),d=L.filter(l=>{const p=CR.ix.progress.get(l.id);return p&&p.done}).length;return{n:L.length,done:d,p:L.length?Math.round(d/L.length*100):0}}
 function saveProg(l,patch){const o=CR.ix.progress.get(l.id)||{id:l.id,courseId:l.courseId,done:false,checks:{},timeMs:0};const n={...o,...patch,lastAt:Date.now()};CR.ix.progress.set(l.id,n);const i=CR.cache.progress.findIndex(x=>x.id===l.id);if(i<0)CR.cache.progress.push(n);else CR.cache.progress[i]=n;return IDB.put('progress',n)}
@@ -1663,7 +1663,7 @@ hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scroll
 hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
 hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
-hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+T('دوره ثبت شد','Course saved'))}catch(e){}})});
+hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+TT('دوره ثبت شد','Course saved'))}catch(e){}})});
 hh('cancel',()=>{CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;toast('ورود لغو شد؛ چیزی ذخیره نشد');rerender()});
 const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad(['courses'])};
 hh('know',el=>{const qid=el.dataset.q,v=el.dataset.v==='1',act=CR.quiz&&CR.quiz.qids.includes(qid)?CR.quiz:null;
