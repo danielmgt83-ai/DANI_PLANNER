@@ -5,7 +5,7 @@
 (function(){'use strict';
 const T=window.daniT||function(a){return a};
 /* هر نما: [کلید، گروه، زبانه‌ی پلنر (zMS.acd.tab)، زبانه‌ی دوره‌ها (CR.tab)، فارسی، انگلیسی] */
-const V=[['courses','A','courses','home','درس‌ها','Subjects'],['learn','A','learn','','درس‌های قدیمی','Old lessons'],
+const V=[['courses','A','courses','home','درس‌ها','Courses'],['learn','A','learn','','درس‌های قدیمی','Old lessons'],
  ['review','A','review','','صف مرور','Review queue'],['cards','A','cards','','فلش‌کارت‌ها','Flashcards'],['errors','A','courses','errors','دفترچه خطا','Error notebook'],['bm','A','courses','review','نشانک و یادداشت','Bookmarks'],
  ['quiz','C','courses','quiz','مرکز آزمون','Exam center'],['tests','C','tests','','ثبت دستی','Manual log'],['report','C','courses','report','گزارش پیشرفت','Progress report'],['rep2','C','report','','گزارش یادگیری','Learning report'],
  ['sources','D','courses','sources','منابع','Resources'],['res','D','res','','منابع من','My resources'],['manage','M','courses','manage','ورود و مدیریت','Import & manage']];

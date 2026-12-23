@@ -37,9 +37,9 @@ function rowCourse(c,colId){const a=API(),pr=a.courseProg(c.id),st=stat(c.id),du
 function colCard(col,list){const a=API(),open=ui.open[col.id]!==false;let done=0,n=0,q=0,ok=0,qn=0;
  list.forEach(c=>{const p=a.courseProg(c.id),s=stat(c.id);done+=p.done;n+=p.n;q+=s.total;ok+=s.ok;qn+=s.n});
  return'<div class="c a4col"><div class="row"><h3 class="sp" dir="auto">📚 '+E(col.title)+'</h3><button data-a="acd4_tog" data-k="'+E(col.id)+'" aria-expanded="'+open+'">'+(open?'▾':'◂')+'</button></div>'
-  +'<div class="m">'+F(list.length)+' '+T('درس','subjects')+' · '+F(done)+'/'+F(n)+' '+T('مبحث تمام‌شده','topics done')+' · '+F(q)+' '+T('سؤال','questions')+'</div>'+bar(n?done/n*100:0)
-  +(open?(list.length?list.map(c=>rowCourse(c,col.id)).join(''):'<p class="m">'+T('این مجموعه هنوز درسی ندارد.','No subjects yet.')+'</p>')
-   +'<div class="row" style="margin-top:8px"><button data-a="acd4_pick" data-k="'+E(col.id)+'">＋ '+T('افزودن درس','Add subject')+'</button><button data-a="acd4_ren" data-k="'+E(col.id)+'">✎ '+T('نام','Rename')+'</button><button class="d" data-a="acd4_del" data-k="'+E(col.id)+'">'+T('حذف مجموعه','Delete collection')+'</button></div>':'')+'</div>'}
+  +'<div class="m">'+F(list.length)+' '+T('درس','courses')+' · '+F(done)+'/'+F(n)+' '+T('مبحث تمام‌شده','topics done')+' · '+F(q)+' '+T('سؤال','questions')+'</div>'+bar(n?done/n*100:0)
+  +(open?(list.length?list.map(c=>rowCourse(c,col.id)).join(''):'<p class="m">'+T('این مجموعه هنوز درسی ندارد.','No courses yet.')+'</p>')
+   +'<div class="row" style="margin-top:8px"><button data-a="acd4_pick" data-k="'+E(col.id)+'">＋ '+T('افزودن درس','Add course')+'</button><button data-a="acd4_ren" data-k="'+E(col.id)+'">✎ '+T('نام','Rename')+'</button><button class="d" data-a="acd4_del" data-k="'+E(col.id)+'">'+T('حذف مجموعه','Delete collection')+'</button></div>':'')+'</div>'}
 
 const STOP=new Set(['exam','course','dani','dars','test']);
 function groups(free){const cnt={},tk=c=>c.id.toLowerCase().split(/[-_.]/).filter(t=>t.length>=3&&!/^\d+$/.test(t)&&!/^d\d+$/.test(t)&&!STOP.has(t));
@@ -56,7 +56,7 @@ const oldExt=()=>{try{return extIndex().find(x=>x.id==='acadlessons')||null}catc
 function dupCard(){const x=oldExt(),C=CRs();if(!x||!C)return'';
  const A=zAC(),done=!!A.oldMig,n=oldCards().length;
  if(done)return x.on===false?'':'<div class="c"><p class="m">'+T('درس‌های قدیمی منتقل شد. برنامه را یک‌بار ببند و باز کن تا کنار برود.','Old lessons were moved. Restart the app once.')+'</p></div>';
- return'<div class="c" style="border-color:#ea580c"><h3>🔀 '+T('انتقال «درس‌های قدیمی» به درس‌ها','Move “old lessons” into subjects')+'</h3>'
+ return'<div class="c" style="border-color:#ea580c"><h3>🔀 '+T('انتقال «درس‌های قدیمی» به درس‌ها','Move “old lessons” into courses')+'</h3>'
   +'<p class="m">'+T('تمام درس‌ها و سؤال‌های آن از قبل در دورهٔ گرامر هست. فقط فلش‌کارت‌هایش (','All its lessons and questions already live in the grammar course. Only its flashcards (')+F(n)+T(' کارت) به مبحث‌های همان دوره می‌روند و بخش قدیمی خاموش می‌شود. چیزی پاک نمی‌شود و برگشت دارد.',' cards) move to the matching topics, then the old section is switched off. Nothing is deleted; you can restore it.')+'</p>'
   +'<button class="p" data-a="acd4_mig">'+T('انتقال بده','Move now')+'</button></div>'}
 /* کارت‌های افزونه‌ی قدیمی (داخل درس‌های قدیمی) */
@@ -104,7 +104,7 @@ function tree(){const C=CRs();if(!C)return'';const cs=C.cache.courses,used=new S
  cols().forEach(col=>{const l=col.cids.map(id=>cs.find(c=>c.id===id)).filter(Boolean);l.forEach(c=>used.add(c.id));h+=colCard(col,l)});
  const free=cs.filter(c=>!used.has(c.id));
  h+=suggest(free);
- if(free.length)h+='<div class="c"><h3>'+T('درس‌های بدون مجموعه','Subjects without a collection')+'</h3>'+free.map(c=>rowCourse(c,'')).join('')+'</div>';
+ if(free.length)h+='<div class="c"><h3>'+T('درس‌های بدون مجموعه','Courses without a collection')+'</h3>'+free.map(c=>rowCourse(c,'')).join('')+'</div>';
  h+=dupCard();return h}
 
 /* ---- داخل دوره/مبحث ---- */
@@ -123,15 +123,15 @@ function lessonCards(l,tools){const cs=cardsOf(c=>c.lid===l.id),t=todayISO(),due
 const rr=()=>{try{render()}catch(e){console.error(e)}};
 H.acd4_new=()=>{const t=(prompt(T('نام مجموعه (مثلاً MBA):','Collection name:'))||'').trim().slice(0,40);if(!t)return;cols().push({id:'k'+uid(),title:t,cids:[]});zcommit()};
 H.acd4_ren=e=>{const c=cols().find(x=>x.id===e.dataset.k);if(!c)return;const t=(prompt(T('نام تازه:','New name:'),c.title)||'').trim().slice(0,40);if(!t)return;c.title=t;zcommit()};
-H.acd4_del=e=>{const c=cols().find(x=>x.id===e.dataset.k);if(!c||!confirm(T('مجموعه‌ی «'+c.title+'» حذف شود؟ درس‌ها و پیشرفت پاک نمی‌شوند؛ فقط گروه‌بندی برداشته می‌شود.','Delete this collection? Subjects and progress stay.')))return;const A=zAC();A.cols=cols().filter(x=>x.id!==c.id);zcommit()};
+H.acd4_del=e=>{const c=cols().find(x=>x.id===e.dataset.k);if(!c||!confirm(T('مجموعه‌ی «'+c.title+'» حذف شود؟ درس‌ها و پیشرفت پاک نمی‌شوند؛ فقط گروه‌بندی برداشته می‌شود.','Delete this collection? Courses and progress stay.')))return;const A=zAC();A.cols=cols().filter(x=>x.id!==c.id);zcommit()};
 H.acd4_tog=e=>{ui.open[e.dataset.k]=ui.open[e.dataset.k]===false;rr()};
 H.acd4_rm=e=>{const c=cols().find(x=>x.id===e.dataset.k);if(!c)return;c.cids=c.cids.filter(i=>i!==e.dataset.c);zcommit()};
 H.acd4_put=e=>{const c=cols().find(x=>x.id===e.dataset.k);if(!c)return;cols().forEach(x=>{x.cids=x.cids.filter(i=>i!==e.dataset.c)});if(!c.cids.includes(e.dataset.c))c.cids.push(e.dataset.c);closeM();zcommit()};
 H.acd4_add=e=>{const l=cols();if(!l.length){toast(T('اول یک مجموعه بساز','Create a collection first'),1);return}
  modal('<h3>'+T('به کدام مجموعه؟','Which collection?')+'</h3>'+l.map(c=>'<div class="row"><button class="p sp" data-a="acd4_put" data-k="'+E(c.id)+'" data-c="'+E(e.dataset.c)+'">'+E(c.title)+'</button></div>').join('')+'<div class="row"><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
 H.acd4_pick=e=>{const C=CRs();if(!C)return;const used=new Set();cols().forEach(c=>c.cids.forEach(i=>used.add(i)));const free=C.cache.courses.filter(c=>!used.has(c.id));
- if(!free.length){toast(T('درس آزادی نمانده','No free subjects'),1);return}
- modal('<h3>'+T('افزودن درس','Add subject')+'</h3>'+free.map(c=>'<div class="row"><button class="sp" dir="auto" data-a="acd4_put" data-k="'+E(e.dataset.k)+'" data-c="'+E(c.id)+'">'+E(c.title)+'</button></div>').join('')+'<div class="row"><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
+ if(!free.length){toast(T('درس آزادی نمانده','No free courses'),1);return}
+ modal('<h3>'+T('افزودن درس','Add course')+'</h3>'+free.map(c=>'<div class="row"><button class="sp" dir="auto" data-a="acd4_put" data-k="'+E(e.dataset.k)+'" data-c="'+E(c.id)+'">'+E(c.title)+'</button></div>').join('')+'<div class="row"><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
 H.acd4_mk=e=>{const C=CRs();if(!C)return;const used=new Set();cols().forEach(c=>c.cids.forEach(i=>used.add(i)));const g=groups(C.cache.courses.filter(c=>!used.has(c.id))).find(([t])=>t===e.dataset.t);if(!g)return;
  cols().push({id:'k'+uid(),title:gTitle(g[0]),cids:g[1].map(c=>c.id)});zcommit();toast(T('مجموعه ساخته شد (می‌توانی نامش را عوض کنی)','Collection created'))};
 H.acd4_ext=e=>{const l=extIndex(),x=l.find(i=>i.id==='acadlessons');if(!x)return;x.on=e.dataset.v==='1';extSaveIndex(l);toast(x.on?T('برگشت؛ برنامه را یک‌بار ببند و باز کن','Restored; restart the app'):T('پنهان شد؛ برنامه را یک‌بار ببند و باز کن','Hidden; restart the app'));rr()};
@@ -155,7 +155,7 @@ const qText=q=>typeof q.stem==='string'?q.stem:(Array.isArray(q.stem)?q.stem.map
 function fbItems(c){const a=API(),out=[],walk=(arr,l)=>{(arr||[]).forEach(b=>{if(!b||typeof b!=='object')return;if(['formula','rule','theorem','def'].indexOf(b.type)>=0)out.push({b,l});if(Array.isArray(b.blocks))walk(b.blocks,l);if(Array.isArray(b.items))b.items.forEach(i=>i&&Array.isArray(i.blocks)&&walk(i.blocks,l))})};a.lessonsOf(c.id).forEach(l=>walk(l.blocks,l));return out}
 const FT=[['all','همه','All'],['formula','فرمول','Formula'],['rule','قاعده','Rule'],['theorem','قضیه','Theorem'],['def','تعریف','Definition']];
 function formulaBook(c){const a=API(),C=CRq(),all0=fbItems(c),all=all0.filter(x=>ui.ffl?x.l.id===ui.ffl:(ui.ffc?x.l.chapterId===ui.ffc:true)),f=ui.ft||'all',lim=ui.fn||30,list=all.filter(x=>f==='all'||x.b.type===f);
- let h='<div class="c"><h3>📐 '+T('دفترچه فرمول','Formula notebook')+'</h3><p class="m">'+T('همه‌ی فرمول، قاعده، قضیه و تعریف‌های این درس از متن تدریس جمع شده. روی «تدریس کامل» بزن تا همان مبحث و مثال‌ها باز شود؛ «تمرین» سؤال‌های همان مبحث را می‌آورد.','All formulas/rules/theorems/definitions of this subject, collected from the teaching. “Teaching” opens the topic; “Practice” its questions.')+'</p>'
+ let h='<div class="c"><h3>📐 '+T('دفترچه فرمول','Formula notebook')+'</h3><p class="m">'+T('همه‌ی فرمول، قاعده، قضیه و تعریف‌های این درس از متن تدریس جمع شده. روی «تدریس کامل» بزن تا همان مبحث و مثال‌ها باز شود؛ «تمرین» سؤال‌های همان مبحث را می‌آورد.','All formulas/rules/theorems/definitions of this course, collected from the teaching. “Teaching” opens the topic; “Practice” its questions.')+'</p>'
   +(ui.ffl?'<div class="row np"><span class="badge" dir="auto">'+T('فقط این مبحث:','Only this topic:')+' '+E((C.ix.lessons.get(ui.ffl)||{}).title||'')+'</span><button class="chip sm" data-a="acd4_ffx">✕ '+T('همه‌ی مبحث‌ها','All topics')+'</button></div>':((c.chapters||[]).length>1?'<div class="mrow"><button class="chip sm '+(!ui.ffc?'on':'')+'" data-a="acd4_ffc" data-k="">'+T('همه‌ی فصل‌ها','All chapters')+'</button>'+c.chapters.filter(k=>all0.some(x=>x.l.chapterId===k.id)).map(k=>'<button class="chip sm '+(ui.ffc===k.id?'on':'')+'" data-a="acd4_ffc" data-k="'+E(k.id)+'" dir="auto">'+E(k.title)+'</button>').join('')+'</div>':''))
   +(!ui.ffl&&ui.ffc?'<div class="mrow">'+C.cache.lessons.filter(L=>L.courseId===c.id&&L.chapterId===ui.ffc&&all0.some(x=>x.l.id===L.id)).sort((x,y)=>x.order-y.order).map(L=>'<button class="chip sm" data-a="acd4_ffl" data-l="'+E(L.id)+'" dir="auto">↳ '+E(L.title)+'</button>').join('')+'</div>':'')
   +'<div class="mrow">'+FT.map(x=>'<button class="chip sm '+(f===x[0]?'on':'')+'" data-a="acd4_ft" data-k="'+x[0]+'">'+T(x[1],x[2])+' ('+F(all.filter(y=>x[0]==='all'||y.b.type===x[0]).length)+')</button>').join('')+'</div></div>';
@@ -165,11 +165,11 @@ function formulaBook(c){const a=API(),C=CRq(),all0=fbItems(c),all=all0.filter(x=
    +'<div class="row" style="margin-top:6px"><button class="p" data-a="crs_open" data-c="'+E(c.id)+'" data-l="'+E(l.id)+'">📖 '+T('تدریس کامل','Full teaching')+'</button>'+(nq?'<button data-a="crs_qstart" data-c="'+E(c.id)+'" data-s="lesson:'+E(l.id)+'" data-m="practice">✍ '+T('تمرین','Practice')+' ('+F(nq)+')</button>':'')+(nc?'<span class="m">🃏 '+F(nc)+'</span>':'')+(l.role==='aid'?'':'<button data-a="acd4_mkc" data-c="'+E(c.id)+'" data-i="'+all.indexOf(x)+'">🃏 '+T('ساخت کارت','Make card')+'</button>')+'</div></div>'});
  if(list.length>lim)h+='<div class="c"><button data-a="acd4_fn">'+T('نمایش بیشتر','Show more')+' ('+F(list.length-lim)+')</button></div>';
  return h}
-function courseCards(c){const t=todayISO(),cs=cardsOf(x=>x.cid===c.id),C=CRq();let h='<div class="c"><h3>🃏 '+T('فلش‌کارت‌های این درس','Flashcards of this subject')+'</h3><div class="m">'+F(cs.length)+' '+T('کارت','cards')+' · '+F(cs.filter(x=>x.due<=t).length)+' '+T('برای مرور امروز','due today')+'</div><div class="row" style="margin-top:6px">'+(cs.some(x=>x.due<=t)?'<button class="p" data-a="acd4_rev">🔁 '+T('مرور امروز','Review now')+'</button>':'')+'</div><p class="m">'+T('کارت تازه را داخل صفحه‌ی هر مبحث بساز، یا هوش مصنوعی آن‌ها را داخل فایل درس می‌دهد.','Add cards inside each topic, or have the AI put them in the course file.')+'</p></div>';
+function courseCards(c){const t=todayISO(),cs=cardsOf(x=>x.cid===c.id),C=CRq();let h='<div class="c"><h3>🃏 '+T('فلش‌کارت‌های این درس','Flashcards of this course')+'</h3><div class="m">'+F(cs.length)+' '+T('کارت','cards')+' · '+F(cs.filter(x=>x.due<=t).length)+' '+T('برای مرور امروز','due today')+'</div><div class="row" style="margin-top:6px">'+(cs.some(x=>x.due<=t)?'<button class="p" data-a="acd4_rev">🔁 '+T('مرور امروز','Review now')+'</button>':'')+'</div><p class="m">'+T('کارت تازه را داخل صفحه‌ی هر مبحث بساز، یا هوش مصنوعی آن‌ها را داخل فایل درس می‌دهد.','Add cards inside each topic, or have the AI put them in the course file.')+'</p></div>';
  const g=new Map();cs.forEach(x=>{const k=x.lid||'';(g.get(k)||g.set(k,[]).get(k)).push(x)});
  g.forEach((l,k)=>{const ls=k&&C.ix.lessons.get(k);h+='<div class="c"><b dir="auto">'+(ls?lk(ls):T('بدون مبحث','No topic'))+'</b> <span class="m">· '+F(l.length)+'</span>'+l.slice(0,8).map(x=>'<div class="m" dir="auto">• '+E(S_(x.q,70))+'</div>').join('')+'</div>'});return h}
 function courseErrors(c){const C=CRq(),l=C.cache.errors.map(e=>({e,q:inCourse(c,e.qid)})).filter(x=>x.q),op=l.filter(x=>!x.e.resolved);
- let h='<div class="c"><h3>⚠ '+T('خطاهای این درس','Mistakes of this subject')+'</h3><div class="m">'+F(op.length)+' '+T('باز از','open of')+' '+F(l.length)+'</div><div class="row" style="margin-top:6px">'+(op.length?'<button class="p" data-a="crs_errprac" data-c="'+E(c.id)+'">'+T('تمرین اشتباهات باز','Practise open mistakes')+'</button>':'')+'<button data-a="acd3_go" data-k="errors">'+T('دفترچه‌ی کامل (علت، خودآزمایی)','Full notebook')+'</button></div></div>';
+ let h='<div class="c"><h3>⚠ '+T('خطاهای این درس','Mistakes of this course')+'</h3><div class="m">'+F(op.length)+' '+T('باز از','open of')+' '+F(l.length)+'</div><div class="row" style="margin-top:6px">'+(op.length?'<button class="p" data-a="crs_errprac" data-c="'+E(c.id)+'">'+T('تمرین اشتباهات باز','Practise open mistakes')+'</button>':'')+'<button data-a="acd3_go" data-k="errors">'+T('دفترچه‌ی کامل (علت، خودآزمایی)','Full notebook')+'</button></div></div>';
  if(!l.length)return h+'<div class="c"><p class="m">'+T('هنوز اشتباهی ثبت نشده.','No mistakes logged yet.')+'</p></div>';
  const g=new Map();l.forEach(x=>{const id=(x.q.lessonIds||[])[0]||'';(g.get(id)||g.set(id,[]).get(id)).push(x)});
  [...g.entries()].sort((a,b)=>b[1].filter(x=>!x.e.resolved).length-a[1].filter(x=>!x.e.resolved).length).forEach(([id,it])=>{const ls=id&&C.ix.lessons.get(id),o=it.filter(x=>!x.e.resolved).length;
@@ -181,7 +181,7 @@ function courseBm(c){const C=CRq(),l=C.cache.bookmarks.filter(b=>{const r=b.kind
  h+=ns.length?'<hr>'+ns.map(n=>{const ls=C.ix.lessons.get(n.lessonId);return'<div class="cwr"><span dir="auto" style="white-space:pre-wrap">📝 '+(ls?lk(ls)+': ':'')+E(n.text)+'</span></div>'}).join(''):'';
  return h+'</div>'}
 function courseExam(c){const a=API(),st=stat(c.id);
- return'<div class="c"><h3>🎯 '+T('آزمون این درس','Exams of this subject')+'</h3><div class="m">'+F(st.total)+' '+T('سؤال در بانک','questions in bank')+(st.p!=null?' · '+T('تسلط','mastery')+' '+F(st.p)+'٪':'')+'</div>'
+ return'<div class="c"><h3>🎯 '+T('آزمون این درس','Exams of this course')+'</h3><div class="m">'+F(st.total)+' '+T('سؤال در بانک','questions in bank')+(st.p!=null?' · '+T('تسلط','mastery')+' '+F(st.p)+'٪':'')+'</div>'
   +'<div class="row" style="margin-top:8px"><button class="p" data-a="acd4_exam" data-c="'+E(c.id)+'">'+T('مرکز آزمون (انتخاب فصل و مبحث)','Exam centre (pick chapters/topics)')+'</button><button data-a="crs_qstart" data-c="'+E(c.id)+'" data-s="all" data-m="exam">'+T('آزمون جامع','Full exam')+'</button></div></div>'}
 function courseTabs(c){const t=ui.ct[c.id]||'ch',cnt={fm:fbItems(c).length,cd:cardsOf(x=>x.cid===c.id).length,er:CRq().cache.errors.filter(e=>!e.resolved&&inCourse(c,e.qid)).length,pt:(c.paths||[]).length};
  const Cc=CRq(),Ls=Cc.cache.lessons.filter(x=>x.courseId===c.id).sort((x,y)=>x.order-y.order),dn=Ls.filter(x=>{const p=Cc.ix.progress.get(x.id);return p&&p.done}).length,pc=Ls.length?Math.round(dn*100/Ls.length):0,nx=Ls.find(x=>{const p=Cc.ix.progress.get(x.id);return !(p&&p.done)});
@@ -199,7 +199,7 @@ function lessonExtra(l,tools){const C=CRq(),er=C.cache.errors.filter(e=>{const q
 function myLinks(){let h='';try{h=_acdRes()}catch(e){return''}
  return'<details class="c"><summary><b>🔗 '+T('لینک‌ها و منابع شخصی من','My personal links')+'</b></summary><p class="m">'+T('جای لینک و فایل‌هایی که خودت جمع می‌کنی (ویدیوی استاد، PDF، سایت). چیزی از دوره‌ها در این بخش نیست.','Your own links/files (videos, PDFs, sites). Course material is not here.')+'</p>'+h+'</details>'}
 function askPlace(cid){const C=CRq(),c=C&&C.ix.courses.get(cid);if(!c)return;const l=cols();
- modal('<h3>'+T('این درس زیرمجموعه‌ی کدام مجموعه باشد؟','Which collection does this subject belong to?')+'</h3><p class="m" dir="auto">'+E(c.title)+'</p>'+l.map(k=>'<div class="row"><button class="p sp" dir="auto" data-a="acd4_put" data-k="'+E(k.id)+'" data-c="'+E(cid)+'">'+E(k.title)+'</button></div>').join('')+'<div class="row"><button data-a="acd4_newput" data-c="'+E(cid)+'">＋ '+T('مجموعه‌ی تازه…','New collection…')+'</button><button data-a="cl">'+T('بدون مجموعه','No collection')+'</button></div>')}
+ modal('<h3>'+T('این درس زیرمجموعه‌ی کدام مجموعه باشد؟','Which collection does this course belong to?')+'</h3><p class="m" dir="auto">'+E(c.title)+'</p>'+l.map(k=>'<div class="row"><button class="p sp" dir="auto" data-a="acd4_put" data-k="'+E(k.id)+'" data-c="'+E(cid)+'">'+E(k.title)+'</button></div>').join('')+'<div class="row"><button data-a="acd4_newput" data-c="'+E(cid)+'">＋ '+T('مجموعه‌ی تازه…','New collection…')+'</button><button data-a="cl">'+T('بدون مجموعه','No collection')+'</button></div>')}
 function placed(cid,name){try{const L=cols();if(L.some(c=>c.cids.includes(cid)))return;
  if(typeof name==='string'&&name.trim()){let k=L.find(c=>c.title===name.trim());if(!k){k={id:'k'+uid(),title:name.trim().slice(0,40),cids:[]};L.push(k)}k.cids.push(cid);zcommit();toast(T('درس در مجموعه‌ی «'+k.title+'» قرار گرفت','Placed in “'+k.title+'”'));return}
  setTimeout(()=>{if(!cols().some(c=>c.cids.includes(cid)))askPlace(cid)},500)}catch(e){console.error(e)}}
@@ -236,21 +236,21 @@ function mergeSugg(cs){const out=[],seen=new Set(),g2={};
  return out}
 function commonTitle(l){const a=l.map(c=>String(c.title));let p=a[0];a.forEach(x=>{while(p&&!x.startsWith(p))p=p.slice(0,-1)});p=p.replace(/[\s—\-–:·]+$/,'').trim();return p||a[0]}
 const dayF=iso=>{try{return fmtD(String(iso).slice(0,10))}catch(e){return String(iso).slice(0,10)}};
-const mgH=()=>{try{return window.daniH?window.daniH('🧩','ادغام درس‌ها','Merge subjects'):'<h3>🧩 '+T('ادغام درس‌ها','Merge subjects')+'</h3>'}catch(e){return'<h3>🧩 '+T('ادغام درس‌ها','Merge subjects')+'</h3>'}};
+const mgH=()=>{try{return window.daniH?window.daniH('🧩','ادغام درس‌ها','Merge courses'):'<h3>🧩 '+T('ادغام درس‌ها','Merge courses')+'</h3>'}catch(e){return'<h3>🧩 '+T('ادغام درس‌ها','Merge courses')+'</h3>'}};
 function loadMH(){const a=API();if(!a||ui.mhBusy)return;ui.mhBusy=true;a.mergeList().then(l=>{ui.mh=l;ui.undo=l.length>0}).catch(()=>{ui.mh=[]}).then(()=>{ui.mhBusy=false;rr()})}
 /* بخش ادغام: فقط در «ورود و مدیریت» (courses.js آن را صدا می‌زند) */
 function mergeCard(){const C=CRq();if(!C)return'';if(ui.mh===undefined)loadMH();
  const cs=C.cache.courses,sg=mergeSugg(cs),mh=ui.mh||[];
- let h='<details class="c" data-nobi open><summary style="cursor:pointer">'+mgH()+'</summary><p class="m">'+T('چند درس هم‌موضوع را در یک درس جمع کن (مثلاً ریاضی: حد + مشتق + آزمون مخلوط). شناسه‌ی درس‌ها و سؤال‌ها، پیشرفت، خطاها و آزمون‌ها می‌مانند و هر ادغام را می‌توانی برگردانی. پیشنهاد: اول در همین صفحه پشتیبان کامل بگیر.','Combine related subjects into one. Ids, progress, mistakes and attempts are kept and every merge can be undone. Tip: take a full backup on this page first.')+'</p>';
+ let h='<details class="c" data-nobi open><summary style="cursor:pointer">'+mgH()+'</summary><p class="m">'+T('چند درس هم‌موضوع را در یک درس جمع کن (مثلاً ریاضی: حد + مشتق + آزمون مخلوط). شناسه‌ی درس‌ها و سؤال‌ها، پیشرفت، خطاها و آزمون‌ها می‌مانند و هر ادغام را می‌توانی برگردانی. پیشنهاد: اول در همین صفحه پشتیبان کامل بگیر.','Combine related courses into one. Ids, progress, mistakes and attempts are kept and every merge can be undone. Tip: take a full backup on this page first.')+'</p>';
  if(cs.length>=2){h+='<h4>'+T('پیشنهادها','Suggestions')+'</h4>'+(sg.length?sg.map(x=>'<div class="row"><span class="sp" dir="auto"><b>'+E(commonTitle(x.list))+'</b> <span class="m">← '+x.list.map(c=>E(c.title)).join(' + ')+'</span></span><button class="p" data-a="acd4_mg" data-n="'+E(x.id)+'" data-c="'+E(x.list.map(c=>c.id).join(','))+'">'+T('ادغام…','Merge…')+'</button></div>').join(''):'<p class="m">'+T('پیشنهادی نیست.','No suggestions.')+'</p>')
   +'<div class="row" style="margin-top:6px"><button data-a="acd4_mgpick">'+T('انتخاب دستی…','Pick manually…')+'</button></div>'}
- else h+='<p class="m">'+T('برای ادغام حداقل دو درس لازم است.','You need at least two subjects to merge.')+'</p>';
+ else h+='<p class="m">'+T('برای ادغام حداقل دو درس لازم است.','You need at least two courses to merge.')+'</p>';
  h+='<h4 style="margin-top:12px">'+T('ادغام‌های انجام‌شده','Past merges')+' <span class="m">('+F(mh.length)+')</span></h4>';
  if(!mh.length)h+='<p class="m">'+(ui.mh===undefined?T('در حال خواندن…','Loading…'):T('هنوز ادغامی انجام نشده. بعد از هر ادغام، اینجا می‌بینی‌اش و می‌توانی برش گردانی.','No merges yet. After a merge it appears here so you can undo it.'))+'</p>';
  mh.forEach(m=>{const cur=C.ix.courses.get(m.newId);
   h+='<div class="c" style="margin:6px 0"><div dir="auto"><b>'+E(cur?cur.title:m.newId)+'</b> <span class="m">· '+dayF(m.at)+'</span></div><div class="m" dir="auto">'+T('از: ','From: ')+(m.titles||[]).map(E).join(' + ')+'</div>'
-  +(m.blocked?'<div class="m" style="color:#d97706">'+T('ادغام بعدی از این درس استفاده کرده؛ اول آن را برگردان.','A later merge uses this subject; undo that first.')+'</div>':'')
-  +'<div class="row" style="margin-top:6px;flex-wrap:wrap">'+(cur?'<button data-a="acd4_mgren" data-c="'+E(m.newId)+'">✏️ '+T('تغییر نام','Rename')+'</button><button data-a="acd4_mgadd" data-c="'+E(m.newId)+'">➕ '+T('افزودن درس','Add subject')+'</button>':'')
+  +(m.blocked?'<div class="m" style="color:#d97706">'+T('ادغام بعدی از این درس استفاده کرده؛ اول آن را برگردان.','A later merge uses this course; undo that first.')+'</div>':'')
+  +'<div class="row" style="margin-top:6px;flex-wrap:wrap">'+(cur?'<button data-a="acd4_mgren" data-c="'+E(m.newId)+'">✏️ '+T('تغییر نام','Rename')+'</button><button data-a="acd4_mgadd" data-c="'+E(m.newId)+'">➕ '+T('افزودن درس','Add course')+'</button>':'')
   +'<button '+(m.blocked?'disabled ':'')+'data-a="acd4_mgundo" data-k="'+E(m.key)+'">↩ '+T('برگرداندن','Undo')+'</button></div></div>'});
  return h+'</details>'}
 async function doMerge(id,title,ids){const a=API(),A=zAX();
@@ -262,19 +262,19 @@ async function doMerge(id,title,ids){const a=API(),A=zAX();
  Object.keys(R.mgh).sort().slice(0,-8).forEach(k=>delete R.mgh[k]);
  ui.mh=undefined;zcommit();return r}
 H.acd4_mg=e=>{const ids=e.dataset.c.split(','),C=CRq(),l=ids.map(i=>C.ix.courses.get(i)).filter(Boolean);if(l.length<2)return;
- const id=(prompt(T('شناسه‌ی درس تازه (انگلیسی، مثل mba-math):','New subject id (English):'),e.dataset.n)||'').trim();if(!id)return;
- const title=(prompt(T('نام درس تازه:','New subject name:'),commonTitle(l))||'').trim().slice(0,80);if(!title)return;
- if(!confirm(T('این '+l.length+' درس در «'+title+'» ادغام شوند؟\nدرس‌ها و سؤال‌ها، پیشرفت، خطاها و آزمون‌ها می‌مانند و بعداً می‌توانی ادغام را برگردانی.','Merge these subjects?')))return;
+ const id=(prompt(T('شناسه‌ی درس تازه (انگلیسی، مثل mba-math):','New course id (English):'),e.dataset.n)||'').trim();if(!id)return;
+ const title=(prompt(T('نام درس تازه:','New course name:'),commonTitle(l))||'').trim().slice(0,80);if(!title)return;
+ if(!confirm(T('این '+l.length+' درس در «'+title+'» ادغام شوند؟\nدرس‌ها و سؤال‌ها، پیشرفت، خطاها و آزمون‌ها می‌مانند و بعداً می‌توانی ادغام را برگردانی.','Merge these courses?')))return;
  doMerge(id,title,ids).then(r=>toast(T('ادغام شد: ','Merged: ')+F(r.chapters)+' '+T('فصل','chapters')+' · '+F(r.lessons)+' '+T('مبحث','topics')+' · '+F(r.questions)+' '+T('سؤال','questions'))).catch(x=>toast(String(x.message||x),1))};
-H.acd4_mgpick=()=>{const C=CRq();modal('<h3>'+T('کدام درس‌ها ادغام شوند؟','Which subjects?')+'</h3>'+C.cache.courses.map(c=>'<label class="row"><input type="checkbox" class="a4mc" value="'+E(c.id)+'"> <span class="sp" dir="auto">'+E(c.title)+'</span></label>').join('')+'<div class="row"><button class="p" data-a="acd4_mgdo">'+T('ادامه','Next')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
+H.acd4_mgpick=()=>{const C=CRq();modal('<h3>'+T('کدام درس‌ها ادغام شوند؟','Which courses?')+'</h3>'+C.cache.courses.map(c=>'<label class="row"><input type="checkbox" class="a4mc" value="'+E(c.id)+'"> <span class="sp" dir="auto">'+E(c.title)+'</span></label>').join('')+'<div class="row"><button class="p" data-a="acd4_mgdo">'+T('ادامه','Next')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
 H.acd4_mgdo=()=>{const ids=[...document.querySelectorAll('.a4mc:checked')].map(x=>x.value);if(ids.length<2){toast(T('حداقل دو درس انتخاب کن','Pick at least two'),1);return}closeM();H.acd4_mg({dataset:{c:ids.join(','),n:ids[0]}})};
-H.acd4_mgren=e=>{const cid=e.dataset.c,c=CRq().ix.courses.get(cid);if(!c)return;const t=(prompt(T('نام تازه‌ی درس:','New subject name:'),c.title)||'').trim().slice(0,80);if(!t)return;
+H.acd4_mgren=e=>{const cid=e.dataset.c,c=CRq().ix.courses.get(cid);if(!c)return;const t=(prompt(T('نام تازه‌ی درس:','New course name:'),c.title)||'').trim().slice(0,80);if(!t)return;
  API().renameItem('c',cid,cid,t).then(()=>{ui.mh=undefined;rr();toast(T('نام عوض شد','Renamed'))}).catch(x=>toast(String(x.message||x),1))};
-H.acd4_mgadd=e=>{const cid=e.dataset.c,C=CRq(),o=C.cache.courses.filter(c=>c.id!==cid);if(!o.length){toast(T('درس دیگری نیست','No other subject'),1);return}
- modal('<h3>'+T('کدام درس‌ها به این درس اضافه شوند؟','Add which subjects?')+'</h3><input type="hidden" id="a4mgt" value="'+E(cid)+'">'+o.map(c=>'<label class="row"><input type="checkbox" class="a4ma" value="'+E(c.id)+'"> <span class="sp" dir="auto">'+E(c.title)+'</span></label>').join('')+'<div class="row"><button class="p" data-a="acd4_mgadd2">'+T('اضافه کن','Add')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
+H.acd4_mgadd=e=>{const cid=e.dataset.c,C=CRq(),o=C.cache.courses.filter(c=>c.id!==cid);if(!o.length){toast(T('درس دیگری نیست','No other course'),1);return}
+ modal('<h3>'+T('کدام درس‌ها به این درس اضافه شوند؟','Add which courses?')+'</h3><input type="hidden" id="a4mgt" value="'+E(cid)+'">'+o.map(c=>'<label class="row"><input type="checkbox" class="a4ma" value="'+E(c.id)+'"> <span class="sp" dir="auto">'+E(c.title)+'</span></label>').join('')+'<div class="row"><button class="p" data-a="acd4_mgadd2">'+T('اضافه کن','Add')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
 H.acd4_mgadd2=()=>{const cid=document.getElementById('a4mgt').value,ids=[...document.querySelectorAll('.a4ma:checked')].map(x=>x.value);if(!ids.length){toast(T('حداقل یک درس انتخاب کن','Pick at least one'),1);return}
- const c=CRq().ix.courses.get(cid);closeM();doMerge(cid,c.title,[cid,...ids]).then(()=>toast(T('درس‌ها اضافه شدند','Subjects added'))).catch(x=>toast(String(x.message||x),1))};
-H.acd4_mgundo=e=>{const key=e&&e.dataset&&e.dataset.k;if(!confirm(T('این ادغام برگردانده شود؟\nدرس‌ها به حالت قبل از ادغام برمی‌گردند (پیشرفتی که بعد از ادغام ثبت کرده‌ای در درس ترکیبی می‌ماند و برنمی‌گردد).','Undo this merge? Subjects return to how they were before it (progress made after the merge is not carried back).')))return;
+ const c=CRq().ix.courses.get(cid);closeM();doMerge(cid,c.title,[cid,...ids]).then(()=>toast(T('درس‌ها اضافه شدند','Courses added'))).catch(x=>toast(String(x.message||x),1))};
+H.acd4_mgundo=e=>{const key=e&&e.dataset&&e.dataset.k;if(!confirm(T('این ادغام برگردانده شود؟\nدرس‌ها به حالت قبل از ادغام برمی‌گردند (پیشرفتی که بعد از ادغام ثبت کرده‌ای در درس ترکیبی می‌ماند و برنمی‌گردد).','Undo this merge? Courses return to how they were before it (progress made after the merge is not carried back).')))return;
  const A=zAX(),m=(ui.mh||[]).find(x=>x.key===key),u=(zAC().mgh||{})[key];
  API().undoMerge(key).then(sn=>{const ids=sn.srcIds,nid=sn.newId;
   if(u)A.cards.forEach(c=>{const o=u.cards.find(x=>x.id===c.id);if(o)c.cid=o.cid});
@@ -284,12 +284,12 @@ H.acd4_mgundo=e=>{const key=e&&e.dataset&&e.dataset.k;if(!confirm(T('این اد
 
 /* ===== v154: آزمون‌ساز چنددرسی (مجموعه ← درس ← فصل ← مبحث؛ ترتیب دلخواه؛ ترکیب چند درس) ===== */
 const xb=()=>ui.xb||(ui.xb={sel:[],open:{},diffs:[1,2,3],count:'',order:'pick',mode:'exam',timed:false,min:30,neg:false,src:[],ses:'',secOn:false,secs:'10,10,10,5,5',cnt:{}});
-function xtoggle(multi){return'<div class="c"><div class="row"><button class="chip '+(!multi?'on':'')+'" data-a="acd4_xmode" data-v="0">'+T('یک درس','One subject')+'</button><button class="chip '+(multi?'on':'')+'" data-a="acd4_xmode" data-v="1">🧩 '+T('آزمون‌ساز (ترکیب چند درس)','Builder (mix subjects)')+'</button></div></div>'}
+function xtoggle(multi){return'<div class="c"><div class="row"><button class="chip '+(!multi?'on':'')+'" data-a="acd4_xmode" data-v="0">'+T('یک درس','One course')+'</button><button class="chip '+(multi?'on':'')+'" data-a="acd4_xmode" data-v="1">🧩 '+T('آزمون‌ساز (ترکیب چند درس)','Builder (mix courses)')+'</button></div></div>'}
 const SRCL={jozve:['جزوه','Handout'],konkur:['کنکور','Konkur'],exercise:['تمرین','Exercise'],example:['مثال','Example'],generated:['تولیدی','Generated']};
 const xcnt=(cid,sc)=>{try{const S=xb(),f=API().fltFor(cid,{src:S.src,ses:S.ses});return f===null?0:API().pool(cid,[sc],S.diffs,f).length}catch(e){return 0}};
 const xon=t=>xb().sel.indexOf(t)>=0;
 function xlabel(t){const i=t.indexOf('|'),cid=t.slice(0,i),sc=t.slice(i+1),C=CRs(),c=C.ix.courses.get(cid);if(!c)return t;
- if(sc==='all')return c.title+' — '+T('کل درس','whole subject');
+ if(sc==='all')return c.title+' — '+T('کل درس','whole course');
  if(sc.startsWith('chapter:')){const k=sc.slice(8),ci=c.chapters.findIndex(x=>x.id===k);return c.title+' › '+T('فصل','Ch.')+' '+F(ci+1)+(ci>=0?': '+c.chapters[ci].title:'')}
  const l=C.ix.lessons.get(sc.slice(7));return c.title+' › '+(l?l.title:sc)}
 function xnode(cid,c){const C=CRs(),o=xb().open,ck=(t,lbl,n)=>'<label class="crs-ck"><input type="checkbox" data-a="acd4_xsel" data-t="'+E(t)+'" '+(xon(t)?'checked':'')+'> <span dir="auto">'+E(lbl)+'</span> <span class="m">('+F(n)+')</span></label>';
@@ -302,8 +302,8 @@ function xnode(cid,c){const C=CRs(),o=xb().open,ck=(t,lbl,n)=>'<label class="crs
  return h+'</div>'}
 function xbuilder(){const C=CRs(),S=xb(),cs=C.cache.courses,L=cols();
  let h=xtoggle(true);
- if(!cs.length)return h+'<div class="c"><p class="m">'+T('هنوز درسی نیست.','No subjects yet.')+'</p></div>';
- h+='<div class="c"><h3>🧩 '+T('آزمون‌ساز','Exam builder')+' <span class="m">Exam Builder</span></h3><p class="m">'+T('۱) از درخت زیر درس، فصل یا مبحث را تیک بزن (می‌شود از چند درس و چند مجموعه). ۲) ترتیب را پایین مشخص کن. ۳) شروع.','1) tick subjects, chapters or topics (mix freely). 2) set the order below. 3) start.')+'</p>';
+ if(!cs.length)return h+'<div class="c"><p class="m">'+T('هنوز درسی نیست.','No courses yet.')+'</p></div>';
+ h+='<div class="c"><h3>🧩 '+T('آزمون‌ساز','Exam builder')+' <span class="m">Exam Builder</span></h3><p class="m">'+T('۱) از درخت زیر درس، فصل یا مبحث را تیک بزن (می‌شود از چند درس و چند مجموعه). ۲) ترتیب را پایین مشخص کن. ۳) شروع.','1) tick courses, chapters or topics (mix freely). 2) set the order below. 3) start.')+'</p>';
  const used=new Set();
  L.forEach(k=>{const list=k.cids.map(id=>C.ix.courses.get(id)).filter(Boolean);list.forEach(c=>used.add(c.id));if(!list.length)return;
   const ko='k:'+k.id,op=S.open[ko]!==false;h+='<div class="a4col"><div class="row"><button data-a="acd4_xopen" data-k="'+E(ko)+'" aria-expanded="'+op+'">'+(op?'▾':'◂')+'</button><b class="sp" dir="auto">📚 '+E(k.title)+'</b></div>'+(op?list.map(c=>xnode(c.id,c)).join(''):'')+'</div>'});
@@ -321,7 +321,7 @@ function xbuilder(){const C=CRs(),S=xb(),cs=C.cache.courses,L=cols();
   +(sess.length?'<label>'+T('فقط یک جلسه','Only one session')+'</label><select id="a4x-ses"><option value="">'+T('همه','All')+'</option>'+sess.map(s=>'<option value="'+E(s.v)+'" '+(S.ses===s.v?'selected':'')+'>'+E(s.t)+'</option>').join('')+'</select>':'')
   +'<label>'+T('سطح دشواری','Difficulty')+'</label><div class="row">'+[1,2,3].map(df).join('')+'</div>'
   +'<label>'+T('چینش سؤال‌ها','Question order')+'</label><div class="row"><button class="chip '+(S.order==='pick'?'on':'')+'" data-a="acd4_xset" data-k="order" data-v="pick">'+T('به ترتیب بالا','As ordered above')+'</button><button class="chip '+(S.order==='shuffle'?'on':'')+'" data-a="acd4_xset" data-k="order" data-v="shuffle">'+T('کاملاً تصادفی','Fully shuffled')+'</button></div>'
-  +'<div class="row"><div><label>'+T('تعداد کل (اگر کنار هر درس عدد نگذاشتی)','Total count (if no per-subject numbers)')+'</label><input type="number" min="1" id="a4x-n" value="'+E(S.count)+'" style="width:100px"></div><div><label>'+T('نوع','Mode')+'</label><select id="a4x-m"><option value="exam" '+(S.mode==='exam'?'selected':'')+'>'+T('آزمون','Exam')+'</option><option value="practice" '+(S.mode==='practice'?'selected':'')+'>'+T('تمرین','Practice')+'</option></select></div></div>'
+  +'<div class="row"><div><label>'+T('تعداد کل (اگر کنار هر درس عدد نگذاشتی)','Total count (if no per-course numbers)')+'</label><input type="number" min="1" id="a4x-n" value="'+E(S.count)+'" style="width:100px"></div><div><label>'+T('نوع','Mode')+'</label><select id="a4x-m"><option value="exam" '+(S.mode==='exam'?'selected':'')+'>'+T('آزمون','Exam')+'</option><option value="practice" '+(S.mode==='practice'?'selected':'')+'>'+T('تمرین','Practice')+'</option></select></div></div>'
   +'<div class="row"><label class="crs-ck"><input type="checkbox" id="a4x-t" '+(S.timed?'checked':'')+'> '+T('زمان‌دار','Timed')+'</label><input type="number" min="1" id="a4x-min" value="'+S.min+'" style="width:80px"> '+T('دقیقه','min')+'<label class="crs-ck"><input type="checkbox" id="a4x-neg" '+(S.neg?'checked':'')+'> '+T('نمرهٔ منفی (هر غلط ⅓)','Negative marking')+'</label></div>'
   +'<div class="row"><label class="crs-ck"><input type="checkbox" id="a4x-sec" '+(S.secOn?'checked':'')+'> '+T('بخش‌دار (تایمر جدا برای هر بخش)','Sections (own timer each)')+'</label><input id="a4x-secs" dir="ltr" value="'+E(S.secs)+'" style="width:130px"> '+T('دقیقه‌ی هر بخش','min per section')+'</div>'
   +'<div class="row" style="margin-top:10px"><button class="p" data-a="acd4_xgo" '+(tot?'':'disabled')+'>'+T('شروع آزمون','Start')+'</button><button data-a="acd4_xgo" data-k="1" '+(tot?'':'disabled')+'>🎯 '+T('شبیه‌ساز کنکور (تصادفی، زمان‌دار، منفی)','Konkur simulator')+'</button></div></div>';
@@ -355,7 +355,7 @@ H.acd4_mvq=e=>{const C=CRq(),a=API(),q=C.ix.questions.get(e.dataset.q);if(!q)ret
 H.acd4_mvdo=e=>{API().moveQuestion(e.dataset.q,e.dataset.l).then(()=>{closeM();toast(T('منتقل شد','Moved'));rr()}).catch(x=>toast(String(x.message||x),1))};
 /* تنظیم نوع درس و نام دسته‌ها */
 H.acd4_cfg=e=>{const c=CRq().ix.courses.get(e.dataset.c);if(!c)return;const U=['فصل','جلسه','بخش','هفته','مبحث'];
- modal('<h3>'+T('نوع درس و نام دسته‌ها','Subject type & group name')+'</h3><label>'+T('نوع درس (روی شکل کارت‌ها اثر دارد)','Type (shapes the flashcards)')+'</label><select id="a4c-k">'+[['general','عمومی','General'],['language','زبان / لغت','Language'],['math','ریاضی','Math'],['gmat','جیمت / آزمون استاندارد','GMAT']].map(x=>'<option value="'+x[0]+'" '+((c.kind||'general')===x[0]?'selected':'')+'>'+T(x[1],x[2])+'</option>').join('')+'</select><label>'+T('دسته‌ها را چه بنامیم؟','What to call the groups?')+'</label><select id="a4c-u">'+U.map(u=>'<option '+((c.unit||'فصل')===u?'selected':'')+'>'+u+'</option>').join('')+'</select><div class="row" style="margin-top:10px"><button class="p" data-a="acd4_cfgok" data-c="'+E(c.id)+'">'+T('ذخیره','Save')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
+ modal('<h3>'+T('نوع درس و نام دسته‌ها','Course type & group name')+'</h3><label>'+T('نوع درس (روی شکل کارت‌ها اثر دارد)','Type (shapes the flashcards)')+'</label><select id="a4c-k">'+[['general','عمومی','General'],['language','زبان / لغت','Language'],['math','ریاضی','Math'],['gmat','جیمت / آزمون استاندارد','GMAT']].map(x=>'<option value="'+x[0]+'" '+((c.kind||'general')===x[0]?'selected':'')+'>'+T(x[1],x[2])+'</option>').join('')+'</select><label>'+T('دسته‌ها را چه بنامیم؟','What to call the groups?')+'</label><select id="a4c-u">'+U.map(u=>'<option '+((c.unit||'فصل')===u?'selected':'')+'>'+u+'</option>').join('')+'</select><div class="row" style="margin-top:10px"><button class="p" data-a="acd4_cfgok" data-c="'+E(c.id)+'">'+T('ذخیره','Save')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div>')};
 H.acd4_cfgok=e=>{API().setUnit(e.dataset.c,document.getElementById('a4c-u').value,document.getElementById('a4c-k').value).then(()=>{closeM();rr()})};
 /* مسیرهای مطالعه */
 function pathsTab(c){const a=API(),C=CRq(),ps=c.paths||[];
