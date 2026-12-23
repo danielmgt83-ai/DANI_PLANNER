@@ -1610,7 +1610,15 @@ hh('rs',el=>{const d=el.dataset;CR.rsc=CR.rsc||{};CR.rsc[d.c]=d.h?{h:d.h,l:d.l||
 hh('es_t',el=>{const k=el.dataset.k||'es';CR.scO=CR.scO||{};CR.scO[k]=!CR.scO[k];rerender()});
 hh('es_p',el=>{const d=el.dataset,k=d.k||'es';CR.sc=CR.sc||{};CR.scO=CR.scO||{};CR.sc[k]=d.c?{c:d.c,h:d.h||'',l:d.l||''}:{};if(!d.c||d.l)CR.scO[k]=false;rerender()});
 hh('rstp',el=>{const l=CR.ix.lessons.get(el.dataset.l);if(!l)return;if(!confirm('پیشرفت این درس پاک شود و دوباره از اول شروع شود؟\n(سؤال‌ها، خطاها و کارت‌ها دست نمی‌خورند.)'))return;return delUser('progress',l.id).then(()=>{try{if(db.set.acHid)delete db.set.acHid[l.id]}catch(e){}toast('پیشرفت درس پاک شد');rerender()})});
-hh('hidec',el=>{db.set.acHid=db.set.acHid||{};db.set.acHid[el.dataset.l]=+el.dataset.t||Date.now();save();rerender()});
+hh('hidec',el=>{if(el.dataset.busy)return;el.dataset.busy='1';const l=el.dataset.l;db.set.acHid=db.set.acHid||{};const prev=db.set.acHid[l];db.set.acHid[l]=+el.dataset.t||Date.now();save();
+  /* v266: بازخورد فوری — کارت همان لحظه محو می‌شود و «برگردان» دارد؛ بازرندر سنگین بعد از آن می‌آید */
+  const box=el.closest&&el.closest('.a4hero2');if(box){box.style.transition='opacity .15s,transform .15s';box.style.opacity='0';box.style.transform='scale(.97)';box.style.pointerEvents='none';setTimeout(()=>{try{box.remove()}catch(e){}},170)}
+  const old=document.getElementById('crs-undo');if(old)old.remove();const u=document.createElement('div');u.id='crs-undo';u.setAttribute('role','status');u.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99998;background:#1f2937;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px #0006;font-size:14px';
+  u.innerHTML='<span>'+TT('«ادامه‌ی مطالعه» پنهان شد','«Continue studying» hidden')+'</span><button style="background:#fff;color:#1f2937;border:0;border-radius:10px;padding:8px 14px;font-weight:700">↩ '+TT('برگردان','Undo')+'</button>';
+  document.body.appendChild(u);let done=0;const close=()=>{done=1;try{u.remove()}catch(e){}};
+  u.querySelector('button').onclick=()=>{if(done)return;close();if(prev==null)delete db.set.acHid[l];else db.set.acHid[l]=prev;save();rerender()};
+  setTimeout(()=>{if(!done)close()},6000);
+  requestAnimationFrame(()=>setTimeout(()=>rerender(),200))});
 hh('lerr',el=>{CR.sc=CR.sc||{};CR.sc.es={c:el.dataset.c,h:'',l:el.dataset.l};try{NAV.push()}catch(x){}CR.tab='errors';CR.ev='all';rerender();window.scrollTo(0,0)});
 hh('errprac',el=>{const dc=el&&el.dataset&&el.dataset.c,dl=el&&el.dataset&&el.dataset.l;if(dl||CR.tab==='courses'){try{NAV.push()}catch(x){}}const op=CR.cache.errors.filter(e=>!e.resolved&&(dc?(()=>{const q=CR.ix.questions.get(e.qid);return q&&q.courseId===dc&&(!dl||(q.lessonIds||[]).includes(dl))})():esOk(e)));const by={};op.forEach(e=>{const q=CR.ix.questions.get(e.qid);if(q)(by[q.courseId]=by[q.courseId]||[]).push(q.id)});const cs=Object.keys(by);if(!cs.length){toast('اشتباه بازی نیست');return}const scoped=!!dc||!!(CR.sc&&CR.sc.es&&CR.sc.es.c);
   if(!scoped)return cs.length===1?startQuiz({courseId:cs[0],scope:'wrong',mode:'practice',diffs:[1,2,3],count:0}):startMulti({items:cs.map(c=>({cid:c,scope:'wrong'})),order:'pick',mode:'practice',diffs:[1,2,3],count:0});
