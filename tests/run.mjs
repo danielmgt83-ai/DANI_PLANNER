@@ -1648,5 +1648,13 @@ await test('v267 هشدار آپلود ناقص: سالم=بی‌صدا، فای
  if(b.bad.join()!=='js/acd4.js'||!b.txt.includes('acd4.js'))throw new Error('tamper '+JSON.stringify(b));
  const c=await pg.evaluate(()=>{document.getElementById('upwx').click();return!document.getElementById('upwarn')});if(!c)throw new Error('close')});
 
+await test('v268 نوار ثبت/انجام: هیچ‌وقت «[object Object]» نشان نمی‌دهد',async pg=>{const r=await pg.evaluate(async()=>{const D=daniCourses,seen=new Set();
+ const mo=new MutationObserver(()=>{const b=document.getElementById('crs-bz');if(b)seen.add(b.textContent)});mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+ const Q=id=>({id,type:'single',difficulty:2,lessonIds:['ob1'],topicIds:[],exam:'',src:'j',stem:'س '+id,choices:[{id:'a',text:'x'},{id:'b',text:'y'}],answer:{choice:'a'},solution:'ح'});
+ const P={manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id:'obc',title:'ا',language:'fa',kind:'math',unit:'جلسه',chapters:[{id:'c1',title:'ج'}],topics:[]},lessons:[{id:'ob1',chapterId:'c1',title:'د',blocks:[{type:'p',text:'x'}],status:'approved',role:'core'}],questions:[Q('o1'),Q('o2')],flashcards:[],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]};
+ D.validatePack(P,null);D.normalizePack(P);await D.commitPack(P,D.planPack(P));await new Promise(x=>setTimeout(x,50));mo.disconnect();
+ const all=[...seen].join('|');return{some:seen.size>0,clean:!/object/i.test(all),prog:/[۰-۹0-9]+ ?\/ ?[۰-۹0-9]+/.test(all)}});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
