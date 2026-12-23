@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.230';
+const VER='2026.11.231';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['⚡','دورهٔ بزرگ (مثل ۸ هزار سؤال لغت) حالا سریع‌تر کار می‌کند: تغییر کوچک روی دوره دیگر کل اطلاعات را دوباره نمی‌خواند.','Big courses (e.g. 8,000 vocab questions) are much faster: a small change no longer reloads all data.'],
+ ['⚠','اگر آپلود ناقص باشد، نوار کوچکی نام فایل‌هایی را که هنوز نسخهٔ قبلی‌اند می‌گوید (فقط وقتی مشکل باشد دیده می‌شود).','If an upload is incomplete, a small bar names the files that are still the old version (shown only when there is a problem).'],
  ['✕','✕ روی «ادامه‌ی مطالعه» همان لحظه کارت را محو می‌کند (دیگر چند بار زدن لازم نیست)، دکمه‌اش بزرگ‌تر شد و پیام «پنهان شد · ↩ برگردان» نشان می‌دهد.','✕ on «Continue studying» now hides the card instantly (no repeated taps), the button is bigger, and an «Undo» bar appears.'],
  ['✏️','واژهٔ انگلیسی «درس» در آکادمی از «Subject» به «Course» عوض شد (تب، افزودن، ادغام، تمرین، آزمون‌ساز…) تا تکراریِ ناجور نباشد و با معنای واقعی بخواند.','The Academy\'s English word for «درس» changed from «Subject» to «Course» (tabs, add, merge, practice, exam builder…) — clearer and no awkward repetition.'],
  ['📌','کنار «کارت‌ها»ی هر جلسه یک دکمهٔ کوچک 📌 (پیش‌فرض ۸) هست: لغت‌های مشکل‌دار روزهای قبل کنار لغت‌های تازه می‌آیند؛ با لمس آن تعداد را عوض یا خاموش کن.','A small 📌 button (default 8) sits next to each session\'s «Cards» part: earlier hard words come beside new ones; tap to change or turn off.'],

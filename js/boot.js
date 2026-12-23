@@ -40,3 +40,48 @@ try{requestAnimationFrame(()=>setTimeout(()=>{try{if(window.daniBootDone){window
 /* v131: ترمیم خودکار اولین‌بار — اگر یک اسکریپت لود نشد یا ناقص بود (مثلاً ترکیب فایل‌های قدیمی و تازه بعد از نصب)، کش پاک و صفحه یک بار دوباره بارگذاری می‌شود */
 try{setTimeout(()=>{const miss=(window.__sf||[]).length||typeof dlDashHTML!=='function'||(window.daniDF&&window.daniDF.shim);if(!miss)return;let n=0;try{n=+sessionStorage.getItem('dani_heal')||0}catch(e){return}if(n>=1)return;try{sessionStorage.setItem('dani_heal','1')}catch(e){return}
   (async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()})()},4000)}catch(e){}
+
+/* v267: هشدار آپلود ناقص — بعد از هر نسخهٔ تازه (حداکثر هر ۶ ساعت، پس‌زمینه) فایل‌های سایت با اثرانگشت‌های sw.js سنجیده می‌شود.
+   اگر فایلی هنوز نسخهٔ قبلی بود، نوار کوچکی نام همان فایل‌ها را می‌گوید. اگر همه‌چیز درست باشد هیچ‌چیز دیده نمی‌شود. */
+(function(){
+  const EN=()=>typeof LANGEN==='function'&&LANGEN();
+  const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',buf))).slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const net=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{return await fetch(u+(u.indexOf('?')<0?'?':'&')+'_g='+Date.now(),{cache:'no-store',signal:c.signal})}finally{clearTimeout(t)}};
+  /* نتیجه: null = نتوانست بسنجد (آفلاین/نبودن اثرانگشت) ، وگرنه {n, bad:[...]} */
+  window.daniUploadCheck=async function(){
+    try{
+      if(!(window.crypto&&crypto.subtle))return null;
+      const r=await net('sw.js');if(!r.ok)return null;const t=await r.text();
+      const m=/const FILEHASH=(\{[^}]*\});/.exec(t);if(!m)return null;
+      const H=JSON.parse(m[1]),ks=Object.keys(H),bad=[];let net_err=0;
+      const q=ks.slice();
+      await Promise.all(Array.from({length:6},async()=>{while(q.length){const k=q.shift();
+        try{const x=await net(k);if(!x.ok){net_err++;continue}const h=await sha(await x.arrayBuffer());if(h!==H[k])bad.push(k)}catch(e){net_err++}}}));
+      if(net_err>ks.length*.1)return null;
+      return{n:ks.length,bad:bad.sort()};
+    }catch(e){return null}
+  };
+  window.daniUploadBar=function(bad){
+    if(document.getElementById('upwarn')||!bad||!bad.length)return;
+    const e=EN(),b=document.createElement('div');b.id='upwarn';b.setAttribute('role','status');
+    b.style.cssText='position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:99998;background:#3a2a07;color:#fff;border:1px solid #f5b94288;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.7;box-shadow:0 6px 20px #0006';
+    const nm=bad.slice(0,6).map(x=>x.replace(/^js\//,'')).join(' ، ')+(bad.length>6?' …':'');
+    b.innerHTML='<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>⚠ '+(e?'Incomplete upload':'آپلود ناقص است')+'</b><br>'+(e?'These files on the site are still the old version (upload them again, then reopen the app):':'این فایل‌ها در سایت هنوز نسخهٔ قبلی‌اند (دوباره آپلودشان کن و برنامه را ببند و باز کن):')+'<br><span dir="ltr" style="color:#ffd98a;word-break:break-all">'+nm.replace(/</g,'&lt;')+'</span></div><button id="upwx" aria-label="close" style="border:0;background:none;color:#fff;font-size:18px;padding:0 4px;cursor:pointer">✕</button></div>';
+    document.body.appendChild(b);b.querySelector('#upwx').onclick=()=>{b.remove();try{localStorage.setItem('dani_upwx',bad.join(','))}catch(_){}};
+  };
+  setTimeout(async()=>{
+    try{
+      if(navigator.onLine===false)return;
+      const c=navigator.connection;if(c&&c.saveData)return;
+      let st={};try{st=JSON.parse(localStorage.getItem('dani_upchk')||'{}')}catch(_){}
+      if(st.v===VER&&st.ok)return;                                   /* این نسخه یک بار سالم دیده شده */
+      if(st.v===VER&&Date.now()-(st.t||0)<6*36e5)return;             /* بررسی اخیر ناقص بود؛ زود تکرار نکن */
+      const R=await window.daniUploadCheck();if(!R)return;
+      const ok=!R.bad.length;try{localStorage.setItem('dani_upchk',JSON.stringify({v:VER,t:Date.now(),ok}))}catch(_){}
+      if(ok)return;
+      let seen='';try{seen=localStorage.getItem('dani_upwx')||''}catch(_){}
+      if(seen===R.bad.join(','))return;                              /* همین فهرست را قبلاً بسته بود */
+      window.daniUploadBar(R.bad)
+    }catch(e){}
+  },25000);
+})();

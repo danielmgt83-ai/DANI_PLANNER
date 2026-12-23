@@ -267,11 +267,16 @@ function tex2mml(src,display){
 window.__craTex=tex2mml; // برای آزمون
 /* ---------- state ---------- */
 const CR={tab:'home',courseId:'',chapterId:'',lessonId:'',cache:{courses:[],lessons:[],questions:[],sources:[],progress:[],attempts:[],bookmarks:[],notes:[],errors:[]},ix:{},blobs:new Map(),urls:new Map(),assetCourse:'',loaded:false,loading:false,err:'',pending:null,quiz:null,setup:{},busy:'',msg:null,mz:1,openQ:{},tmr:null};
-function crIndex(){const c=CR.cache,m=(l)=>new Map(l.map(x=>[x.id,x]));
-  CR.ix={courses:m(c.courses),lessons:m(c.lessons),questions:m(c.questions),sources:m(c.sources),progress:m(c.progress),attempts:m(c.attempts),errors:m(c.errors),bookmarks:m(c.bookmarks),notes:m(c.notes)}}
-async function crLoad(){
+function crIndex(only){const c=CR.cache,m=(l)=>new Map(l.map(x=>[x.id,x]));
+  const all=['courses','lessons','questions','sources','progress','attempts','errors','bookmarks','notes'];
+  if(!CR.ix)CR.ix={};
+  for(const k of (only||all))if(c[k])CR.ix[k]=m(c[k])}
+/* v267: بارگیری جزئی — فقط انبارهایی که واقعاً عوض شده‌اند دوباره خوانده می‌شوند (با دورهٔ ۸هزار سؤالی خیلی سریع‌تر) */
+async function crLoad(only){
   CR.loading=true;
-  try{for(const s of [...COURSE_STORES.filter(x=>x!=='assets'),...USER_STORES])CR.cache[s]=await IDB.all(s);crIndex();CR.err='';CR.loaded=true}
+  try{const want=(only&&only.length&&CR.loaded)?only:[...COURSE_STORES.filter(x=>x!=='assets'),...USER_STORES];
+    const got=await Promise.all(want.map(s=>IDB.all(s)));
+    want.forEach((s,i)=>{CR.cache[s]=got[i]});crIndex(want);CR.err='';CR.loaded=true}
   catch(e){CR.err=storeErr(e);CR.loaded=true}
   CR.loading=false;
 }
@@ -823,7 +828,7 @@ async function addQuestion(q){
   const l=CR.ix.lessons.get(q.lessonIds[0]);if(!l)throw new Error('مبحث پیدا نشد');
   const x={...q,courseId:l.courseId,difficulty:[1,2,3].includes(+q.difficulty)?+q.difficulty:2,topicIds:Array.isArray(q.topicIds)?q.topicIds:[],hash:'u'+hashStr(JSON.stringify(q)),v:'user'};
   await IDB.tx(['questions'],'readwrite',async t=>{await rq(t.objectStore('questions').put(x))});
-  await crLoad();return x;
+  await crLoad(['questions']);return x;
 }
 /* v160: حذف تکی و جابه‌جایی سؤال */
 async function delQ(ids){ids=[...ids];if(!ids.length)return;const set=new Set(ids);
@@ -832,9 +837,9 @@ async function delQ(ids){ids=[...ids];if(!ids.length)return;const set=new Set(id
     const er=await rq(t.objectStore('errors').getAll());for(const e of er)if(set.has(e.qid))await rq(t.objectStore('errors').delete(e.id));
     const bm=await rq(t.objectStore('bookmarks').getAll());for(const b of bm)if(b.kind==='question'&&set.has(b.refId))await rq(t.objectStore('bookmarks').delete(b.id))});
 }
-async function deleteQuestion(qid){const q=CR.ix.questions.get(qid);if(!q)return;const d=tomb(q.courseId);if(!d.q.includes(qid))d.q.push(qid);await delQ([qid]);zcommit();await crLoad()}
+async function deleteQuestion(qid){const q=CR.ix.questions.get(qid);if(!q)return;const d=tomb(q.courseId);if(!d.q.includes(qid))d.q.push(qid);await delQ([qid]);zcommit();await crLoad(['questions','errors','bookmarks'])}
 async function moveQuestion(qid,lid){const q=CR.ix.questions.get(qid),l=CR.ix.lessons.get(lid);if(!q||!l||l.courseId!==q.courseId)throw new Error('مقصد نامعتبر');
-  const x={...q,lessonIds:[lid],hash:'m'+hashStr(JSON.stringify([q.hash,lid]))};tomb(q.courseId);zAC().mv[qid]=lid;zcommit();await IDB.tx(['questions'],'readwrite',async t=>{await rq(t.objectStore('questions').put(x))});zcommit();await crLoad()}
+  const x={...q,lessonIds:[lid],hash:'m'+hashStr(JSON.stringify([q.hash,lid]))};tomb(q.courseId);zAC().mv[qid]=lid;zcommit();await IDB.tx(['questions'],'readwrite',async t=>{await rq(t.objectStore('questions').put(x))});zcommit();await crLoad(['questions'])}
 /* حذف مبحث: سؤال‌هایی که فقط به همین مبحث وصل‌اند هم پاک می‌شوند؛ بقیه فقط از آن جدا می‌شوند */
 function lessonDelInfo(lid){const l=CR.ix.lessons.get(lid);if(!l)return{own:[],shared:[]};const qs=questionsOf(l.courseId).filter(q=>(q.lessonIds||[]).includes(lid));return{own:qs.filter(q=>q.lessonIds.every(i=>i===lid)),shared:qs.filter(q=>q.lessonIds.some(i=>i!==lid))}}
 async function deleteLesson(lid,inner){const l=CR.ix.lessons.get(lid);if(!l)return;const d=tomb(l.courseId),info=lessonDelInfo(lid);
@@ -843,15 +848,15 @@ async function deleteLesson(lid,inner){const l=CR.ix.lessons.get(lid);if(!l)retu
   await IDB.tx(['lessons','questions','progress'],'readwrite',async t=>{
     await rq(t.objectStore('lessons').delete(lid));await rq(t.objectStore('progress').delete(lid));
     for(const q of info.shared){await rq(t.objectStore('questions').put({...q,lessonIds:q.lessonIds.filter(i=>i!==lid)}))}});
-  zcommit();if(!inner)await crLoad()}
+  zcommit();if(!inner)await crLoad(['lessons','questions','progress','errors','bookmarks'])}
 async function deleteChapter(cid,chId){const c=CR.ix.courses.get(cid);if(!c)return;
   for(const l of lessonsOf(cid).filter(x=>x.chapterId===chId))await deleteLesson(l.id,true);
-  await crLoad();const c2=CR.ix.courses.get(cid);c2.chapters=c2.chapters.filter(x=>x.id!==chId);
+  await crLoad(['courses','lessons']);const c2=CR.ix.courses.get(cid);c2.chapters=c2.chapters.filter(x=>x.id!==chId);
   const d=tomb(cid);if(!d.ch.includes(chId))d.ch.push(chId);zcommit();
-  await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c2))});await crLoad()}
+  await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c2))});await crLoad(['courses'])}
 /* مسیرهای مطالعه‌ی کاربر (جلسه‌ها / مرور امتحان …) */
-async function savePath(cid,path){const c=CR.ix.courses.get(cid);if(!c)return;c.paths=(c.paths||[]).filter(x=>x.id!==path.id);if(path.items)c.paths.push({...path,u:true});await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c))});await crLoad()}
-async function setUnit(cid,unit,kind){const c=CR.ix.courses.get(cid);if(!c)return;if(unit)c.unit=String(unit).trim().slice(0,14);if(kind&&KINDS.has(kind))c.kind=kind;await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c))});await crLoad()}
+async function savePath(cid,path){const c=CR.ix.courses.get(cid);if(!c)return;c.paths=(c.paths||[]).filter(x=>x.id!==path.id);if(path.items)c.paths.push({...path,u:true});await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c))});await crLoad(['courses'])}
+async function setUnit(cid,unit,kind){const c=CR.ix.courses.get(cid);if(!c)return;if(unit)c.unit=String(unit).trim().slice(0,14);if(kind&&KINDS.has(kind))c.kind=kind;await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put(c))});await crLoad(['courses'])}
 /* v152: ادغام چند درس هم‌موضوع در یک درس (با نگه‌داشتن شناسه‌ی درس/سؤال، پیشرفت، خطاها و آزمون‌ها؛ با امکان برگشت) */
 async function mergeCourses(newId,title,srcIds){
   const src=srcIds.map(id=>CR.ix.courses.get(id)).filter(Boolean);
@@ -1660,7 +1665,7 @@ hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=
 hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('commit',()=>{if(CR.busy)return;const pd=CR.pending;if(!pd)return;pd.pl.allowOver=!!pd.over;pd.pl.rmOrphans=!!pd.rmo;if(pd.fname)pd.pl.fname=pd.fname;return guard(async()=>{await commitPack(pd.P,pd.pl);CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;msg('ok','دوره «'+E_(pd.P.course.title)+'» با موفقیت ثبت شد (نسخه‌ی '+E_(pd.pl.newV)+').');try{toast('✅ '+T('دوره ثبت شد','Course saved'))}catch(e){}})});
 hh('cancel',()=>{CR.pv&&CR.pv.forEach(u=>URL.revokeObjectURL(u));CR.pv=null;CR.pending=null;toast('ورود لغو شد؛ چیزی ذخیره نشد');rerender()});
-const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad()};
+const saveCourse=async c2=>{await IDB.tx(['courses'],'readwrite',async t=>{await rq(t.objectStore('courses').put({...c2,updatedAt:nowISO()}))});await crLoad(['courses'])};
 hh('know',el=>{const qid=el.dataset.q,v=el.dataset.v==='1',act=CR.quiz&&CR.quiz.qids.includes(qid)?CR.quiz:null;
   if(act){const it=act.items[qid]||(act.items[qid]={});if(v)it.ov='know';else delete it.ov;persistSoon();rerender();return}
   const a=CR.ix.attempts.get(CR.keyId);if(!a)return;const it=a.items[qid]||(a.items[qid]={});if(v)it.ov='know';else delete it.ov;recalcScore(a);
@@ -1714,7 +1719,7 @@ hh('frd',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const fs=file
   const sl=new Set(lessonsOf(c.id).map(l=>l.id)),sq=new Set(questionsOf(c.id).map(q=>q.id)),nl=(f.lessons||[]).filter(i=>sl.has(i)).length,nq=(f.questions||[]).filter(i=>sq.has(i)).length;
   if(!confirm('فایل «'+f.name+'» حذف شود؟\n'+nl+' درس و '+nq+' سؤال از دوره برداشته می‌شود.\nپیشرفت، پاسخ‌ها، نشانک‌ها و یادداشت‌های تو حذف نمی‌شود.\n(پیش از حذف می‌توانی «خروجی ZIP کل دوره» بگیری.)'))return;
   if(fs.length===1&&!confirm('این تنها فایل دوره است و دوره خالی می‌ماند. ادامه؟'))return;
-  return guard(async()=>{const rest=fs.filter(x=>x.id!==f.id);await IDB.tx(['courses','lessons','questions'],'readwrite',async t=>{for(const i of (f.lessons||[]))await rq(t.objectStore('lessons').delete(i));for(const i of (f.questions||[]))await rq(t.objectStore('questions').delete(i));await rq(t.objectStore('courses').put({...c,files:rest,updatedAt:nowISO()}))});if(CR.lessonId&&(f.lessons||[]).includes(CR.lessonId))CR.lessonId='';await crLoad()},'فایل حذف شد')});
+  return guard(async()=>{const rest=fs.filter(x=>x.id!==f.id);await IDB.tx(['courses','lessons','questions'],'readwrite',async t=>{for(const i of (f.lessons||[]))await rq(t.objectStore('lessons').delete(i));for(const i of (f.questions||[]))await rq(t.objectStore('questions').delete(i));await rq(t.objectStore('courses').put({...c,files:rest,updatedAt:nowISO()}))});if(CR.lessonId&&(f.lessons||[]).includes(CR.lessonId))CR.lessonId='';await crLoad(['courses','lessons','questions'])},'فایل حذف شد')});
 hh('expc',el=>guard(async()=>{const c=CR.ix.courses.get(el.dataset.id);download(c.id+'-'+c.contentVersion+'.dani-course.zip',await buildCourseZip(c.id))},'فایل دوره دانلود شد'));
 hh('delc',el=>{const c=CR.ix.courses.get(el.dataset.id);const nc=(zAX().cards||[]).filter(x=>x.cid===c.id).length;if(!confirm('دوره‌ی «'+c.title+'» با همه‌ی چیزهایش حذف شود؟\n(درس‌ها، سؤال‌ها، '+faN(nc)+' فلش‌کارت، دفترچه‌ی خطا، نشانک‌ها، یادداشت‌ها و پیشرفت. برگشت ندارد؛ قبلش «خروجی ZIP» بگیر.)'))return;return guard(async()=>{if(CR.courseId===c.id){CR.courseId='';CR.lessonId=''}await deleteCourse(c.id,true);dropCards(c.id)},'دوره با همه‌ی چیزش حذف شد')});
 function dropCards(cid){const A=zAX();const n0=A.cards.length;A.cards=A.cards.filter(x=>x.cid!==cid);try{if(A.rg&&A.rg[cid])delete A.rg[cid]}catch(e){}zcommit();return n0-A.cards.length}
