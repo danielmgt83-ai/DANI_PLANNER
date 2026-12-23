@@ -1656,5 +1656,35 @@ await test('v268 نوار ثبت/انجام: هیچ‌وقت «[object Object]»
  const all=[...seen].join('|');return{some:seen.size>0,clean:!/object/i.test(all),prog:/[۰-۹0-9]+ ?\/ ?[۰-۹0-9]+/.test(all)}});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
+await test('v269: ضعیف‌ترین مبحث‌ها + تمرین، 🔔 دورهٔ زبان، ⭐ در هشدار سرسخت',async pg=>{const r=await pg.evaluate(async()=>{const o={},D=daniCourses,w=ms=>new Promise(x=>setTimeout(x,ms)),A=zAX(),t=todayISO();
+ const Q=(id,tp)=>({id,type:'single',difficulty:2,lessonIds:['wl1'],topicIds:[tp],exam:'',src:'j',stem:'س '+id,choices:[{id:'a',text:'x'},{id:'b',text:'y'}],answer:{choice:'a'},solution:'ح'});
+ const qs=[];for(let i=1;i<=4;i++)qs.push(Q('wq'+i,'tw'));for(let i=1;i<=4;i++)qs.push(Q('wg'+i,'tg'));
+ const P={manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id:'wkc',title:'ضعف',language:'en',kind:'language',unit:'جلسه',chapters:[{id:'c1',title:'ج'}],topics:[{id:'tw',title:'تاپیک ضعیف'},{id:'tg',title:'تاپیک خوب'}]},lessons:[{id:'wl1',chapterId:'c1',title:'د',blocks:[{type:'p',text:'x'}],status:'approved',role:'core'}],questions:qs,flashcards:[{id:'wf1',front:'tenacious',back:'سرسخت',kd:'w'}],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]};
+ D.validatePack(P,null);D.normalizePack(P);const pl=D.planPack(P);await D.commitPack(P,pl);
+ const items={};qs.forEach(q=>{items[q.id]={ok:q.id.startsWith('wg')}});
+ const at={id:'wa1',courseId:'wkc',status:'done',finishedAt:Date.now(),items,mode:'practice',qids:qs.map(q=>q.id)};
+ D.state.cache.attempts.push(at);D.state.ix.attempts.set(at.id,at);
+ db.set.acf=0;page='acd';zMS.acd.tab='courses';D.state.tab='courses';D.state.courseId='wkc';D.state.lessonId='';render();await w(250);
+ const row=document.querySelector('.a4wk');o.line=!!row&&/تاپیک ضعیف/.test(row.textContent)&&!/تاپیک خوب/.test(row.textContent);
+ o.btn=!!document.querySelector('[data-a="crs_weakprac"]');
+ o.dlyBtn=!!(document.querySelector('[data-a="rv_dly"][data-k="wkc"]'));
+ H.crs_weakprac(document.querySelector('[data-a="crs_weakprac"]'));await w(400);
+ const a=D.state.quiz;o.quiz=!!a&&a.qids.length===4&&a.qids.every(i=>i.startsWith('wq'));
+ const A2=zAX();A2.cards.length=0;A2.cards.push({id:'lk1',deck:'T',q:'tenacious',a:'x',fa:'سرسخت',ease:1.5,ivl:1,reps:5,lap:5,due:t,created:t,ag:'',last:addD(t,-1),kd:'w'});
+ const h=acdReview();o.leech=/leech|سخت‌گیر/.test(h)&&(h.match(/data-a="c2_star"/g)||[]).length>=2;
+ daniReview2.isDly('wkc')&&H.rv_dly({dataset:{k:'wkc'}});o.off=!daniReview2.isDly('wkc');H.rv_dly({dataset:{k:'wkc'}});o.on=daniReview2.isDly('wkc');H.rv_dly({dataset:{k:'wkc'}});o.off2=!daniReview2.isDly('wkc');
+ return o});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
+await test('v269: نوار پرسش مرور روزانه فقط برای دورهٔ زبانِ تازه',async pg=>{const r=await pg.evaluate(async()=>{const o={},D=daniCourses,w=ms=>new Promise(x=>setTimeout(x,ms));
+ const mk=(id,kind)=>({manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id,title:id,language:'en',kind,unit:'جلسه',chapters:[{id:'c1',title:'ج'}],topics:[]},lessons:[{id:id+'l',chapterId:'c1',title:'د',blocks:[{type:'p',text:'x'}],status:'approved',role:'core'}],questions:[],flashcards:[{id:id+'f',front:'a',back:'b',kd:'w'}],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]});
+ const run=async(P)=>{D.validatePack(P,null);D.normalizePack(P);D.state.pending={P,pl:D.planPack(P),fname:'x.zip'};H.crs_commit();for(let i=0;i<60&&D.state.busy;i++)await w(50);await w(100)};
+ await run(mk('dlm','math'));o.mathNo=!document.getElementById('crs-dly');
+ await run(mk('dll','language'));o.langBar=!!document.getElementById('crs-dly')&&!daniReview2.isDly('dll');
+ document.getElementById('dly-n').click();o.noKeeps=!document.getElementById('crs-dly')&&!daniReview2.isDly('dll');
+ await run(mk('dlq','language'));document.getElementById('dly-y').click();o.yes=daniReview2.isDly('dlq');
+ return o});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
