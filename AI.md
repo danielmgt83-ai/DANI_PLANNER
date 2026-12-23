@@ -832,3 +832,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v265 (2026.11.229)
 - UI English for «درس» = Course (was Subject) in acd3.js/acd4.js/courses.js; مبحث stays Topic, فصل Chapter. Historical fx.js WN texts untouched.
+
+## v266 (2026.11.230)
+- courses.js hidec: instant fade+remove of .a4hero2, busy lock, #crs-undo snackbar (restores previous acHid), deferred rerender; acd4.js .hx 40px.
