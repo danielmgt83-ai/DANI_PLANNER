@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.233';
+const VER='2026.11.234';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['▶','«ادامه» در بالای دوره درست شد: اگر دوره جلسه دارد، بخش بعدیِ جلسه‌ها را نشان می‌دهد (با نام جلسه و بخش)، وگرنه به ترتیب مرحله و درس می‌رود. با تمام‌شدن هر درس، نوبتِ بعدی می‌آید.','«Continue» on the course page is fixed: for courses with sessions it shows the next session part (with session and part names), otherwise it follows stage then lesson order. Finishing a lesson moves it to the next one.'],
  ['📉','صفحهٔ دوره: خط «ضعیف‌ترین» (مبحث‌های زیر ۶۰٪) با دکمهٔ «تمرین این‌ها»؛ فقط وقتی مبحث ضعیفی باشد دیده می‌شود.','Course page: a «Weakest» line (topics under 60%) with a «Practise these» button; shown only when a topic is weak.'],
  ['⭐','هشدار «کارت سخت‌گیر» حالا دکمهٔ ⭐ دارد تا با یک لمس به «سخت‌ها» بروی.','The «leech» warning now has a ⭐ button to add the card to your hard ones in one tap.'],
  ['🔔','دورهٔ زبانِ تازه می‌پرسد «لغاتش در مرور روزانه بیایند؟» (پیش‌فرض نه). هر وقت خواستی از صفحهٔ دوره با 🔔 برش می‌داری.','A new language course asks «add its words to the daily review?» (default no). Switch it off any time with 🔔 on the course page.'],

@@ -914,7 +914,9 @@ async function undoMerge(key){
 const mergeUndoInfo=async()=>{const a=await mergeKeys();return a[0]?{newId:a[0].newId,srcIds:a[0].srcIds,at:a[0].at}:null};
 /* ---------- helpers ---------- */
 const C_=()=>CR.cache,course=()=>CR.ix.courses.get(CR.courseId);
-const lessonsOf=cid=>CR.cache.lessons.filter(l=>l.courseId===cid).sort((a,b)=>a.order-b.order);
+/* v270: ترتیب درس‌ها = ترتیب مرحله/فصل، بعد شمارهٔ درس، بعد شناسه (عددی). قبلاً فقط «order» بود و وقتی هر مرحله از ۱ شروع می‌شد (۹ درسِ شمارهٔ ۱) برنده را حروف شناسه تعیین می‌کرد */
+const lessonCmp=cid=>{const c=CR.ix.courses.get(cid),ch=new Map(((c&&c.chapters)||[]).map((x,i)=>[x.id,+x.order||i+1]));return(a,b)=>((ch.get(a.chapterId)||9999)-(ch.get(b.chapterId)||9999))||((+a.order||0)-(+b.order||0))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true})};
+const lessonsOf=cid=>CR.cache.lessons.filter(l=>l.courseId===cid).sort(lessonCmp(cid));
 const questionsOf=cid=>CR.cache.questions.filter(q=>q.courseId===cid);
 /* v203: موضوع‌های ریزِ هر فصل (جمع‌شده) با تعداد سؤال و تمرین همان موضوع */
 function chTopics(c,ls){try{const ids=new Set(ls.map(l=>l.id)),T=new Map();questionsOf(c.id).forEach(q=>{if(!(q.lessonIds||[]).some(i=>ids.has(i)))return;(q.topicIds||[]).forEach(t=>T.set(t,(T.get(t)||0)+1))});
@@ -1066,6 +1068,15 @@ function sesNextPart(c){const ss=(c.sessions||[]).slice().sort((a,b)=>(a.order||
   if(i<0){const nx=ss.slice(ss.indexOf(cur)+1).find(x=>!sesDone(c,x))||ss.find(x=>!sesDone(c,x));if(!nx)return{done:true,ses:cur};cur=nx;i=cur.parts.findIndex((p,k)=>!partDone(c,cur.id,k,p))}
   return{ses:cur,i,p:cur.parts[i]}}
 function sesGo(cid,sid,i){CR.courseId=cid;try{H.crs_ses_go({dataset:{c:cid,s:sid,i:String(i)}})}catch(e){console.error(e)}}
+/* v270: «ادامه» = بخش بعدیِ جلسه‌ها (اگر دوره جلسه دارد) وگرنه اولین درس انجام‌نشده به ترتیب مرحله/درس؛ با تمام‌شدن یک درس خودبه‌خود نوبتِ بعدی می‌آید */
+function contNext(cid){const c=CR.ix.courses.get(cid);if(!c)return null;
+  const chT=id=>{const x=(c.chapters||[]).find(y=>y.id===id);return x?x.title:''};
+  if((c.sessions||[]).length){const n=sesNextPart(c);
+    if(n&&n.done)return{k:'done'};
+    if(n&&n.p){const l=(n.p.lessonIds||[]).map(i=>CR.ix.lessons.get(i)).filter(Boolean)[0],pos=(n.i+1)+'/'+n.ses.parts.length;
+      return{k:'ses',cid,sid:n.ses.id,i:n.i,lesson:l||null,title:n.ses.title+(l?' · '+l.title:''),ses:n.ses.title,part:l?l.title:(n.p.title||''),pos}}}
+  const l=lessonsOf(cid).find(x=>{const p=CR.ix.progress.get(x.id);return !(p&&p.done)});
+  return l?{k:'les',cid,lesson:l,title:l.title,chapter:chT(l.chapterId)}:{k:'done'}}
 function sesAdvance(cid){const c=CR.ix.courses.get(cid);if(!c)return;CR.courseId=cid;CR.keyId='';CR.quiz=null;const n=sesNextPart(c);
   if(!n){rerender();return}
   if(n.done){toast(TT('همه‌ی جلسه‌ها تمام شد 🎉','All sessions done 🎉'));CR.tab='courses';CR.lessonId='';rerender();return}
@@ -1722,6 +1733,7 @@ hh('ses_go',el=>{const c=CR.ix.courses.get(el.dataset.c),x=c&&(c.sessions||[]).f
   if(p.kind==='cards'){if(window.daniReview2&&window.daniReview2.go){CR.courseId=c.id;try{NAV.push()}catch(e){}window.daniReview2.unlock(ids);window.daniReview2.setScope('lessons',ids.join(','));try{window.daniReview2.extra(c.id,ids)}catch(e){}window.daniReview2.go()}return}
   if(p.kind==='review'){CR.courseId=c.id;try{NAV.push()}catch(e){}CR.sc=CR.sc||{};if(ids.length)CR.sc.es={c:c.id,h:'',l:ids.length===1?ids[0]:'',ls:ids.length>1?ids.slice():null};CR.ev='all';CR.tab='errors';rerender();window.scrollTo(0,0);return}
   if(p.kind==='practice'||p.kind==='test'){const cc=ids.length?lc(ids[0]):c.id,same=ids.filter(i=>lc(i)===cc);return startQuiz({courseId:cc,scope:same.length?same.map(i=>'lesson:'+i):'all',diffs:[1,2,3,4,5],count:p.count||10,mode:p.kind==='test'?'exam':'practice',timed:p.kind==='test',minutes:p.minutes||10,part:{c:c.id,s:x.id,i:+el.dataset.i}})}});
+hh('cont',el=>{sesAdvance(el.dataset.c)});
 hh('ses_next',el=>{const c=CR.ix.courses.get(el.dataset.c);if(!c)return;const n=sesNextPart(c);if(n&&!n.done&&MANUAL[n.p.kind]){const d=sesData(c.id),e=d[n.ses.id]=d[n.ses.id]||{p:{}};e.p=e.p||{};e.p[n.i]=1;e.t=Date.now();zcommit()}sesAdvance(c.id)});
 hh('ses_redo',el=>{sesGo(el.dataset.c,el.dataset.s,+el.dataset.i)});
 hh('ses_wrong',el=>{const a=CR.ix.attempts.get(el.dataset.q);if(!a)return;const ids=a.qids.filter(id=>effOk(a.items[id]||{})===false);if(!ids.length)return;return startQuiz({courseId:a.courseId,scope:'ids:'+ids.join(','),diffs:[],count:0,mode:'practice',part:a.part,retry:true})});
@@ -1979,7 +1991,7 @@ function mount(){
   setInterval(tick,700);
   hh('rdgo',()=>{const m=document.getElementById('crs-rd');if(m)m.scrollIntoView({behavior:'smooth',block:'center'});else window.scrollTo({top:0,behavior:'smooth'})});
   })();
-  window.daniCourses={courseAIText,nav:NAV,flashGuideText,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
+  window.daniCourses={courseAIText,nav:NAV,flashGuideText,catalogText,numAny,trapsOf,vidBtn,QR,exprEval,buildEverything,prepEverything,rehydrateHost,hostSnap,state:CR,validatePack,loadPackZip,zipRead,zipWrite,tex2mml,grade,inl,blocks,IDB,planPack,normalizePack,commitPack,importFile,buildCourseZip,startQuiz,submitQuiz,userExport,planUser,version:CRV,api:{contNext,qDueCount,fltFor,sesLessons,deleteQuestion,moveQuestion,deleteLesson,lessonDelInfo,deleteChapter,savePath,setUnit,normExam,numParse,startMulti,pool,renameItem,reapplyRen,addQuestion,latestResults,questionsOf,lessonsOf,courseProg,mastery,pool,blk,merge:mergeCourses,undoMerge,mergeUndoInfo,mergeList}};
 }
 mount();
 })();
