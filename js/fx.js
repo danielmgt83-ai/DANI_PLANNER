@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.235';
+const VER='2026.11.236';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,9 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🪜','درس و پاسخ تشریحی می‌توانند «حل مرحله‌به‌مرحله» داشته باشند (قدم به قدم باز می‌شود)، و بلوک‌های «مقایسه» و «تصمیم‌گیری» هم اضافه شد.','Lessons and solutions can now show step-by-step solving (revealed one step at a time), plus new «Compare» and «Decide» blocks.'],
+ ['🎚','نمودار تابع می‌تواند لغزنده داشته باشد؛ با کشیدن آن نمودار همان لحظه عوض می‌شود.','Function plots can have sliders; drag to see the graph change live.'],
+ ['🃏','هر درس: «کارت از این درس» — تعریف‌ها و قاعده‌ها را انتخاب کن تا کارت «نکته» ساخته شود.','Each lesson: «Cards from this lesson» — pick definitions and rules to create concept cards.'],
  ['🧭','دفترچهٔ خطا: «مسیر مرور امروز» از اشتباه‌های بازت ساخته می‌شود (مرور درس + سؤال‌های همان درس، ≈ زمان) — با چیپ 🧭 خاموش/روشن می‌شود.','Error notebook: a «Today\'s review path» is built from your open mistakes (review the lesson + its questions, ≈ time) — toggle it with the 🧭 chip.'],
  ['⛓','اگر درسی پیش‌نیاز داشته باشد و پیش‌نیازش آماده نباشد، هشدار کوچکی می‌آید (قفل نمی‌کند؛ «بی‌خیال» دارد).','If a lesson has prerequisites that are not ready, a small warning appears (never locks; has «Dismiss»).'],
  ['📝','سؤال وسط درس (وقتی سازندهٔ دوره گذاشته باشد): جواب بده یا ردش کن؛ نتیجه به تسلط و دفترچهٔ خطا می‌رود. در درس می‌شود خاموشش کرد.','Quick checks inside lessons (when the course builder adds them): answer or skip; results feed mastery and the error notebook. Can be turned off in the lesson.'],
