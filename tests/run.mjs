@@ -1730,5 +1730,28 @@ await test('v271: مسیر مرور از اشتباه‌ها + پیش‌نیاز
  H.crs_ptog();o.tog=true;return o});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
+await test('v272: steps / compare / decide / plot با لغزنده / کارت از درس',async pg=>{const r=await pg.evaluate(async()=>{const o={},D=daniCourses,w=ms=>new Promise(x=>setTimeout(x,ms));
+ const blocks=[{type:'p',text:'مقدمه'},
+  {type:'steps',title:'حل',items:['قدم اول',{text:'قدم دوم',tex:'x^2=4'},'قدم سوم']},
+  {type:'compare',title:'الف در برابر ب',cols:['since','for'],rows:[{label:'بعدش',cells:['نقطهٔ زمان','مدت']}],when:['شروع','طول']},
+  {type:'decide',title:'کدام؟',start:'چه چیزی داری؟',branches:[{if:'نقطهٔ زمان',then:'since',eg:'since 2020'},{if:'مدت',then:'for'}],else:'از معلم بپرس'},
+  {type:'plot',fn:'a*x',xmin:-5,xmax:5,params:[{name:'a',min:-2,max:2,step:.5,value:1,label:'شیب'}]},
+  {type:'def',title:'تعریف الف',text:'الف یعنی یک چیز مهم که باید یاد گرفت.'},{type:'rule',title:'قاعدهٔ ب',text:'ب را همیشه با ج بنویس تا درست شود.'}];
+ const P={manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id:'b272',title:'بلوک',language:'fa',kind:'math',unit:'فصل',chapters:[{id:'c1',title:'ف'}],topics:[]},
+  lessons:[{id:'bl1',chapterId:'c1',order:1,title:'درس بلوک',blocks,status:'approved',role:'core'}],questions:[],flashcards:[],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]};
+ const v=D.validatePack(P,null);o.valid=!(v&&v.errors&&v.errors.length);
+ D.normalizePack(P);await D.commitPack(P,D.planPack(P));
+ db.set.acf=0;page='acd';zMS.acd.tab='courses';D.state.tab='courses';D.state.courseId='b272';D.state.lessonId='bl1';render();await w(300);
+ const st=document.querySelector('.crs-steps2');o.steps=!!st&&st.querySelectorAll('li:not([hidden])').length===1;
+ H.crs_stp(st.querySelector('[data-a="crs_stp"]'));o.step2=st.querySelectorAll('li:not([hidden])').length===2;H.crs_stpall(st.querySelector('[data-a="crs_stpall"]'));o.all=!st.querySelector('li[hidden]')&&!st.querySelector('.crs-stpn');
+ const tx=document.body.textContent;o.cmp=/since/.test(tx)&&/نقطهٔ زمان/.test(tx)&&/کِی/.test(tx);o.dec=/اگر/.test(tx)&&/از معلم بپرس/.test(tx)&&/since 2020/.test(tx);
+ const pl=document.querySelector('.crs-plp'),f0=pl.querySelector('.plp-fig').innerHTML;const inp=pl.querySelector('input[data-plp]');inp.value='-2';inp.dispatchEvent(new Event('input',{bubbles:true}));await w(100);
+ o.plot=!!inp&&pl.querySelector('.plp-fig').innerHTML!==f0&&pl.querySelector('.plp-v').textContent.length>0&&!!pl.querySelector('.plp-fig svg');
+ const d=document.querySelector('details summary');const box=[...document.querySelectorAll('details')].find(x=>/کارت از این درس/.test(x.textContent));o.cbox=!!box&&box.querySelectorAll('input[data-mkc]').length===2;
+ const n0=zAX().cards.length;H.crs_mkc(box.querySelector('[data-a="crs_mkc"]'));await w(200);const cs=zAX().cards.slice(n0);o.cards=cs.length===2&&cs.every(c=>c.kd==='k'&&c.lid==='bl1');
+ render();await w(250);const b2=[...document.querySelectorAll('details')].find(x=>/کارت از این درس/.test(x.textContent));o.dedupe=!!b2&&!b2.querySelector('input[data-mkc]');
+ return o});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
