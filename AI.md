@@ -849,3 +849,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v270 (2026.11.234)
 - courses.js: `lessonCmp(cid)` (chapter.order → lesson.order → id numeric) now used by `lessonsOf`; packs where every stage restarts at order 1 used to tie and fall to id-alphabetical. `contNext(cid)` → {k:'ses'|'les'|'done'}: session courses use sesNextPart (first unfinished part), others first not-done lesson in lessonCmp order. `H.crs_cont` = sesAdvance. acd4.js: nextLes()/hero button/rowCourse use API().contNext (hero shows session+part or lesson+stage name).
+
+## v271 (2026.11.235)
+- Review path: `pathSteps(errList)` (top-3 lessons by open errors → steps L:<lid> review, Q:<lid> up to 8 error questions), state `zAC().px={d,done}` (daily reset), `zAC().pxOff`; quiz carries `px`, submitQuiz → `pxDone`. Prerequisite: `lesson.requires` (lesson ids; separate from the old free-text `prerequisites`), dismissed per lesson in `zAC().pre`. Mini check block `mq`: attempts with `scope:'mq'` are excluded from history lists (hero last-attempt, course results) but count in mastery/errors; `zAC().mqOff` global off. See AI-PACK-ADDENDUM-v271.md.

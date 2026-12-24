@@ -2,6 +2,7 @@
 
 > هر تحویل یک خط در اینجا. جدیدترین بالا. (هوش مصنوعی‌ها: هر بار که فایلی را عوض می‌کنید، این‌جا یک خط بنویسید.)
 
+- **v271 (۲۷۴)** — سه امکان آکادمی (courses.js): ۱) «مسیر مرور امروز» (pathSteps/pathHTML/pathGo، attempt.px، چیپ 🧭 در دفترچهٔ خطا، نوار «مرحلهٔ بعد» در پاسخ‌نامه)؛ ۲) پیش‌نیاز: lesson.requires=[lessonId] ← preHTML هشدار ⛓ با «اول آن را مرور کن»/«بی‌خیال» (قفل نمی‌کند)؛ ۳) بلوک mq {type:'mq',qid} ← mqHTML/H.crs_mqa، ثبت attempt با scope:'mq' (در تاریخچهٔ آزمون‌ها نمی‌آید) + دفترچهٔ خطا؛ خاموش/روشن با H.crs_mqt. فایل AI-PACK-ADDENDUM-v271.md برای سازندگان دوره.
 - **v270 (۲۷۳)** — «ادامه»: courses.js lessonCmp (ترتیب مرحله→order→شناسهٔ عددی؛ قبلاً فقط order و با شمارهٔ تکراری ۹ درسِ «۱» برنده را حروف شناسه می‌گذاشت)، contNext(cid) (جلسه‌ها: sesNextPart؛ وگرنه اولین انجام‌نشده)، H.crs_cont، api.contNext؛ acd4 nextLes/hero/rowCourse از contNext؛ نام مرحله/جلسه/بخش کنار دکمه. با فایل واقعی MBA-EN2 3.1.0 سنجیده شد. چیزی حذف نشد.
 - **v269 (۲۷۲)** — ⭐ در هشدار کارت سرسخت (cards2.js)؛ خط «ضعیف‌ترین» + H.crs_weakprac (acd4 weakLine/weakTopics با کش، courses.js startQuiz scope topic:…)؛ پرسش اختیاری مرور روزانه برای دورهٔ زبانِ تازه (dlyAsk) + چیپ 🔔 سطح دوره (rv_dly data-k)؛ پیام toast دوره/درس جدا. چیزی حذف نشد.
 - **v268 (۲۷۱)** — رفع «[object Object]» در نوار پیشرفت ثبت دوره (و «در حال انجام…»): courses.js سطح‌بالا T محلی ندارد و به T سراسری (یک شیء) می‌خورد؛ ۴ جای v261 به TT تغییر کرد. تست: متن نوار هنگام commitPack. ROADMAP: نگهبان Clear Path علامت خورد.
