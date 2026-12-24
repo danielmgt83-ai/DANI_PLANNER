@@ -1703,5 +1703,32 @@ await test('v270 «ادامه»: ترتیب مرحله/درس (شمارهٔ تک
  const b=document.querySelector('.a4go');o.btn=!!b&&b.dataset.a==='crs_cont'&&/جلسه ۱/.test(b.textContent);return o});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
+await test('v271: مسیر مرور از اشتباه‌ها + پیش‌نیاز ⛓ + سؤال وسط درس (mq)',async pg=>{const r=await pg.evaluate(async()=>{const o={},D=daniCourses,w=ms=>new Promise(x=>setTimeout(x,ms));
+ const Q=(id,lid,ans)=>({id,type:'single',difficulty:2,lessonIds:[lid],topicIds:[],exam:'',src:'j',stem:'سؤال '+id,choices:[{id:'a',text:'الف'},{id:'b',text:'ب'}],answer:{choice:ans||'a'},solution:'ح'+id});
+ const L=(id,t,extra)=>({id,chapterId:'c1',order:+id.slice(-1),title:t,blocks:[{type:'p',text:'x'}],status:'approved',role:'core',...extra});
+ const qs=[Q('x1','la'),Q('x2','la'),Q('x3','la'),Q('y1','lb'),Q('y2','lb'),Q('z1','lc')];
+ const P={manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id:'p271',title:'مسیر',language:'fa',kind:'math',unit:'فصل',chapters:[{id:'c1',title:'ف'}],topics:[]},
+  lessons:[L('la1','درس الف'),L('lb2','درس ب',{requires:['la1']}),L('lc3','درس ج',{blocks:[{type:'p',text:'x'},{type:'mq',qid:'z1'}]})],questions:qs.map(q=>({...q,lessonIds:[{x:'la1',y:'lb2',z:'lc3'}[q.id[0]]]})),flashcards:[],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]};
+ D.validatePack(P,null);D.normalizePack(P);await D.commitPack(P,D.planPack(P));
+ // ۲) پیش‌نیاز: درس الف انجام‌نشده ← هشدار در صفحهٔ درس ب
+ db.set.acf=0;page='acd';zMS.acd.tab='courses';D.state.tab='courses';D.state.courseId='p271';D.state.lessonId='lb2';render();await w(250);
+ o.pre=!!document.querySelector('.a5pre')&&/درس الف/.test(document.querySelector('.a5pre').textContent);
+ H.crs_prebye({dataset:{l:'lb2'}});await w(150);o.preBye=!document.querySelector('.a5pre');
+ // ۳) mq
+ D.state.lessonId='lc3';render();await w(250);
+ const box=document.querySelector('.crs-mq');o.mq=!!box&&box.querySelectorAll('.crs-mqo').length===2;
+ const n0=D.state.cache.attempts.length;box.querySelector('[data-o="b"]').click();await w(300);
+ o.mqRec=D.state.cache.attempts.length===n0+1&&D.state.cache.attempts[n0].scope==='mq'&&D.state.cache.errors.some(e=>e.qid==='z1'&&!e.resolved);
+ o.mqFb=/نه/.test(box.textContent)&&!box.querySelector('.crs-mqs');
+ H.crs_mqt();await w(150);o.mqOff=!document.querySelector('.crs-mq');H.crs_mqt();
+ // ۱) مسیر: ۳ اشتباه باز در الف + ۲ در ب (+۱ از mq در ج)
+ const now=Date.now();['x1','x2','x3','y1','y2'].forEach(q=>{const e={id:'e_'+q,qid:q,courseId:'p271',at:now,lastAt:now,count:1,resolved:false,cause:'',note:''};D.state.cache.errors.push(e);D.state.ix.errors.set(e.id,e)});
+ D.state.cache.errors.forEach(e=>{if(e.qid==='z1')e.resolved=true});
+ D.state.tab='errors';D.state.ev='all';D.state.sc=null;D.state.lessonId='';render();await w(300);
+ const card=document.querySelector('.a5path');o.path=!!card&&card.querySelectorAll('[data-a="crs_pstep"]').length>=5&&/درس الف/.test(card.textContent);
+ H.crs_pstep({dataset:{s:'Q:la1'}});await w(400);const qz=D.state.quiz;o.qstep=!!qz&&qz.px==='Q:la1'&&qz.qids.length===3;
+ H.crs_ptog();o.tog=true;return o});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
