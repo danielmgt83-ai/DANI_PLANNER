@@ -289,7 +289,7 @@ async function crAssets(courseId){
 const assetUrl=p=>CR.urls.get(String(p))||(CR.pv&&CR.pv.get(String(p)))||'';
 
 /* ---------- renderer: بلوک‌های نوع‌دار؛ هیچ HTML خامی اجرا نمی‌شود ---------- */
-const BLK_TYPES=new Set(['p','h','formula','list','table','note','tip','warning','pitfall','def','rule','theorem','quote','example','image','figure','summary','code','chart','plot','diagram']);
+const BLK_TYPES=new Set(['p','h','formula','list','table','note','tip','warning','pitfall','def','rule','theorem','quote','example','image','figure','summary','code','chart','plot','diagram','mq']);
 /* ---------- v184: بلوک‌های «نمودار» (chart) و «رسم تابع» (plot)؛ فقط داده می‌گیرند، خود برنامه با رنگ تم و ارقام فارسی می‌کشد ---------- */
 const VPAL=['#2563eb','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4'];
 const vNum=v=>typeof v==='number'&&isFinite(v);
@@ -433,6 +433,7 @@ function blk(b,d){
     case'image':case'figure':return figHTML(b);
     case'chart':return chartHTML(b);case'diagram':return diagramHTML(b);
     case'plot':return plotHTML(b);
+    case'mq':return mqHTML(b);
     case'code':return'<pre class="crs-code" dir="ltr">'+E_(b.text)+'</pre>';
     default:return'<div class="crs-bad">بلوک ناشناخته (نوع: '+E_(t)+') — نمایش داده نشد</div>';
   }
@@ -546,6 +547,7 @@ function validatePack(P,existing){
     if(b.type==='formula'){if(!b.tex&&!b.lines)W(where+': بلوک formula خالی است');else mathTry(texFor(b),where)}
     if(b.type==='image'||b.type==='figure'){if(!b.asset)E(where+': بلوک تصویر بدون asset');else{refAssets.add(b.asset);if(!assets.has(b.asset))E(where+': فایل تصویر در بسته نیست: '+b.asset);if(!b.alt)W(where+': تصویر بدون متن جایگزین (alt): '+b.asset)}
       if(b.source&&b.source.sourceId&&!P.sourceIds.has(b.source.sourceId))E(where+': ارجاع منبع نامعتبر: '+b.source.sourceId)}
+    if(b.type==='mq'){const mq=(P.questions||[]).find(x=>x.id===b.qid);if(!mq)E(where+': بلوک mq به سؤالی اشاره می‌کند که در بسته نیست: '+b.qid);else if(mq.type!=='single')W(where+': بلوک mq فقط برای سؤال تک‌گزینه‌ای (single) نمایش داده می‌شود: '+b.qid)}
     if(b.type==='chart'){if(!Array.isArray(b.series))E(where+': بلوک chart بدون series');else if(b.series.length>6)W(where+': chart بیش از ۶ سری؛ بقیه نمایش داده نمی‌شود');else if(/(bar|line)/.test(b.kind||'bar')&&!Array.isArray(b.labels))W(where+': chart بدون labels')}
     if(b.type==='diagram'){const dc=dgCheck(b);if(dc.err)E(where+': '+dc.err);else if(b.nodes.some(n=>n.text.length>40))W(where+': متن گره‌ی diagram بلند است؛ کوتاه کن (≤۴۰ نویسه)')}
     if(b.type==='plot'){const pc=plotCheck(b);if(pc.err)E(where+': '+pc.err);else pc.F.forEach(f=>{let ok=0;for(let i=0;i<=8;i++){try{exprEval(f.expr,{x:pc.x0+(pc.x1-pc.x0)*i/8});ok++}catch(e){}}if(!ok)E(where+': عبارت «'+f.expr+'» در هیچ نقطه‌ی بازه قابل محاسبه نیست')});
@@ -1018,7 +1020,7 @@ const unresolved=()=>CR.cache.errors.filter(e=>!e.resolved).length;
 function empty(){return'<div class="c"><h3>هنوز دوره‌ای وارد نشده است</h3><p class="m">محتوای آموزشی را بیرون از پلنر (مثلاً با ChatGPT) تهیه کن، در قالب بسته‌ی <bdi dir="ltr">.dani-course.zip</bdi> بریز و از «ورود و مدیریت» وارد کن. پس از ورود، همه‌چیز آفلاین کار می‌کند.</p><button class="p" data-a="crs_tab" data-k="manage">رفتن به ورود دوره</button></div>'}
 function vHome(){
   const cs=CR.cache.courses;if(!cs.length)return empty();
-  const att=CR.cache.attempts.filter(a=>a.status==='done'),last=CR.cache.progress.filter(p=>p.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];
+  const att=CR.cache.attempts.filter(a=>a.status==='done'&&a.scope!=='mq'),last=CR.cache.progress.filter(p=>p.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];
   let tq=0,ok=0;att.forEach(a=>Object.values(a.items||{}).forEach(i=>{const e=effOk(i);if(e!=null){tq++;if(e)ok++}}));
   const act=CR.cache.attempts.filter(a=>a.status==='active');
   const st4=[[cs.length,'دوره','Courses'],[CR.cache.progress.filter(p=>p.done).length,'درس کامل','Done'],[tq?Math.round(ok/tq*100)+'٪':'—','دقت','Accuracy'],[CR.cache.errors.filter(e=>!e.resolved).length,'خطای باز','Open errors']];
@@ -1143,6 +1145,7 @@ function vStudy(){
   let h=(window.daniAcd4?window.daniAcd4.crumb(l):'')+'<div class="c crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'"><div class="row np"><button data-a="crs_open" data-c="'+E_(c.id)+'">‹ '+E_(c.title)+'</button><span class="m">'+E_(ch?ch.title:'')+'</span><span class="sp"></span><button class="chip sm" data-a="crs_bm" data-k="lesson" data-r="'+E_(l.id)+'" title="'+TT('نشانک','Bookmark')+'" aria-label="'+TT('نشانک','Bookmark')+'">'+(CR.ix.bookmarks.has('b_lesson_'+l.id)?'★':'☆')+'</button><button class="chip sm'+(CR.tools?' on':'')+'" data-a="crs_tools" title="'+TT('ابزار سازنده','Builder tools')+'" aria-label="'+TT('ابزار سازنده','Builder tools')+'">⚙</button><button data-a="crs_mz" data-d="-1" title="کوچک‌کردن فرمول">A−</button><button data-a="crs_mz" data-d="1" title="بزرگ‌کردن فرمول">A+</button></div>'+
    '<h2 dir="auto" style="margin:8px 0">'+E_(l.title)+'</h2><div>'+stBadge(l)+ctBadge(l)+'</div>';
   if(p.done&&p.doneHash&&p.doneHash!==l.hash)h+='<div class="crs-call crs-warning"><div class="crs-ct">⚠️ این درس پس از تکمیل شما به‌روزرسانی شده است</div><button data-a="crs_ack" data-l="'+E_(l.id)+'">مرور شد</button></div>';
+  h+=preHTML(l)+mqToggle(l);
   if((l.prerequisites&&l.prerequisites.length)||(l.goals&&l.goals.length))h+='<div class="crs-call crs-note"><div class="crs-ct">🎯 پیش‌نیاز و اهداف</div>'+(l.prerequisites&&l.prerequisites.length?'<div>پیش‌نیاز: '+l.prerequisites.map(x=>inl(x)).join('، ')+'</div>':'')+(l.goals&&l.goals.length?'<ul dir="auto">'+l.goals.map(g=>'<li>'+inl(g)+'</li>').join('')+'</ul>':'')+'</div>';
   h+='<div class="crs-body">'+blocks(l.blocks)+'</div>';
   if(l.summary)h+=blk({type:'summary',title:'جمع‌بندی',...(typeof l.summary==='string'?{text:l.summary}:{blocks:l.summary})},0);
@@ -1203,9 +1206,10 @@ function vErrors(){
   const cnt={};l.forEach(e=>{if(e.cause)cnt[e.cause]=(cnt[e.cause]||0)+1});
   const V=[['all','همه‌ی اشتباهات','All mistakes'],['lesson','به‌تفکیک درس','By lesson'],['topic','به‌تفکیک مبحث','By topic'],['self','خودآزمایی','Self-test']];
   let h='<div class="c"><div class="row"><h3 class="sp">'+TT('دفترچه‌ی خطا','Error notebook')+' ('+faN(l.filter(e=>!e.resolved).length)+TT(' باز از ',' open of ')+faN(l.length)+')</h3>'+(l.some(e=>!e.resolved)?'<button class="p" data-a="crs_errprac">'+TT('تمرین مجدد اشتباهات باز','Practise open mistakes')+'</button>':'')+'</div>'+(Object.keys(cnt).length?'<div class="m">علت‌ها: '+Object.entries(cnt).map(([k,v])=>E_(k)+' ×'+faN(v)).join(' · ')+'</div>':'')
-   +'<div class="row" style="margin-top:8px">'+V.map(v=>'<button class="chip '+(CR.ev===v[0]?'on':'')+'" data-a="crs_ev" data-k="'+v[0]+'">'+TT(v[1],v[2])+'</button>').join('')+'</div>'+esBar(l0)
+   +'<div class="row" style="margin-top:8px">'+V.map(v=>'<button class="chip '+(CR.ev===v[0]?'on':'')+'" data-a="crs_ev" data-k="'+v[0]+'">'+TT(v[1],v[2])+'</button>').join('')+'<button class="chip '+(zAC().pxOff?'':'on')+'" data-a="crs_ptog" title="'+TT('مسیر مرور امروز','Review path')+'">🧭</button></div>'+esBar(l0)
    +(CR.ev==='self'?'<div class="row" style="margin-top:8px"><button class="chip '+(CR.edue?'on':'')+'" data-a="crs_edue">🧩 '+TT('فقط سؤال‌های موعدرسیده امروز','Only due today')+' ('+faN(qDueCount())+')</button></div>':'<div class="row" style="margin-top:8px"><input type="search" data-crs-eq value="'+E_(CR.eq||'')+'" placeholder="'+TT('🔍 جست‌وجو در متن سؤال، علت، تله…','🔍 Search question, cause, trap…')+'" style="flex:1;min-width:150px" dir="auto"><button class="chip" data-a="crs_eqgo">'+TT('جست‌وجو','Search')+'</button>'+[['','همه','All'],['open','🔴 باز','🔴 Open'],['again','🔁 دوباره غلط‌شده','🔁 Failed again'],['done','✅ اصلاح‌شده','✅ Fixed'],['sure','مطمئن ولی غلط','Sure but wrong']].map(f=>{const nn=f[0]===''?l.length:l.filter(e=>f[0]==='open'?!e.resolved:f[0]==='done'?e.resolved:f[0]==='again'?(!e.resolved&&(e.rf||e.count>1)):e.conf==='sure').length;return'<button class="chip '+((CR.ef||'')===f[0]?'on':'')+'" data-a="crs_ef" data-k="'+f[0]+'">'+TT(f[1],f[2])+' <b>'+faN(nn)+'</b></button>'}).join('')+'</div>')+'</div>';
   if(CR.ev==='self')return h+errSelf(l);
+  h+=pathHTML(l);
   const eqs=(CR.eq||'').trim().toLowerCase(),efl=CR.ef||'';
   const efOk=e=>{if(efl==='open'&&e.resolved)return false;if(efl==='again'&&(e.resolved||!(e.rf||e.count>1)))return false;if(efl==='done'&&!e.resolved)return false;if(efl==='sure'&&e.conf!=='sure')return false;if(!eqs)return true;const q=CR.ix.questions.get(e.qid);return [e.cause,e.note,e.traps?Object.keys(e.traps).join(' '):'',q?JSON.stringify([q.stem,q.choices,q.answer]):'',q?topicName(q.courseId,(q.topicIds||[])[0]||''):''].join(' ').toLowerCase().includes(eqs)};
   const rows=l.filter(efOk).map(e=>({e,q:CR.ix.questions.get(e.qid)}));
@@ -1265,7 +1269,7 @@ function vReport(){
   if(cl.length>1){if(CR.rpc===undefined){const act=cl.map(c=>({c,n:CR.cache.attempts.filter(a=>a.courseId===c.id).length+CR.cache.progress.filter(x=>x.courseId===c.id&&x.done).length})).sort((a,b)=>b.n-a.n);CR.rpc=(CR.courseId&&cl.some(c=>c.id===CR.courseId)?CR.courseId:act[0].c.id)}
    h+='<div class="mrow np">'+['',...cl.map(c=>c.id)].map(id=>'<button class="chip sm'+(CR.rpc===id?' on':'')+'" data-a="crs_rpc" data-c="'+E_(id)+'" dir="auto">'+(id?'📘 '+E_((CR.ix.courses.get(id)||{}).title||id):TT('همه‌ی درس‌ها','All courses'))+'</button>').join('')+'</div>'}
   cl.filter(c=>cl.length<2||!CR.rpc||CR.rpc===c.id).forEach(c=>{
-    const rs=(CR.rsc||{})[c.id]||{},p=courseProg(c.id),M=mastery(c.id,rs),att=CR.cache.attempts.filter(a=>a.courseId===c.id&&a.status==='done').sort((a,b)=>b.finishedAt-a.finishedAt);
+    const rs=(CR.rsc||{})[c.id]||{},p=courseProg(c.id),M=mastery(c.id,rs),att=CR.cache.attempts.filter(a=>a.courseId===c.id&&a.status==='done'&&a.scope!=='mq').sort((a,b)=>b.finishedAt-a.finishedAt);
     const study=CR.cache.progress.filter(x=>x.courseId===c.id).reduce((s,x)=>s+(x.timeMs||0),0),quiz=att.reduce((s,a)=>s+Object.values(a.items||{}).reduce((t,i)=>t+(i.ms||0),0),0);
     const er=CR.cache.errors.filter(e=>e.courseId===c.id),cs={};er.forEach(e=>{const k=e.cause||'بدون علت';cs[k]=(cs[k]||0)+1});
     h+='<div class="c"><h3 dir="auto">'+E_(c.title)+'</h3>'+bar(p.p)+'<div class="m">'+faN(p.done)+' از '+faN(p.n)+' درس · زمان مطالعه '+faN(Math.round(study/60000))+' دقیقه · زمان پاسخ‌دهی '+faN(Math.round(quiz/60000))+' دقیقه</div>'+
@@ -1316,7 +1320,7 @@ async function startQuiz(o){
   if(!Q.length){msg('err','سؤالی با این شرایط پیدا نشد. دامنه یا سطح دشواری را عوض کنید.');CR.tab='quiz';rerender();return}
   let ids=(o.shuffle===false?Q:shuffle(Q)).map(q=>q.id);if(o.count>0)ids=ids.slice(0,o.count);
   ids=groupPass(ids);
-  const a={id:uid('a_'),courseId:o.courseId,pen:o.pen!=null?o.pen:null,mode:o.mode||'exam',timed:!!o.timed,limitSec:o.timed?Math.max(1,o.minutes||30)*60:0,startedAt:Date.now(),finishedAt:0,status:'active',qids:ids,items:{},used:0,scope:Array.isArray(o.scope)?o.scope.join(','):(o.scope||'all'),neg:!!o.neg,konkur:!!o.konkur,part:o.part||null,retry:!!o.retry};
+  const a={id:uid('a_'),courseId:o.courseId,pen:o.pen!=null?o.pen:null,mode:o.mode||'exam',timed:!!o.timed,limitSec:o.timed?Math.max(1,o.minutes||30)*60:0,startedAt:Date.now(),finishedAt:0,status:'active',qids:ids,items:{},used:0,scope:Array.isArray(o.scope)?o.scope.join(','):(o.scope||'all'),neg:!!o.neg,konkur:!!o.konkur,part:o.part||null,retry:!!o.retry,px:o.px||null};
   await crAssets(o.courseId);
   CR.quiz=a;CR.qi=0;CR.qStart=Date.now();CR.resumedAt=Date.now();CR.tab='quiz';CR.keyId='';CR.msg=null;
   await putUser('attempts',a);armTimer();rerender();
@@ -1365,6 +1369,7 @@ async function submitQuiz(auto){
   const a=CR.quiz;if(!a)return;touchQ();a.used=usedMs();clearInterval(CR.tmr);
   let ok=0,tot=0,pend=0,wrong=0,blank=0;
   a.qids.forEach(id=>{const q=CR.ix.questions.get(id),it=a.items[id]||(a.items[id]={answer:null,ms:0,flag:false});if(!q)return;const g=grade(QR(q,it),it.answer);it.ok=g.ok;it.skipped=!!g.skipped;if(g.auto){tot++;if(g.ok||it.ov==='know')ok++;else if(g.skipped)blank++;else wrong++}else pend++});
+  if(a.px){try{pxDone(a.px)}catch(e){}}
   a.status='done';a.finishedAt=Date.now();a.score={ok,total:tot,pending:pend,wrong,blank,neg:!!a.neg,pen:a.pen!=null?a.pen:null};
   CR.quiz=null;CR.keyId=a.id;
   await putUser('attempts',a);await recordErrors(a);try{await sesRecord(a)}catch(e){}
@@ -1440,7 +1445,7 @@ function vKey(){
   const a=CR.ix.attempts.get(CR.keyId);if(!a){CR.keyId='';return vQuizSetup()}
   const c=CR.ix.courses.get(a.courseId),sc=a.score||{ok:0,total:0,pending:0},ms=a.qids.reduce((s,id)=>s+((a.items[id]||{}).ms||0),0);
   let h='<div class="c"><div class="row"><h3 class="sp">پاسخ‌نامه‌ی تشریحی — '+E_(c?c.title:'')+'</h3><button data-a="crs_qnew">آزمون تازه</button></div><div class="big">'+(sc.total?faN(sc.ok)+' / '+faN(sc.total):'—')+'</div><div class="m" style="text-align:center">'+(sc.total?'درصد پاسخ‌های قابل تصحیح خودکار: '+faN(Math.round(sc.ok/sc.total*100))+'٪':'')+(sc.neg&&sc.total?' · درصد با نمره‌ی منفی (هر غلط '+(sc.pen!=null?faN(+(sc.pen).toFixed(2)):'⅓')+' نمره): '+faN(Math.round((sc.ok-(sc.wrong||0)*(sc.pen!=null?sc.pen:1/3))/sc.total*100))+'٪ · درست '+faN(sc.ok)+' · غلط '+faN(sc.wrong||0)+' · نزده '+faN(sc.blank||0):'')+(sc.pending?' · '+faN(sc.pending)+' سؤال تشریحی نیازمند خودارزیابی':'')+' · مجموع زمان '+faN(Math.round(ms/1000))+' ثانیه</div><div class="row" style="margin-top:8px"><button data-a="crs_errprac">تمرین اشتباهات باز</button><button data-a="crs_tab" data-k="errors">دفترچه‌ی خطا</button></div></div>';
-  h+=sesBanner(a);
+  h+=sesBanner(a)+pathBanner(a);
   h+='<div class="crs-lesson" data-nobi style="--crs-mz:'+CR.mz+'">';
   a.qids.forEach((id,i)=>{let q=CR.ix.questions.get(id);const it=a.items[id]||{};if(!q){h+='<div class="c">سؤال '+E_(id)+' دیگر نصب نیست.</div>';return}
     const ok=effOk(it),er=CR.ix.errors.get('e_'+id);
@@ -1675,6 +1680,48 @@ hh('pbegin',()=>{CR.pOn=CR.quiz.id;CR.qStart=Date.now();rerender();window.scroll
 hh('qmore',()=>{CR.qmore=!CR.qmore;rerender()});
 hh('pskip',()=>{touchQ();const i=nextOpen();if(i<0)return H.crs_qsubmit();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
 hh('pnext',()=>{touchQ();const i=nextOpen();if(i<0)return submitQuiz();CR.qi=i;persistSoon();rerender();window.scrollTo(0,0)});
+/* ===== v271: سه امکان آکادمی — (۱) مسیر مرور امروز از اشتباه‌ها (۲) پیش‌نیاز درس ⛓ (۳) سؤال وسط درس (بلوک mq) ===== */
+const zAP=()=>{const A=zAC();if(!A.px||A.px.d!==todayISO())A.px={d:todayISO(),done:{}};return A.px};
+function pxDone(id){zAP().done[id]=1;zcommit()}
+/* (۱) مسیر: اشتباه‌های باز → حداکثر ۳ درسِ پراشتباه → «مرور درس» + «سؤال‌های همان درس» */
+function pathSteps(l){const open=l.filter(e=>!e.resolved),g=new Map();
+  open.forEach(e=>{const q=CR.ix.questions.get(e.qid),lid=q&&(q.lessonIds||[]).find(i=>CR.ix.lessons.get(i));if(!lid)return;const o=g.get(lid)||{lid,q:[]};if(!o.q.includes(e.qid))o.q.push(e.qid);g.set(lid,o)});
+  const top=[...g.values()].sort((a,b)=>b.q.length-a.q.length).slice(0,3),st=[];
+  top.forEach(o=>{const L=CR.ix.lessons.get(o.lid);st.push({id:'L:'+o.lid,k:'L',lid:o.lid,cid:L.courseId,t:L.title,n:o.q.length,min:5},{id:'Q:'+o.lid,k:'Q',lid:o.lid,cid:L.courseId,t:L.title,qids:o.q.slice(0,8),n:Math.min(8,o.q.length),min:Math.min(8,o.q.length)})});
+  return{st,open:open.length}}
+function pathHTML(l){const A=zAC();CR.pxl=l;if(A.pxOff)return'';const P=pathSteps(l);if(P.open<3||!P.st.length)return'';const dn=zAP().done,mins=P.st.reduce((s,x)=>s+x.min,0),nx=P.st.find(x=>!dn[x.id]);
+  return'<div class="c a5path"><div class="row"><b class="sp">🧭 '+TT('مسیر مرور امروز','Today\'s review path')+'</b><span class="m">'+faN(P.open)+' '+TT('اشتباه','mistakes')+' · ≈'+faN(mins)+' '+TT('دقیقه','min')+'</span></div>'
+   +P.st.map((x,i)=>'<div class="row" style="margin-top:6px;align-items:center"><span class="sp" dir="auto">'+(dn[x.id]?'✅':faN(i+1)+')')+' '+(x.k==='L'?TT('مرور درس','Review lesson')+' «'+E_(x.t)+'» <span class="m">('+faN(x.n)+' '+TT('اشتباه','mistakes')+')</span>':faN(x.n)+' '+TT('سؤال از همین درس','questions from this lesson'))+'</span><button class="chip sm" data-a="crs_pstep" data-s="'+E_(x.id)+'">▶</button></div>').join('')
+   +'<div class="row" style="margin-top:8px">'+(nx?'<button class="p" data-a="crs_pstep" data-s="'+E_(nx.id)+'">▶ '+TT('شروع مسیر','Start path')+'</button>':'<span class="m">🎉 '+TT('مسیر امروز تمام شد','Today\'s path is done')+'</span>')+'</div></div>'}
+function pathGo(id){const P=pathSteps(CR.pxl||CR.cache.errors),x=P.st.find(y=>y.id===id);if(!x)return;try{NAV.push()}catch(e){}
+  if(x.k==='L'){pxDone(id);CR.courseId=x.cid;try{H.crs_open({dataset:{c:x.cid,l:x.lid}})}catch(e){rerender()}return}
+  return startQuiz({courseId:x.cid,scope:'ids:'+x.qids.join(','),diffs:[],count:0,mode:'practice',px:id,shuffle:false})}
+hh('pstep',el=>{pathGo(el.dataset.s)});
+hh('ptog',()=>{const A=zAC();A.pxOff=A.pxOff?0:1;zcommit();rerender()});
+function pathBanner(a){if(!a.px)return'';const P=pathSteps(CR.pxl||CR.cache.errors),nx=P.st.find(x=>!zAP().done[x.id]);
+  return'<div class="c" style="border:2px solid #2563eb"><b>🧭 '+TT('مسیر مرور امروز','Review path')+'</b> '+(nx?'<button class="p" data-a="crs_pstep" data-s="'+E_(nx.id)+'">▶ '+TT('مرحلهٔ بعد','Next step')+'</button>':'<span class="m">🎉 '+TT('تمام شد','Done')+'</span>')+'</div>'}
+/* (۲) پیش‌نیاز: lesson.requires=[lessonId…] — هرگز قفل نمی‌کند؛ فقط وقتی پیش‌نیاز آماده نیست هشدار می‌دهد */
+function lessonAcc(l){const R=latestResults(l.courseId);let n=0,ok=0;questionsOf(l.courseId).filter(q=>(q.lessonIds||[]).includes(l.id)).forEach(q=>{const r=R.get(q.id);if(r){n++;if(r.ok)ok++}});return{n,p:n?Math.round(ok/n*100):0}}
+function preState(l){const A=zAC();if(!Array.isArray(l.requires)||!l.requires.length||(A.pre&&A.pre[l.id]))return[];
+  return l.requires.map(i=>CR.ix.lessons.get(i)).filter(Boolean).map(r=>{const p=CR.ix.progress.get(r.id),a=lessonAcc(r);let why='';if(a.n>=3&&a.p<60)why=TT('تسلط ','Mastery ')+faN(a.p)+'٪';else if(!(p&&p.done)&&a.n<3)why=TT('هنوز تمام نشده','not finished yet');return why?{r,why}:null}).filter(Boolean)}
+function preHTML(l){const w=preState(l);if(!w.length)return'';
+  return'<div class="crs-call crs-warning a5pre"><div class="crs-ct">⛓ '+TT('پیش‌نیاز','Prerequisite')+'</div>'+w.map(x=>'<div class="row" style="align-items:center"><span class="sp" dir="auto">«'+E_(x.r.title)+'» — '+x.why+'</span><button class="chip sm" data-a="crs_prego" data-c="'+E_(x.r.courseId)+'" data-l="'+E_(x.r.id)+'">'+TT('اول آن را مرور کن','Review it first')+'</button></div>').join('')+'<div class="row" style="margin-top:6px"><button class="chip sm" data-a="crs_prebye" data-l="'+E_(l.id)+'">'+TT('بی‌خیال','Dismiss')+'</button></div></div>'}
+hh('prego',el=>{try{NAV.push()}catch(e){}H.crs_open({dataset:{c:el.dataset.c,l:el.dataset.l}})});
+hh('prebye',el=>{const A=zAC();A.pre=A.pre||{};A.pre[el.dataset.l]=1;zcommit();rerender()});
+/* (۳) سؤال وسط درس: بلوک {type:'mq',qid} — تک‌گزینه‌ای، بدون لو رفتن پاسخ تا انتخاب؛ نتیجه به تسلط/دفترچهٔ خطا می‌رود و در تاریخچهٔ آزمون‌ها نمی‌آید */
+function mqHTML(b){if(zAC().mqOff)return'';const q=CR.ix.questions.get(b.qid);if(!q||q.type!=='single'||typeof q.stem!=='string'||!Array.isArray(q.choices))return'';
+  return'<div class="crs-call crs-note crs-mq" data-q="'+E_(q.id)+'"><div class="crs-ct">📝 '+TT('یک سؤال کوتاه','Quick check')+'</div><div dir="auto">'+inl(q.stem)+'</div>'
+   +q.choices.map(c=>'<button class="crs-mqo" style="display:block;width:100%;text-align:start;margin-top:6px" data-a="crs_mqa" data-q="'+E_(q.id)+'" data-o="'+E_(c.id)+'" dir="auto">'+inl(String(c.text))+'</button>').join('')
+   +'<div class="row" style="margin-top:6px"><button class="chip sm crs-mqs" data-a="crs_mqs">'+TT('ردش کن','Skip')+'</button></div></div>'}
+function mqToggle(l){const has=(function f(a){return Array.isArray(a)&&a.some(b=>b&&(b.type==='mq'||(b.blocks&&f(b.blocks))))})(l.blocks);if(!has)return'';const off=!!zAC().mqOff;
+  return'<div class="m" style="margin:4px 0">📝 '+TT('سؤال‌های وسط درس: ','Quick checks: ')+'<button class="chip sm" data-a="crs_mqt">'+(off?TT('خاموش — روشن کن','Off — turn on'):TT('روشن — خاموش کن','On — turn off'))+'</button></div>'}
+hh('mqt',()=>{const A=zAC();A.mqOff=A.mqOff?0:1;zcommit();rerender()});
+hh('mqs',el=>{const b=el.closest&&el.closest('.crs-mq');if(b)b.remove()});
+async function mqRecord(q,o,ok){const a={id:uid('a_'),courseId:q.courseId,pen:null,mode:'practice',timed:false,limitSec:0,startedAt:Date.now(),finishedAt:Date.now(),status:'done',qids:[q.id],items:{[q.id]:{answer:o,ms:0,flag:false,ok}},used:0,scope:'mq',neg:false,konkur:false,part:null,retry:false,score:{ok:ok?1:0,total:1,pending:0,wrong:ok?0:1,blank:0,neg:false,pen:null}};await putUser('attempts',a);await recordErrors(a)}
+hh('mqa',el=>{const q=CR.ix.questions.get(el.dataset.q),box=el.closest&&el.closest('.crs-mq');if(!q||!box||box.dataset.d)return;box.dataset.d='1';const ok=String(el.dataset.o)===String(q.answer.choice);
+  box.querySelectorAll('.crs-mqo').forEach(x=>{x.disabled=true;if(String(x.dataset.o)===String(q.answer.choice)){x.style.background='#dcfce7';x.style.borderColor='#16a34a'}else if(x===el){x.style.background='#fee2e2';x.style.borderColor='#dc2626'}});
+  const sk=box.querySelector('.crs-mqs');if(sk)sk.remove();const f=document.createElement('div');f.className='m';f.style.marginTop='6px';f.innerHTML=(ok?'✅ '+TT('درست','Correct'):'❌ '+TT('نه؛ پاسخ درست مشخص شد','Not quite; the right answer is marked'))+(typeof q.solution==='string'&&q.solution?'<br>'+inl(q.solution):'');box.appendChild(f);
+  mqRecord(q,el.dataset.o,ok).catch(()=>{})});
 /* v269: دورهٔ زبانِ تازه که لغت دارد → یک پرسش کوچک و اختیاری «لغات این دوره در مرور روزانه بیایند؟» (پیش‌فرض نه؛ هر وقت خواستی با 🔔 همان دوره برداشته می‌شود) */
 function dlyAsk(P,pl){const C=P&&P.course;if(!C||C.kind!=='language'||!pl||pl.mode!=='new')return;
   if(!(P.flashcards||[]).some(f=>f&&f.kd!=='k'))return;const R2=window.daniReview2;if(!R2||R2.isDly(C.id))return;
