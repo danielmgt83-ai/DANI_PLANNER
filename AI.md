@@ -852,3 +852,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v271 (2026.11.235)
 - Review path: `pathSteps(errList)` (top-3 lessons by open errors → steps L:<lid> review, Q:<lid> up to 8 error questions), state `zAC().px={d,done}` (daily reset), `zAC().pxOff`; quiz carries `px`, submitQuiz → `pxDone`. Prerequisite: `lesson.requires` (lesson ids; separate from the old free-text `prerequisites`), dismissed per lesson in `zAC().pre`. Mini check block `mq`: attempts with `scope:'mq'` are excluded from history lists (hero last-attempt, course results) but count in mastery/errors; `zAC().mqOff` global off. See AI-PACK-ADDENDUM-v271.md.
+
+## v272 (2026.11.236)
+- New lesson/solution blocks (courses.js, BLK_TYPES): `steps{title?,items:[str|{text,tex}]}` (1st visible, `crs_stp`/`crs_stpall` reveal), `compare{title,cols[2-4],rows[{label,cells[]}],when[]}`, `decide{title,start?,branches[{if,then,eg?}],else?}`. `plot` gained `params:[{name a-w,y,z,min,max,step,value,label}]` → `plotFig(b,PV)` + slider wrapper `.crs-plp` (global `input` listener redraws only `.plp-fig`). Lesson page: `cardsBox(l)` suggests concept cards (def/rule/theorem/pitfall with text 8–320 chars) → `crs_mkc` creates kd:'k' cards (dedupe by q per lid). Pack docs: DANI-ONE 2.4.
