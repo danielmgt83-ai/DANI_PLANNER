@@ -846,3 +846,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v269 (2026.11.233)
 - cards2.js: leech warning (lap>=4) gets a `c2_star` button. acd4.js: `weakTopics(c)` (memo by attempts/questions) + `weakLine(c)` in course hero: topics with n>=3 && p<60 (top 3); button `crs_weakprac` → courses.js `hh('weakprac')` → startQuiz scope ['topic:id',…] practice 20. courses.js `dlyAsk(P,pl)` after commit of a NEW language course with word cards: bar #crs-dly Yes/No (default No) → `H.rv_dly({dataset:{k:courseId}})`; acd4 cfg line shows course-level 🔔 chip for language courses (toggle any time). review2 rv_dly toast differs for course-level.
+
+## v270 (2026.11.234)
+- courses.js: `lessonCmp(cid)` (chapter.order → lesson.order → id numeric) now used by `lessonsOf`; packs where every stage restarts at order 1 used to tie and fall to id-alphabetical. `contNext(cid)` → {k:'ses'|'les'|'done'}: session courses use sesNextPart (first unfinished part), others first not-done lesson in lessonCmp order. `H.crs_cont` = sesAdvance. acd4.js: nextLes()/hero button/rowCourse use API().contNext (hero shows session+part or lesson+stage name).
