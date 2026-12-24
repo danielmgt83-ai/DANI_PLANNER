@@ -1686,5 +1686,22 @@ await test('v269: نوار پرسش مرور روزانه فقط برای دور
  return o});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
+await test('v270 «ادامه»: ترتیب مرحله/درس (شمارهٔ تکراری)، با تمام‌شدن درس نوبتِ بعدی، جلسه‌ها',async pg=>{const r=await pg.evaluate(async()=>{const o={},D=daniCourses,w=ms=>new Promise(x=>setTimeout(x,ms));
+ const mkL=(id,ch,ord,t)=>({id,chapterId:ch,order:ord,title:t,blocks:[{type:'p',text:'x'}],status:'approved',role:'core'});
+ const P={manifest:{format:'dani-course',templateVersion:D.version.template,contentVersion:'1.0'},course:{id:'cnt',title:'ادامه',language:'fa',kind:'language',unit:'مرحله',chapters:[{id:'s0',title:'مرحله ۰',order:1},{id:'s1',title:'مرحله ۱',order:2},{id:'s2',title:'مرحله ۲',order:3}],topics:[]},
+  lessons:[mkL('aa-late','s2',1,'درس مرحله ۲'),mkL('mm-mid','s1',1,'درس مرحله ۱'),mkL('zz-first','s0',1,'درس مرحله ۰'),mkL('zz-first2','s0',2,'درس دوم مرحله ۰')],questions:[],flashcards:[],sources:[],sourceIds:new Set(),assets:new Map(),names:[],fileErrors:[]};
+ D.validatePack(P,null);D.normalizePack(P);await D.commitPack(P,D.planPack(P));
+ let n=D.api.contNext('cnt');o.first=n&&n.k==='les'&&n.lesson.id==='zz-first'&&n.chapter==='مرحله ۰';
+ const mark=async id=>{const l=D.state.ix.lessons.get(id);const p={id,courseId:'cnt',done:true,checks:{},timeMs:0,lastAt:Date.now()};D.state.ix.progress.set(id,p);D.state.cache.progress.push(p)};
+ await mark('zz-first');n=D.api.contNext('cnt');o.second=n.lesson.id==='zz-first2';
+ await mark('zz-first2');n=D.api.contNext('cnt');o.third=n.lesson.id==='mm-mid';
+ await mark('mm-mid');await mark('aa-late');n=D.api.contNext('cnt');o.done=n.k==='done';
+ const c=D.state.ix.courses.get('cnt');c.sessions=[{id:'ss1',type:'lesson',title:'جلسه ۱',order:1,parts:[{kind:'learn',lessonIds:['mm-mid'],minutes:5},{kind:'test',lessonIds:['mm-mid'],minutes:5,count:3}]}];
+ D.state.ix.progress.delete('mm-mid');D.state.cache.progress=D.state.cache.progress.filter(p=>p.id!=='mm-mid');
+ n=D.api.contNext('cnt');o.ses=n.k==='ses'&&n.sid==='ss1'&&n.i===0&&n.pos==='1/2';
+ db.set.acf=0;page='acd';zMS.acd.tab='courses';D.state.tab='courses';D.state.courseId='cnt';D.state.lessonId='';render();await w(250);
+ const b=document.querySelector('.a4go');o.btn=!!b&&b.dataset.a==='crs_cont'&&/جلسه ۱/.test(b.textContent);return o});
+ if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
+
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
