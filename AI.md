@@ -871,3 +871,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 - tiles.js: کلاس `tzon` روی #pg وقتی کاشی‌ها فعال‌اند (CSS فشرده‌سازی فقط زیر آن). `tz_dis` + `db.set.tzd={d:today,k:{ov,gb}}` برای پنهان‌کردن روزانه (کارت‌ها با ckey شناخته می‌شوند). `.tznote` = کارت یادداشت امروز. DEF.day: al, wk, su.
 - dlcard.js foot(): اگر خط جبران (daniPaceForDl) داخل fcVerdict آمده بود دوباره اضافه نمی‌شود.
 
+## v276 (2026.11.240)
+- tiles.js: شکل کاشی `cfg.sty` ('b' آیکونی ۴ستونه `.tzsb` | 'c' کارت زنده ۲ستونه `.tzsc`). ویرایشگر = برگه‌ی `#tzsh` (`.tzsbd` بدنه — نام را با `.tzsb` شکل B قاطی نکن). `ST.ed` = کاشی در حال ویرایش. کلاس‌های فشرده‌ساز: `tzlesson,tzplan,tzdl,tznote` (فقط زیر `#pg.tzon`).
+
