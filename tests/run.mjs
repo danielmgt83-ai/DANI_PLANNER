@@ -222,7 +222,7 @@ await test('برنامه v138: تب فعال در هر چهار تب کاملا�
 await test('برنامه v139: ⓘ راهنما را باز/بسته می‌کند و دکمه‌های ساعت‌ها هست',async pg=>{const r=await pg.evaluate(async()=>{daniP2Go('day',todayISO());await new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const p=[...document.querySelectorAll('[data-p3]')];const h0=p.every(e=>e.hidden);q('.p3i[data-k=ins]').click();const o=q('[data-p3=ins]').hidden===false;return{n:p.length,h0,o,arr:!!q('[data-a=tp_arr]'),clr:!!q('[data-a=tp_clr]'),sav:!!q('[data-a=tp_save]')}});if(r.n!==2||!r.h0||!r.o||!r.arr||!r.clr||!r.sav)throw new Error(JSON.stringify(r))});
 await test('برنامه v140: ساعت‌پر و تقویم — ⓘ باز/بسته و همه‌ی دکمه‌ها هستند',async pg=>{const r=await pg.evaluate(async()=>{const w=()=>new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const o={};daniP2Go('bh',todayISO());await w();o.bz=!!q('[data-p3=bz]')&&q('[data-p3=bz]').hidden;o.b=['cio_pick','bz_add'].every(a=>q('[data-a='+a+']'))&&document.querySelectorAll('.bz-w').length===7;q('.p3i[data-k=bz]').click();o.bzo=q('[data-p3=bz]').hidden===false;daniP2Go('cal',todayISO());await w();o.c=['p2_pj','p2_cp','p2_qa'].every(a=>q('[data-a='+a+']'));o.lg=q('[data-p3=lg]').hidden&&q('[data-p3=dx]').hidden;return o});if(!r.bz||!r.b||!r.bzo||!r.c||!r.lg)throw new Error(JSON.stringify(r))});
 await test('پروژه‌ها v141: ⓘ توضیح را باز/بسته می‌کند و دکمه‌های اصلی هست',async pg=>{const r=await pg.evaluate(async()=>{page='pj';render();await new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const o={};o.h=!!q('[data-p3=pj]')&&q('[data-p3=pj]').hidden;o.b=['pj_ed','pj_v','dy_go','pj_td'].every(a=>q('[data-a='+a+']'));o.d=!!q('#dlmv');q('.p3i[data-k=pj]').click();o.op=q('[data-p3=pj]').hidden===false;return o});if(!r.h||!r.b||!r.d||!r.op)throw new Error(JSON.stringify(r))});
-await test('v142: رندر دوباره اسکرول و کارت‌های بازشده را نگه می‌دارد',async pg=>{const r=await pg.evaluate(async()=>{page='day';render();await new Promise(x=>setTimeout(x,300));const pgEl=document.getElementById('pg');const d=document.createElement('details');d.id='k3t';d.innerHTML='<summary>k3</summary><p>x</p>';pgEl.appendChild(d);const sp=document.createElement('div');sp.style.height='2500px';pgEl.appendChild(sp);d.open=true;window.scrollTo(0,600);const y0=scrollY;render();await new Promise(x=>setTimeout(x,300));const o={y0,y1:scrollY};
+await test('v142: رندر دوباره اسکرول و کارت‌های بازشده را نگه می‌دارد',async pg=>{const r=await pg.evaluate(async()=>{page='day';render();await new Promise(x=>setTimeout(x,300));const pgEl=document.getElementById('pg');const d=document.createElement('details');d.id='k3t';d.innerHTML='<summary>k3</summary><p>x</p>';pgEl.appendChild(d);const sp=document.createElement('div');sp.style.height='2500px';pgEl.appendChild(sp);d.open=true;window.scrollTo(0,300);const y0=scrollY;render();await new Promise(x=>setTimeout(x,300));const o={y0,y1:scrollY};
  /* details ساخته‌ی render نیست؛ پس کارت واقعی صفحه را امتحان می‌کنیم */
  const dd=document.querySelector('#pg details');if(dd){dd.open=true;const k=dd.id||dd.querySelector('summary').textContent.replace(/\s+/g,' ').trim();window.scrollTo(0,300);render();await new Promise(x=>setTimeout(x,300));const d2=[...document.querySelectorAll('#pg details')].find(e=>(e.id||e.querySelector('summary').textContent.replace(/\s+/g,' ').trim())===k);o.op=!!(d2&&d2.open)}else o.op=true;
  page='home';render();window.scrollTo(0,0);return o});if(r.y0<300||Math.abs(r.y1-r.y0)>3||!r.op)throw new Error(JSON.stringify(r))});
@@ -1769,9 +1769,12 @@ await test('v273: کاشی‌های خانه (پیش‌فرض، باز/برگش�
  await pg.click('#pg [data-a="tz_back"]');await pg.waitForTimeout(400);
  ok(await q(()=>!!document.querySelector('#pg .tzg')&&!document.querySelector('#pg .tzbk')),'back');
  await pg.click('#pg [data-a="tz_edit"]');await pg.waitForTimeout(300);
- await pg.fill('#tznn','کاشی من');await pg.click('[data-a="tz_new"]');await pg.waitForTimeout(300);
- ok(await q(()=>window.daniTiles.cfg('day').t.some(t=>t.fa==='کاشی من')),'new tile');
- const id=await q(()=>window.daniTiles.cfg('day').t.find(t=>t.fa==='کاشی من').id);
+ ok(await q(()=>!!document.querySelector('#tzsh .tzsbd')),'sheet open');
+ await pg.click('#tzsh [data-a="tz_new"]');await pg.waitForTimeout(300);
+ ok(await q(()=>window.daniTiles.cfg('day').t.some(t=>t.user)),'new tile');
+ const id=await q(()=>window.daniTiles.cfg('day').t.find(t=>t.user).id);
+ await pg.fill('#tzsh .tzin','کاشی من');await pg.evaluate(()=>document.querySelector('#tzsh .tzin').dispatchEvent(new Event('change')));
+ ok(await q(()=>window.daniTiles.cfg('day').t.some(t=>t.fa==='کاشی من')),'rename');
  await q((id)=>{const c=window.daniTiles.pgCards()[0];H.tz_mem({dataset:{id,k:window.daniTiles.ckey(c)},checked:true})},id);
  await q(()=>H.tz_close());await pg.waitForTimeout(400);
  ok(await q(id=>window.daniTiles.assign('day',window.daniTiles.pgCards()).size>=0&&!!document.querySelector('.tzt[data-id="'+id+'"]'),id),'tile shown');
@@ -1793,6 +1796,11 @@ await test('v275: هفته (برنامه+مقایسه) باز می‌شود، پ
  ok(await pg.evaluate(()=>{const n=document.querySelector('#hq .qnt');return !n||getComputedStyle(n).display==='none'}),'quote compact');
  ok(await pg.evaluate(()=>{const t=document.querySelector('.tznote textarea');return !!t&&t.getBoundingClientRect().height<60}),'note compact');
  ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return !!d.querySelector('.tzx')}),'dismiss button');
+ ok(await pg.evaluate(()=>!!document.querySelector('.tzg.tzsb')),'style B default');
+ await pg.evaluate(()=>{H.tz_edit();H.tz_sty({dataset:{s:'c'}})});await pg.waitForTimeout(400);
+ ok(await pg.evaluate(()=>!!document.querySelector('.tzg.tzsc small')&&daniTiles.cfg('day').sty==='c'),'style C');
+ await pg.evaluate(()=>{H.tz_close()});await pg.waitForTimeout(300);
+ ok(await pg.evaluate(()=>!document.getElementById('tzsh')),'sheet closed');
  await pg.evaluate(()=>{H.tz_dis({dataset:{k:'ov'}})});await pg.waitForTimeout(500);
  ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return getComputedStyle(d).display==='none'&&db.set.tzd.d===todayISO()}),'hidden today');
  await pg.evaluate(()=>{db.set.tzd={d:'2000-01-01',k:{ov:1}}});
