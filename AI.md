@@ -867,3 +867,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 - tiles.js: DEF.day فقط `al` (Activity Log) و `su` (Set-up)؛ کاشی بدون کارت نمایش داده نمی‌شود (جز اقدام/کاشی کاربر)؛ دکمه‌ی qa_open و ردیف `.tldoor` با `tzh` پنهان (منو دارد). کلاس‌ها `tz*` (نه tl*: tools.js از `.tlbk/.tltile` استفاده می‌کند). برچسب کاشی `<h4>` + `window.daniT` تا حالت دوزبانه کار کند.
 - core.js save(): در خطای quota ← حذف `_tmp`/`_snapshot` و نوشتن مستقیم + هشدار یک‌بار.
 
+## v275 (2026.11.239)
+- tiles.js: کلاس `tzon` روی #pg وقتی کاشی‌ها فعال‌اند (CSS فشرده‌سازی فقط زیر آن). `tz_dis` + `db.set.tzd={d:today,k:{ov,gb}}` برای پنهان‌کردن روزانه (کارت‌ها با ckey شناخته می‌شوند). `.tznote` = کارت یادداشت امروز. DEF.day: al, wk, su.
+- dlcard.js foot(): اگر خط جبران (daniPaceForDl) داخل fcVerdict آمده بود دوباره اضافه نمی‌شود.
+
