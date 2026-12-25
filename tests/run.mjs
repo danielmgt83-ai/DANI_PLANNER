@@ -15,7 +15,7 @@ async function fresh(extra){const ctx=await browser.newContext({viewport:{width:
  await pg.goto(URL);await pg.waitForFunction(()=>typeof render==='function'&&typeof db==='object',null,{timeout:15000});await pg.waitForTimeout(800);
  await pg.evaluate(()=>{db.set.gd=Object.assign(db.set.gd||{},{fin:1});const g=document.getElementById('gd2');if(g)g.remove()});
  return {pg,errs,ctx}}
-async function test(name,fn){if(process.env.ONLY&&!name.includes(process.env.ONLY))return;let o;try{o=await fresh();await fn(o.pg);if(o.errs.length)throw new Error(o.errs.slice(0,3).join(' | '));results.push(['✅',name])}catch(e){fails++;results.push(['❌',name+' — '+e.message.slice(0,300)])}finally{if(o)await o.ctx.close()}}
+async function test(name,fn){if(process.env.ONLY&&!name.includes(process.env.ONLY))return;let o;try{o=await fresh();await fn(o.pg);if(o.errs.length)throw new Error(o.errs.slice(0,3).join(' | '));results.push(['✅',name])}catch(e){fails++;results.push(['❌',name+' — '+e.message.slice(0,process.env.ONLY?1200:300)])}finally{if(o)await o.ctx.close()}}
 const ok=(c,m)=>{if(!c)throw new Error(m)};
 
 await test('بارگذاری و بدون خطای کنسول',async pg=>{ok(await pg.evaluate(()=>typeof db.entries==='object'),'db')});
@@ -1753,5 +1753,40 @@ await test('v272: steps / compare / decide / plot با لغزنده / کارت �
  return o});
  if(!Object.values(r).every(Boolean))throw new Error(JSON.stringify(r))});
 
+await test('v273: کاشی‌های خانه (پیش‌فرض، باز/برگشت، ویرایش، حذف امن، خاموش)',async pg=>{
+ pg.on('dialog',d=>d.accept());
+ await pg.evaluate(()=>{page='day';render()});await pg.waitForTimeout(700);
+ const q=(s,a)=>pg.evaluate(s,a);
+ ok(await q(()=>!!document.querySelector('#pg .tzg .tzt')),'grid');
+ ok(await q(()=>[...document.querySelectorAll('#pg .tzt')].length>=6),'tiles count');
+ const hid=await q(()=>{const c=window.daniTiles.pgCards();const m=window.daniTiles.assign('day',c);return[...m].every(([c])=>getComputedStyle(c).display==='none')&&m.size});
+ ok(hid>0,'member cards hidden '+hid);
+ ok(await q(()=>[...document.querySelectorAll('#pg .c')].some(c=>/Timeline|تایم/i.test(c.textContent)&&getComputedStyle(c).display!=='none')),'timeline stays');
+ ok(await q(()=>{const b=document.querySelector('#pg [data-a="qa_open"]');return !b||getComputedStyle(b).display==='none'}),'chip hidden');
+ await pg.click('#pg .tzt[data-id="td"]');await pg.waitForTimeout(400);
+ ok(await q(()=>!!document.querySelector('#pg .tzbk')&&!document.querySelector('#pg .tzg')),'open mode');
+ await pg.click('#pg [data-a="tz_back"]');await pg.waitForTimeout(400);
+ ok(await q(()=>!!document.querySelector('#pg .tzg')&&!document.querySelector('#pg .tzbk')),'back');
+ await pg.click('#pg .tzt[data-id="qa"]');await pg.waitForTimeout(400);
+ ok(await q(()=>!!document.getElementById('qa-ovl')),'qa overlay');
+ await q(()=>{const o=document.getElementById('qa-ovl');o&&o.remove()});
+ await pg.click('#pg [data-a="tz_edit"]');await pg.waitForTimeout(300);
+ await pg.fill('#tznn','کاشی من');await pg.click('[data-a="tz_new"]');await pg.waitForTimeout(300);
+ ok(await q(()=>window.daniTiles.cfg('day').t.some(t=>t.fa==='کاشی من')),'new tile');
+ const id=await q(()=>window.daniTiles.cfg('day').t.find(t=>t.fa==='کاشی من').id);
+ await q((id)=>{const c=window.daniTiles.pgCards()[0];H.tz_mem({dataset:{id,k:window.daniTiles.ckey(c)},checked:true})},id);
+ await q(()=>H.tz_close());await pg.waitForTimeout(400);
+ ok(await q(id=>window.daniTiles.assign('day',window.daniTiles.pgCards()).size>=0&&!!document.querySelector('.tzt[data-id="'+id+'"]'),id),'tile shown');
+ await q((id)=>{H.tz_del({dataset:{id}});H.tz_close()},id);await pg.waitForTimeout(400);
+ ok(await q(id=>!document.querySelector('.tzt[data-id="'+id+'"]'),id),'deleted');
+ ok(await q(()=>window.daniTiles.pgCards().length>0),'cards still exist');
+ await q(()=>H.tz_close());
+ await q(()=>H.tz_del({dataset:{id:'qa'}}));await q(()=>H.tz_close());await pg.waitForTimeout(400);
+ ok(await q(()=>{const b=document.querySelector('#pg [data-a="qa_open"]');return !b||getComputedStyle(b).display!=='none'}),'original chip back');
+ await q(()=>H.tz_reset());await pg.waitForTimeout(400);
+ ok(await q(()=>!!document.querySelector('.tzt[data-id="qa"]')),'reset');
+ await q(()=>H.tz_off());await pg.waitForTimeout(400);
+ ok(await q(()=>!document.querySelector('#pg .tzg')&&!!document.querySelector('#pg .tzoff')),'off');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
