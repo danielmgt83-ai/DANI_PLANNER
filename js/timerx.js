@@ -59,12 +59,25 @@ function tick(){const i=info();
  bar()}
 setInterval(tick,500);
 /* ---------- نوار کوچک ---------- */
+/* v277: نوار تایمر را می‌شود با کشیدن هر جای صفحه گذاشت (جای آخر در localStorage می‌ماند). لمس ساده مثل قبل «تمرکز» را باز می‌کند. */
+const PK='dani_txpos',ldPos=()=>{try{return JSON.parse(localStorage.getItem(PK))}catch(e){return null}};
+function posBar(b){const p=ldPos();
+ if(p&&typeof p.x==='number'){const w=b.offsetWidth||160,h=b.offsetHeight||40,x=Math.min(Math.max(4,p.x),innerWidth-w-4),y=Math.min(Math.max(4,p.y),innerHeight-h-4);b.style.left=x+'px';b.style.top=y+'px';b.style.bottom='auto';b.style.transform='none'}
+ else{b.style.left='';b.style.top='';b.style.transform='';b.style.bottom=document.getElementById('dkbar')?'74px':'12px'}
+ if(b._dr)return;b._dr=1;let d=null;
+ b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect();d={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top,m:0}});
+ b.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)+Math.abs(dy)>9){d.m=1;try{b.setPointerCapture(e.pointerId)}catch(x){}}
+  if(d.m){const w=b.offsetWidth,h=b.offsetHeight,x=Math.min(Math.max(4,d.ox+dx),innerWidth-w-4),y=Math.min(Math.max(4,d.oy+dy),innerHeight-h-4);b.style.left=x+'px';b.style.top=y+'px';b.style.bottom='auto';b.style.transform='none'}});
+ const end=()=>{if(d&&d.m){b._mv=Date.now();try{localStorage.setItem(PK,JSON.stringify({x:b.offsetLeft,y:b.offsetTop}))}catch(x){}}d=null};
+ b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
+document.addEventListener('click',e=>{const b=document.getElementById('txbar');if(b&&b._mv&&Date.now()-b._mv<400&&e.target.closest&&e.target.closest('#txbar')){e.stopImmediatePropagation();e.preventDefault()}},true);
+H.tx_home=()=>{try{localStorage.removeItem(PK)}catch(e){}bar()};
 function bar(){let b=document.getElementById('txbar');const i=info();
  if(!i||open){if(b)b.remove();return}
  const t=db.timer||{},nm=on()?aN(t.actId):'';
  const h='<button class="txbo" data-a="tx_open"><span id="txbd" class="txbt">'+i.txt+'</span><small>'+esc(nm||i.lbl)+(nm&&t.state==='paused'?' · '+T('مکث','paused'):'')+'</small></button>'+(on()&&t.state==='running'?'<button class="txbp" data-a="tx_pause" aria-label="pause">❚❚</button>':on()&&t.state==='paused'?'<button class="txbp" data-a="tx_res" aria-label="resume">▶</button>':'');
  if(!b){b=document.createElement('div');b.id='txbar';b.setAttribute('data-nobi','');document.body.appendChild(b)}
- b.style.bottom=document.getElementById('dkbar')?'74px':'12px';
+ posBar(b);
  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}else{const d=document.getElementById('txbd');if(d)d.textContent=i.txt}}
 /* ---------- رویدادها ---------- */
 H.tx_open=()=>{if(!active())return;open=true;draw();bar()};
