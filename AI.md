@@ -863,3 +863,7 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 - داده `db.set.tl={off,pg:{[page]:{t:[{id,ic,fa,en,m,act?,go?,sf,se}],x:[hidden],a:{ckey:tileId}}}}` فقط با اولین ویرایش ساخته می‌شود. با `db.set.h2.on` کنار می‌کشد.
 - هندلرها `tz_*` (نه `tl_*`: tools.js دارد `H.tl_mv`). MutationObserver روی فرزندان `#pg` (بدون subtree) برای کارت‌های دیرهنگام.
 
+## v274 (2026.11.238)
+- tiles.js: DEF.day فقط `al` (Activity Log) و `su` (Set-up)؛ کاشی بدون کارت نمایش داده نمی‌شود (جز اقدام/کاشی کاربر)؛ دکمه‌ی qa_open و ردیف `.tldoor` با `tzh` پنهان (منو دارد). کلاس‌ها `tz*` (نه tl*: tools.js از `.tlbk/.tltile` استفاده می‌کند). برچسب کاشی `<h4>` + `window.daniT` تا حالت دوزبانه کار کند.
+- core.js save(): در خطای quota ← حذف `_tmp`/`_snapshot` و نوشتن مستقیم + هشدار یک‌بار.
+
