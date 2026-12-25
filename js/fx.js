@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.236';
+const VER='2026.11.237';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🧩','خانه خلوت‌تر شد: کارت‌های هم‌کار پشت «کاشی» جمع می‌شوند (امروز = برنامه + ثبت فعالیت، هفته، یادداشت، نتیجه…) و با لمس کاشی همان گروه تمام‌صفحه باز می‌شود. تایم‌لاین، اندیشه و کارت‌های هر تم جلوی چشم می‌مانند.','Home is shorter: related cards sit behind tiles (Today = plan + activity log, Week, Notes, Result…); tap a tile to open that group full-screen. Timeline, the thought and each theme\'s own cards stay in front.'],
+ ['✎','کاشی‌ها را خودت می‌سازی: «ویرایش کاشی‌ها» ← نام، ترتیب، پنهان/حذف و اینکه چه کارت‌هایی داخل هر کاشی باشد. حذف کاشی هیچ کارتی را پاک نمی‌کند؛ «بازگردانی پیش‌فرض» و «خاموش‌کردن» هم هست.','Build your own tiles: “Edit tiles” → name, order, hide/delete and which cards go inside. Deleting a tile never deletes a card; Reset and Turn-off exist too.'],
  ['🪜','درس و پاسخ تشریحی می‌توانند «حل مرحله‌به‌مرحله» داشته باشند (قدم به قدم باز می‌شود)، و بلوک‌های «مقایسه» و «تصمیم‌گیری» هم اضافه شد.','Lessons and solutions can now show step-by-step solving (revealed one step at a time), plus new «Compare» and «Decide» blocks.'],
  ['🎚','نمودار تابع می‌تواند لغزنده داشته باشد؛ با کشیدن آن نمودار همان لحظه عوض می‌شود.','Function plots can have sliders; drag to see the graph change live.'],
  ['🃏','هر درس: «کارت از این درس» — تعریف‌ها و قاعده‌ها را انتخاب کن تا کارت «نکته» ساخته شود.','Each lesson: «Cards from this lesson» — pick definitions and rules to create concept cards.'],

@@ -6,11 +6,11 @@ if(typeof render!=='function'||!window.history||!history.pushState)return;
 const ST=[];let last='',RS=false,ign=0,modalOn=false;
 const g=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
 function snap(){const CRs=g(()=>window.daniCourses&&window.daniCourses.state,null),ac=g(()=>window.daniAcd3&&window.daniAcd3.AH,null),p2=g(()=>window.daniP2St&&window.daniP2St.get(),null);
- return{page:g(()=>page,'home'),stt:g(()=>stt,undefined),ssub:window.daniSetSub,vd:g(()=>vd,undefined),p2,tls:g(()=>db.set.tls&&db.set.tls.tab,undefined),
+ return{page:g(()=>page,'home'),stt:g(()=>stt,undefined),ssub:window.daniSetSub,vd:g(()=>vd,undefined),p2,tl:g(()=>window.daniTL&&window.daniTL.open,null),tls:g(()=>db.set.tls&&db.set.tls.tab,undefined),
   zt:g(()=>zMS.acd.tab,undefined),ah:ac?!!ac.home:undefined,cr:CRs?{c:CRs.courseId||'',l:CRs.lessonId||'',t:(CRs.quiz||CRs.tab==='quiz')?'quiz':(CRs.tab||''),q:0}:undefined,y:0}}
 const keyOf=s=>{const o=Object.assign({},s);delete o.y;return JSON.stringify(o)};
 function restore(s){RS=true;try{
-  page=s.page;if(s.stt!==undefined&&typeof stt!=='undefined')stt=s.stt;if('ssub' in s)window.daniSetSub=s.ssub;
+  page=s.page;if(window.daniTL)window.daniTL.open=s.tl||null;if(s.stt!==undefined&&typeof stt!=='undefined')stt=s.stt;if('ssub' in s)window.daniSetSub=s.ssub;
   if(s.p2&&window.daniP2St)window.daniP2St.set(s.p2);
   if(s.tls!==undefined&&db.set.tls&&typeof db.set.tls==='object')db.set.tls.tab=s.tls;
   if(s.ah!==undefined&&window.daniAcd3&&window.daniAcd3.AH)window.daniAcd3.AH.home=s.ah;
