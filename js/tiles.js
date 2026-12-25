@@ -1,15 +1,9 @@
 /* v273 — کاشی‌های هم‌کار: کارت‌های یک صفحه پشت کاشی جمع می‌شوند؛ لمس کاشی ← همان گروه تمام‌صفحه. هیچ کارتی حذف نمی‌شود. */
 (function(){
-const T=(a,b)=>typeof window.T==='function'?window.T(a,b):a;
+const T=(a,b)=>typeof window.daniT==='function'?window.daniT(a,b):a;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEF={day:[
- {id:'qa',ic:'⚡',fa:'دسترسی سریع',en:'Quick access',act:'qa_open',sf:'جست‌وجو و رفتن به هر جا',se:'Search & jump anywhere'},
- {id:'cfg',ic:'⚙',fa:'شخصی‌سازی',en:'Customize',act:'dy_cfg',sf:'چیدمان خانه',se:'Home layout'},
- {id:'tools',ic:'🧰',fa:'ابزارها',en:'Tools',go:'tools',sf:'مسیر روشن · آیزنهاور',se:'Clear Path · Eisenhower'},
- {id:'td',ic:'📅',fa:'امروز',en:'Today',m:['Today.s plan','برنامه.ی امروز','Activity Log','ثبت فعالیت'],sf:'برنامه و ثبت فعالیت',se:'Plan & activity log'},
- {id:'wk',ic:'📈',fa:'هفته',en:'Week',m:['Weekly','هفتگی','My week','هفته.ی من','Compare','مقایسه'],sf:'برنامه و مقایسه',se:'Plan & compare'},
- {id:'nt',ic:'📝',fa:'یادداشت',en:'Notes',m:['Notes','یادداشت'],sf:'یادداشت‌های من',se:'My notes'},
- {id:'rs',ic:'🎯',fa:'نتیجه',en:'Result',m:['Result','نتیجه'],sf:'نتیجه‌ی روز',se:"Day's result"},
+ {id:'al',ic:'⏱',fa:'ثبت فعالیت',en:'Activity Log',m:['Activity Log','ثبت فعالیت'],sf:'کرنومتر · تایمر · ثبت دستی',se:'Stopwatch · timer · manual'},
  {id:'su',ic:'🚀',fa:'راه‌اندازی',en:'Set-up',m:['Set-up','راه‌اندازی'],sf:'تنظیم اولیه',se:'First set-up'}
 ]};
 const ST={open:null};
@@ -37,6 +31,7 @@ function applyTL(){
  try{if(obs)obs.disconnect();clear(pg);
   if(page!=='day'||!DEF.day||H2on()){ST.open=null;return}
   if(TL().off){const d=document.createElement('div');d.className='tzoff';d.innerHTML='<button class="chip sm" data-a="tz_on">🧩 '+T('روشن‌کردن کاشی‌ها','Turn tiles on')+'</button>';pg.insertBefore(d,pg.firstChild);return}
+  pg.querySelectorAll('.tldoor,[data-a="qa_open"]').forEach(n=>n.classList.add('tzh'));
   const vis=tiles('day'),cards=pgCards(),map=assign('day',cards);
   if(ST.open&&!vis.some(t=>t.id===ST.open))ST.open=null;
   const anchors=[];
@@ -48,11 +43,15 @@ function applyTL(){
     const mem=[...map].some(([c,id])=>id===ST.open&&(c===n||n.contains(c)));if(!mem)n.classList.add('tzh')});
    const t=vis.find(t=>t.id===ST.open);const b=document.createElement('div');b.className='tzbk';
    b.innerHTML='<button class="chip" data-a="tz_back">‹ '+T('برگشت','Back')+'</button><b dir="auto">'+esc(t.ic)+' '+esc(T(t.fa,t.en))+'</b>';
-   pg.insertBefore(b,pg.firstChild);return}
+   pg.insertBefore(b,pg.firstChild);
+   if(![...map.values()].some(x=>x===ST.open)){const e=document.createElement('div');e.className='c tzmt';e.style.cssText='text-align:center;opacity:.7';e.textContent=T('هنوز کارتی در این کاشی نیست. از «ویرایش کاشی‌ها» اضافه کن.','No cards here yet. Add some from “Edit tiles”.');b.after(e)}
+   return}
   map.forEach((id,c)=>{c.classList.add('tzh');anchors.push(c)});
   const g=document.createElement('div');g.className='tzg';
-  g.innerHTML=vis.map(t=>{const n=[...map.values()].filter(x=>x===t.id).length;if(!t.act&&!t.go&&!n&&!(t.m||[]).length&&0)return'';
-   return '<button class="tzt" data-a="tz_open" data-id="'+esc(t.id)+'"><span class="tzi">'+esc(t.ic)+'</span><b dir="auto">'+esc(T(t.fa,t.en))+'</b><small dir="auto">'+esc(T(t.sf||'',t.se||''))+'</small></button>'}).join('')+
+  const cnt=id=>[...map.values()].filter(x=>x===id).length;const shown=vis.filter(t=>t.act||t.go||t.user||cnt(t.id)>0);
+  if(!shown.length&&!vis.length&&0)return;
+  g.innerHTML=shown.map(t=>{const n=[...map.values()].filter(x=>x===t.id).length;if(!t.act&&!t.go&&!n&&!(t.m||[]).length&&0)return'';
+   return '<button class="tzt" data-a="tz_open" data-id="'+esc(t.id)+'"><span class="tzi">'+esc(t.ic)+'</span><h4 class="tzn" dir="auto">'+esc(T(t.fa,t.en))+'</h4><small dir="auto">'+esc(T(t.sf||'',t.se||''))+'</small></button>'}).join('')+
    '<button class="tzt tzed" data-a="tz_edit">✎ '+T('ویرایش کاشی‌ها','Edit tiles')+'</button>';
   const doc=a=>a.compareDocumentPosition?a:a;let first=null;
   anchors.filter(a=>a&&a.parentElement===pg).forEach(a=>{if(!first||(a.compareDocumentPosition(first)&Node.DOCUMENT_POSITION_FOLLOWING))first=a});
@@ -66,7 +65,7 @@ function arm(){const pg=document.getElementById('pg');if(!pg)return;
  obs.observe(pg,{childList:true})}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{applyTL()}catch(e){console.error('tl',e)}return r}}
 setInterval(()=>{const pg=document.getElementById('pg');if(pg&&pg!==obsEl)arm()},1500);
-const css=document.createElement('style');css.textContent='#pg .tzh{display:none!important}.tzg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.tzt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;border-radius:16px;border:1px solid var(--bd,rgba(128,128,128,.25));background:var(--card,rgba(128,128,128,.08));color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:86px}.tzt .tzi{font-size:26px;line-height:1}.tzt b{font-size:13px}.tzt small{font-size:10.5px;opacity:.65;line-height:1.3}.tzt.tzed{grid-column:1/-1;min-height:0;flex-direction:row;padding:7px;border-style:dashed;font-size:12px;opacity:.75}.tzbk{display:flex;align-items:center;gap:10px;margin:58px 0 10px}.tzoff{text-align:center;margin:6px 0}';document.head.appendChild(css);
+const css=document.createElement('style');css.textContent='#pg .tzh{display:none!important}.tzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:10px 0}.tzt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;border-radius:16px;border:1px solid var(--bd,rgba(128,128,128,.25));background:var(--card,rgba(128,128,128,.08));color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:86px}.tzt .tzi{font-size:26px;line-height:1}.tzt .tzn{font-size:13px;margin:0}.tzbk .tzn{margin:0;font-size:1.05em}.tzt small{font-size:10.5px;opacity:.65;line-height:1.3}.tzt.tzed{grid-column:1/-1;min-height:0;flex-direction:row;padding:7px;border-style:dashed;font-size:12px;opacity:.75}.tzbk{display:flex;align-items:center;gap:10px;margin:58px 0 10px}.tzoff{text-align:center;margin:6px 0}';document.head.appendChild(css);
 /* ===== هندلرها (پیشوند tz_ — tl_ مال ابزارهاست) ===== */
 H.tz_open=e=>{const id=e.dataset.id,t=tiles('day').find(x=>x.id===id);if(!t)return;
  if(t.act||t.go){const el=actEl(t);if(el){el.click();return}if(t.go){H.go&&H.go({dataset:{p:t.go}});return}return}

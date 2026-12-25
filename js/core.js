@@ -53,7 +53,10 @@ function findOverlaps(l){const o=[];l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if
 function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);db.set=Object.assign(defSet(),db.set);return}}catch(e){toast('داده ذخیره‌شده خراب بود؛ از نسخه همراه برنامه بازیابی شد',1)}
  let src=SEED;try{const old=localStorage.getItem('hamrah_daily_v2');if(old){src=JSON.parse(old);}}catch(e){}
  const m=migrate(src);db=m.db;db.caps.mig=m.rep;db.caps.migAt=Date.now();save()}
-function save(){try{const s=JSON.stringify(db);localStorage.setItem(KEY+'_tmp',s);localStorage.setItem(KEY,s);localStorage.removeItem(KEY+'_tmp');return true}catch(e){toast('ذخیره‌سازی ناموفق بود: '+e.message,1);return false}}
+function save(){let s;try{s=JSON.stringify(db);localStorage.setItem(KEY+'_tmp',s);localStorage.setItem(KEY,s);localStorage.removeItem(KEY+'_tmp');return true}catch(e){
+ /* v274: حافظه‌ی مرورگر پر است — اول فایل‌های موقت/نسخه‌ی قبلی را آزاد کن و مستقیم بنویس (بدون نسخه‌ی دوم) */
+ try{localStorage.removeItem(KEY+'_tmp');localStorage.removeItem(KEY+'_snapshot');localStorage.setItem(KEY,s);try{window.__quotaWarn||(window.__quotaWarn=1,toast('حافظه‌ی مرورگر نزدیک پر شدن است؛ از تنظیمات یک پشتیبان بگیر و دوره‌های بزرگ را پاک کن',1))}catch(x){}return true}
+ catch(e2){toast('ذخیره‌سازی ناموفق بود: '+e2.message,1);return false}}}
 const act=id=>db.acts.find(a=>a.id===id),aN=id=>act(id)?.name||'(فعالیت حذف‌شده)',aC=id=>CATS[act(id)?.cat]?.[1]||'#94a3b8';
 const subN=(a,s)=>act(a)?.subs?.find(x=>x.id===s)?.name||'';
 const ER=(a,b=a)=>db.entries.filter(e=>e.date>=a&&e.date<=b),E=(a,b=a)=>{const o=[],a0=addD(a,-1);db.entries.forEach(e=>{if(e.date<a0||e.date>b)return;const ok=typeof e.start==='string'&&/^\d\d:\d\d$/.test(e.start),st=ok?tm(e.start):0;if(ok&&st+e.min>1440){const m1=1440-st,m2=st+e.min-1440,d2=addD(e.date,1);if(e.date>=a&&e.date<=b)o.push(Object.assign({},e,{min:m1}));if(d2>=a&&d2<=b)o.push(Object.assign({},e,{date:d2,start:'00:00',min:m2,_p:2}))}else if(e.date>=a&&e.date<=b)o.push(e)});return o},sum=l=>l.reduce((s,e)=>s+e.min,0);
