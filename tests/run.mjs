@@ -1784,5 +1784,19 @@ await test('v273: کاشی‌های خانه (پیش‌فرض، باز/برگش�
  await q(()=>H.tz_off());await pg.waitForTimeout(400);
  ok(await q(()=>!document.querySelector('#pg .tzg')&&!!document.querySelector('#pg .tzoff')),'off');
 });
+await test('v275: هفته (برنامه+مقایسه) باز می‌شود، پنهان‌کردن امروز، اندیشه/یادداشت جمع‌وجور',async pg=>{
+ await pg.evaluate(()=>{window.DANI_DY().hide=[];page='day';render()});await pg.waitForTimeout(900);
+ ok(await pg.evaluate(()=>!!document.querySelector('.tzt[data-id="wk"]')),'wk tile');
+ await pg.click('.tzt[data-id="wk"]');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>{const v=[...document.querySelectorAll('#pg .c')].filter(c=>getComputedStyle(c).display!=='none'&&!c.parentElement.closest('.c'));return v.length>=2&&v.some(c=>/Weekly|هفتگی/.test(c.textContent))&&v.some(c=>/Compare|مقایسه/.test(c.textContent))}),'week open has both cards');
+ await pg.click('#pg [data-a="tz_back"]');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>{const n=document.querySelector('#hq .qnt');return !n||getComputedStyle(n).display==='none'}),'quote compact');
+ ok(await pg.evaluate(()=>{const t=document.querySelector('.tznote textarea');return !!t&&t.getBoundingClientRect().height<60}),'note compact');
+ ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return !!d.querySelector('.tzx')}),'dismiss button');
+ await pg.evaluate(()=>{H.tz_dis({dataset:{k:'ov'}})});await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return getComputedStyle(d).display==='none'&&db.set.tzd.d===todayISO()}),'hidden today');
+ await pg.evaluate(()=>{db.set.tzd={d:'2000-01-01',k:{ov:1}}});
+ ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return getComputedStyle(d).display!=='none'}),'back tomorrow');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
