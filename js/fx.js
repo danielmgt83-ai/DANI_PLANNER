@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.238';
+const VER='2026.11.239';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🧹','خانه جمع‌وجورتر شد، بدون حذف قابلیت: «برگرد به برنامه» و «Overdue» دکمه‌ی «امروز نشان نده» دارند (فردا برمی‌گردند)؛ اندیشه و یادداشت امروز کوچک‌تر شدند (یادداشت با لمس بزرگ می‌شود)؛ کاشی «هفته» = برنامه‌ی هفتگی + مقایسه؛ خط تکراری جبران در کارت موعد برداشته شد و متن‌های بلند موعد با لمس باز می‌شوند.','Home is tighter, nothing removed: “Get back on track” and “Overdue” have a “Hide today” button (back tomorrow); the thought and Today’s Notes are smaller (notes grow on tap); a “Week” tile = weekly plan + compare; the duplicated catch-up line on the deadline card is gone and long deadline text expands on tap.'],
  ['🛠','کاشی‌ها درست شدند: فقط کاشی‌هایی که کارت دارند نمایش داده می‌شوند (دیگر صفحه‌ی سفید نیست)، نام‌ها دوزبانه‌اند، و «دسترسی سریع/ابزارها» که در منو هستند از خانه برداشته شدند. وقتی حافظه‌ی مرورگر پر باشد ذخیره‌سازی راه دوم را امتحان می‌کند و هشدار می‌دهد.','Tiles fixed: only tiles that hold cards are shown (no more blank pages), names are bilingual, and Quick access / Tools (already in the menu) left Home. When browser storage is full, saving now frees temp data and warns you.'],
  ['🧩','خانه خلوت‌تر شد: کارت‌های هم‌کار پشت «کاشی» جمع می‌شوند (امروز = برنامه + ثبت فعالیت، هفته، یادداشت، نتیجه…) و با لمس کاشی همان گروه تمام‌صفحه باز می‌شود. تایم‌لاین، اندیشه و کارت‌های هر تم جلوی چشم می‌مانند.','Home is shorter: related cards sit behind tiles (Today = plan + activity log, Week, Notes, Result…); tap a tile to open that group full-screen. Timeline, the thought and each theme\'s own cards stay in front.'],
  ['✎','کاشی‌ها را خودت می‌سازی: «ویرایش کاشی‌ها» ← نام، ترتیب، پنهان/حذف و اینکه چه کارت‌هایی داخل هر کاشی باشد. حذف کاشی هیچ کارتی را پاک نمی‌کند؛ «بازگردانی پیش‌فرض» و «خاموش‌کردن» هم هست.','Build your own tiles: “Edit tiles” → name, order, hide/delete and which cards go inside. Deleting a tile never deletes a card; Reset and Turn-off exist too.'],

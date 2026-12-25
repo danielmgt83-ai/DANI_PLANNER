@@ -4,6 +4,7 @@ const T=(a,b)=>typeof window.daniT==='function'?window.daniT(a,b):a;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEF={day:[
  {id:'al',ic:'⏱',fa:'ثبت فعالیت',en:'Activity Log',m:['Activity Log','ثبت فعالیت'],sf:'کرنومتر · تایمر · ثبت دستی',se:'Stopwatch · timer · manual'},
+ {id:'wk',ic:'📈',fa:'هفته',en:'Week',m:['Weekly plan','برنامه.ی هفتگی','My week','هفته.ی من','Compare','مقایسه'],sf:'برنامه‌ی هفتگی و مقایسه',se:'Weekly plan & compare'},
  {id:'su',ic:'🚀',fa:'راه‌اندازی',en:'Set-up',m:['Set-up','راه‌اندازی'],sf:'تنظیم اولیه',se:'First set-up'}
 ]};
 const ST={open:null};
@@ -25,12 +26,19 @@ const actEl=t=>{const pg=document.getElementById('pg');if(!pg)return null;
  if(t.act)return pg.querySelector('[data-a="'+t.act+'"]');
  if(t.go)return pg.querySelector('[data-a="go"][data-p="'+t.go+'"]');return null};
 let obs=null,obsEl=null,busy=0,tmr=null;
-function clear(pg){pg.querySelectorAll('.tzg,.tzbk,.tzoff').forEach(n=>n.remove());pg.querySelectorAll('.tzh').forEach(n=>n.classList.remove('tzh'))}
+function clear(pg){pg.classList.remove('tzon');pg.querySelectorAll('.tznote').forEach(n=>n.classList.remove('tznote'));pg.querySelectorAll('.tzx').forEach(n=>n.remove());pg.querySelectorAll('.tzg,.tzbk,.tzoff').forEach(n=>n.remove());pg.querySelectorAll('.tzh').forEach(n=>n.classList.remove('tzh'))}
 function applyTL(){
  if(busy)return;const pg=document.getElementById('pg');if(!pg)return;busy=1;
  try{if(obs)obs.disconnect();clear(pg);
   if(page!=='day'||!DEF.day||H2on()){ST.open=null;return}
   if(TL().off){const d=document.createElement('div');d.className='tzoff';d.innerHTML='<button class="chip sm" data-a="tz_on">🧩 '+T('روشن‌کردن کاشی‌ها','Turn tiles on')+'</button>';pg.insertBefore(d,pg.firstChild);return}
+  pg.classList.add('tzon');
+  {const dd=db.set.tzd,td=todayISO();const hid=dd&&dd.d===td?dd.k||{}:{};
+   pg.querySelectorAll('.c').forEach(c=>{if(c.parentElement.closest('.c'))return;const k=ckey(c);
+    const g=/^(Overdue|کارهای عقب.?افتاده)/.test(k)?'ov':/^(Get back on track|برگرد به برنامه)/.test(k)?'gb':/Today.s Notes|یادداشت امروز/.test(k)?'nt':'';
+    if(g==='nt'){c.classList.add('tznote');return}
+    if(!g)return;if(hid[g]){c.classList.add('tzh');return}
+    if(!ST.open){c.style.position='relative';const x=document.createElement('button');x.className='chip sm tzx';x.dataset.a='tz_dis';x.dataset.k=g;x.textContent='✕ '+T('امروز نشان نده','Hide today');c.insertBefore(x,c.firstChild)}})}
   pg.querySelectorAll('.tldoor,[data-a="qa_open"]').forEach(n=>n.classList.add('tzh'));
   const vis=tiles('day'),cards=pgCards(),map=assign('day',cards);
   if(ST.open&&!vis.some(t=>t.id===ST.open))ST.open=null;
@@ -65,11 +73,13 @@ function arm(){const pg=document.getElementById('pg');if(!pg)return;
  obs.observe(pg,{childList:true})}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{applyTL()}catch(e){console.error('tl',e)}return r}}
 setInterval(()=>{const pg=document.getElementById('pg');if(pg&&pg!==obsEl)arm()},1500);
-const css=document.createElement('style');css.textContent='#pg .tzh{display:none!important}.tzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:10px 0}.tzt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;border-radius:16px;border:1px solid var(--bd,rgba(128,128,128,.25));background:var(--card,rgba(128,128,128,.08));color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:86px}.tzt .tzi{font-size:26px;line-height:1}.tzt .tzn{font-size:13px;margin:0}.tzbk .tzn{margin:0;font-size:1.05em}.tzt small{font-size:10.5px;opacity:.65;line-height:1.3}.tzt.tzed{grid-column:1/-1;min-height:0;flex-direction:row;padding:7px;border-style:dashed;font-size:12px;opacity:.75}.tzbk{display:flex;align-items:center;gap:10px;margin:58px 0 10px}.tzoff{text-align:center;margin:6px 0}';document.head.appendChild(css);
+const css=document.createElement('style');css.textContent='.tzx{position:absolute;inset-inline-start:8px;top:6px;font-size:10.5px!important;padding:2px 8px!important;opacity:.75;z-index:2}#pg.tzon #hq .qnt,#pg.tzon #hq .hqn{display:none}#pg.tzon #hq{padding-block:8px}#pg.tzon #hq .qen{font-size:.92rem;line-height:1.45}#pg.tzon #hq .qfa{font-size:.9rem;line-height:1.5;margin:2px 0}#pg.tzon #hq .qat{font-size:.78rem;margin:2px 0}#pg.tzon #hq .row button{padding:3px 9px;font-size:12px}#pg.tzon .tznote{padding-block:8px}#pg.tzon .tznote .row button{padding:4px 10px;font-size:12px}#pg.tzon .tznote textarea{height:38px;min-height:38px;transition:height .15s}#pg.tzon .tznote:focus-within textarea{height:110px}#pg.tzon .dlx-fc:not(.tzo){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#pg.tzon .dlx-fc{cursor:pointer}#pg .tzh{display:none!important}.tzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:10px 0}.tzt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;border-radius:16px;border:1px solid var(--bd,rgba(128,128,128,.25));background:var(--card,rgba(128,128,128,.08));color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:86px}.tzt .tzi{font-size:26px;line-height:1}.tzt .tzn{font-size:13px;margin:0}.tzbk .tzn{margin:0;font-size:1.05em}.tzt small{font-size:10.5px;opacity:.65;line-height:1.3}.tzt.tzed{grid-column:1/-1;min-height:0;flex-direction:row;padding:7px;border-style:dashed;font-size:12px;opacity:.75}.tzbk{display:flex;align-items:center;gap:10px;margin:58px 0 10px}.tzoff{text-align:center;margin:6px 0}';document.head.appendChild(css);
 /* ===== هندلرها (پیشوند tz_ — tl_ مال ابزارهاست) ===== */
 H.tz_open=e=>{const id=e.dataset.id,t=tiles('day').find(x=>x.id===id);if(!t)return;
  if(t.act||t.go){const el=actEl(t);if(el){el.click();return}if(t.go){H.go&&H.go({dataset:{p:t.go}});return}return}
  ST.open=id;render();try{window.scrollTo(0,0)}catch(x){}};
+H.tz_dis=e=>{const t=todayISO(),d=db.set.tzd&&db.set.tzd.d===t?db.set.tzd:(db.set.tzd={d:t,k:{}});d.k[e.dataset.k]=1;save();render()};
+document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('#pg.tzon .dlx-fc');if(n)n.classList.toggle('tzo')});
 H.tz_back=()=>{ST.open=null;render()};
 H.tz_on=()=>{TL().off=0;save();render()};
 H.tz_off=()=>{TL().off=1;ST.open=null;save();closeM();render()};
