@@ -855,3 +855,11 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v272 (2026.11.236)
 - New lesson/solution blocks (courses.js, BLK_TYPES): `steps{title?,items:[str|{text,tex}]}` (1st visible, `crs_stp`/`crs_stpall` reveal), `compare{title,cols[2-4],rows[{label,cells[]}],when[]}`, `decide{title,start?,branches[{if,then,eg?}],else?}`. `plot` gained `params:[{name a-w,y,z,min,max,step,value,label}]` → `plotFig(b,PV)` + slider wrapper `.crs-plp` (global `input` listener redraws only `.plp-fig`). Lesson page: `cardsBox(l)` suggests concept cards (def/rule/theorem/pitfall with text 8–320 chars) → `crs_mkc` creates kd:'k' cards (dedupe by q per lid). Pack docs: DANI-ONE 2.4.
+
+## v273 (2026.11.237)
+- `js/tiles.js` (بعد از home2.js، قبل از backnav.js): موتور کاشی. پیش‌فرض صفحه‌ها در `DEF[page]` (فعلاً فقط `day`؛ plan2/pj/res بعداً). کارت‌ها همان کارت‌های واقعی‌اند و با کلاس `.tlh` (`display:none!important`) پنهان می‌شوند؛ شناسه‌ی کارت = `ckey` (عنوان h3/h2/b). هر کارت: انتخاب صریح `cfg.a[ckey]` ← وگرنه اولین کاشی که regex در `m` بخورد ← وگرنه جلوی چشم.
+- کاشی «اقدام» (`act`/`go`): دکمه‌ی همان ردیف اصلی را می‌زند؛ دکمه‌ی اصلی فقط وقتی پنهان است که کاشی‌اش نمایان باشد.
+- حالت باز: `daniTL.open`؛ نوار `.tlbk`؛ backnav.js فیلد `tl` در snap/restore.
+- داده `db.set.tl={off,pg:{[page]:{t:[{id,ic,fa,en,m,act?,go?,sf,se}],x:[hidden],a:{ckey:tileId}}}}` فقط با اولین ویرایش ساخته می‌شود. با `db.set.h2.on` کنار می‌کشد.
+- هندلرها `tz_*` (نه `tl_*`: tools.js دارد `H.tl_mv`). MutationObserver روی فرزندان `#pg` (بدون subtree) برای کارت‌های دیرهنگام.
+
