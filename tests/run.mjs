@@ -222,7 +222,7 @@ await test('برنامه v138: تب فعال در هر چهار تب کاملا�
 await test('برنامه v139: ⓘ راهنما را باز/بسته می‌کند و دکمه‌های ساعت‌ها هست',async pg=>{const r=await pg.evaluate(async()=>{daniP2Go('day',todayISO());await new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const p=[...document.querySelectorAll('[data-p3]')];const h0=p.every(e=>e.hidden);q('.p3i[data-k=ins]').click();const o=q('[data-p3=ins]').hidden===false;return{n:p.length,h0,o,arr:!!q('[data-a=tp_arr]'),clr:!!q('[data-a=tp_clr]'),sav:!!q('[data-a=tp_save]')}});if(r.n!==2||!r.h0||!r.o||!r.arr||!r.clr||!r.sav)throw new Error(JSON.stringify(r))});
 await test('برنامه v140: ساعت‌پر و تقویم — ⓘ باز/بسته و همه‌ی دکمه‌ها هستند',async pg=>{const r=await pg.evaluate(async()=>{const w=()=>new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const o={};daniP2Go('bh',todayISO());await w();o.bz=!!q('[data-p3=bz]')&&q('[data-p3=bz]').hidden;o.b=['cio_pick','bz_add'].every(a=>q('[data-a='+a+']'))&&document.querySelectorAll('.bz-w').length===7;q('.p3i[data-k=bz]').click();o.bzo=q('[data-p3=bz]').hidden===false;daniP2Go('cal',todayISO());await w();o.c=['p2_pj','p2_cp','p2_qa'].every(a=>q('[data-a='+a+']'));o.lg=q('[data-p3=lg]').hidden&&q('[data-p3=dx]').hidden;return o});if(!r.bz||!r.b||!r.bzo||!r.c||!r.lg)throw new Error(JSON.stringify(r))});
 await test('پروژه‌ها v141: ⓘ توضیح را باز/بسته می‌کند و دکمه‌های اصلی هست',async pg=>{const r=await pg.evaluate(async()=>{page='pj';render();await new Promise(x=>setTimeout(x,300));const q=s=>document.querySelector(s);const o={};o.h=!!q('[data-p3=pj]')&&q('[data-p3=pj]').hidden;o.b=['pj_ed','pj_v','dy_go','pj_td'].every(a=>q('[data-a='+a+']'));o.d=!!q('#dlmv');q('.p3i[data-k=pj]').click();o.op=q('[data-p3=pj]').hidden===false;return o});if(!r.h||!r.b||!r.d||!r.op)throw new Error(JSON.stringify(r))});
-await test('v142: رندر دوباره اسکرول و کارت‌های بازشده را نگه می‌دارد',async pg=>{const r=await pg.evaluate(async()=>{page='day';render();await new Promise(x=>setTimeout(x,300));const pgEl=document.getElementById('pg');const d=document.createElement('details');d.id='k3t';d.innerHTML='<summary>k3</summary><p>x</p>';pgEl.appendChild(d);const sp=document.createElement('div');sp.style.height='2500px';pgEl.appendChild(sp);d.open=true;window.scrollTo(0,300);const y0=scrollY;render();await new Promise(x=>setTimeout(x,300));const o={y0,y1:scrollY};
+await test('v142: رندر دوباره اسکرول و کارت‌های بازشده را نگه می‌دارد',async pg=>{const r=await pg.evaluate(async()=>{db.set.tl={off:1,pg:{}};page='day';render();await new Promise(x=>setTimeout(x,300));const pgEl=document.getElementById('pg');const d=document.createElement('details');d.id='k3t';d.innerHTML='<summary>k3</summary><p>x</p>';pgEl.appendChild(d);const sp=document.createElement('div');sp.style.height='2500px';pgEl.appendChild(sp);d.open=true;window.scrollTo(0,600);const y0=scrollY;render();await new Promise(x=>setTimeout(x,300));const o={y0,y1:scrollY};
  /* details ساخته‌ی render نیست؛ پس کارت واقعی صفحه را امتحان می‌کنیم */
  const dd=document.querySelector('#pg details');if(dd){dd.open=true;const k=dd.id||dd.querySelector('summary').textContent.replace(/\s+/g,' ').trim();window.scrollTo(0,300);render();await new Promise(x=>setTimeout(x,300));const d2=[...document.querySelectorAll('#pg details')].find(e=>(e.id||e.querySelector('summary').textContent.replace(/\s+/g,' ').trim())===k);o.op=!!(d2&&d2.open)}else o.op=true;
  page='home';render();window.scrollTo(0,0);return o});if(r.y0<300||Math.abs(r.y1-r.y0)>3||!r.op)throw new Error(JSON.stringify(r))});
@@ -1805,6 +1805,24 @@ await test('v275: هفته (برنامه+مقایسه) باز می‌شود، پ
  ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return getComputedStyle(d).display==='none'&&db.set.tzd.d===todayISO()}),'hidden today');
  await pg.evaluate(()=>{db.set.tzd={d:'2000-01-01',k:{ov:1}}});
  ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return getComputedStyle(d).display!=='none'}),'back tomorrow');
+});
+await test('v277: نوار تایمر قابل‌جابه‌جایی + برنامه‌ی امروز/اندیشه یک‌خطی',async pg=>{
+ await pg.evaluate(()=>{window.DANI_DY().hide=[];page='day';render()});await pg.waitForTimeout(900);
+ ok(await pg.evaluate(()=>{const c=document.querySelector('.tzmin');return !!c&&c.getBoundingClientRect().height<70}),'plan one-line');
+ await pg.evaluate(()=>{document.querySelector('.tzmin h3').click()});
+ ok(await pg.evaluate(()=>document.querySelector('.tzmin').getBoundingClientRect().height>100),'plan expands');
+ ok(await pg.evaluate(()=>{const q=document.getElementById('hq');return !q||q.getBoundingClientRect().height<110}),'quote one-line');
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  try{localStorage.removeItem('dani_txpos')}catch(e){}
+  TM.start('sw',db.acts[0].id,'',0);await new Promise(x=>setTimeout(x,900));const b=document.getElementById('txbar');o.vis=!!b;
+  const r0=b.getBoundingClientRect();
+  b.dispatchEvent(new PointerEvent('pointerdown',{clientX:r0.left+5,clientY:r0.top+5,bubbles:true}));
+  b.dispatchEvent(new PointerEvent('pointermove',{clientX:r0.left+5-120,clientY:r0.top+5-200,bubbles:true}));
+  b.dispatchEvent(new PointerEvent('pointerup',{clientX:r0.left+5-120,clientY:r0.top+5-200,bubbles:true}));
+  await new Promise(x=>setTimeout(x,800));const r1=document.getElementById('txbar').getBoundingClientRect();
+  o.moved=Math.abs(r1.top-r0.top)>100;o.saved=!!localStorage.getItem('dani_txpos');
+  TM.finish();await new Promise(x=>setTimeout(x,800));o.gone=!document.getElementById('txbar');try{localStorage.removeItem('dani_txpos')}catch(e){}return o});
+ ok(r.vis,'bar shows');ok(r.moved,'bar draggable '+JSON.stringify(r));ok(r.saved,'position saved');ok(r.gone,'hides after finish');
 });
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
