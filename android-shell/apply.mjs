@@ -45,7 +45,7 @@ function android() {
   // 1) مجوزها
   const mf = path.join(app, 'AndroidManifest.xml');
   let x = fs.readFileSync(mf, 'utf8');
-  const perms = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'VIBRATE', 'WAKE_LOCK', 'RECEIVE_BOOT_COMPLETED', 'READ_CALENDAR', 'WRITE_CALENDAR'];
+  const perms = ['POST_NOTIFICATIONS', 'SYSTEM_ALERT_WINDOW', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'VIBRATE', 'WAKE_LOCK', 'RECEIVE_BOOT_COMPLETED', 'READ_CALENDAR', 'WRITE_CALENDAR'];
   const add = perms.filter(p => !x.includes('android.permission.' + p))
     .map(p => '    <uses-permission android:name="android.permission.' + p + '" />').join('\n');
   if (add) {
@@ -59,7 +59,7 @@ function android() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, 'capacitor.config.json'), 'utf8'));
   const javaDir = path.join(app, 'java', ...String(cfg.appId).split('.'));
   fs.mkdirSync(javaDir, { recursive: true });
-  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniWidgetAr.java', 'DaniWidgetGp.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
+  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniBubble.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniWidgetAr.java', 'DaniWidgetGp.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
     let src = fs.readFileSync(path.join(here, 'native', f), 'utf8');
     src = src.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
     fs.writeFileSync(path.join(javaDir, f), src);
