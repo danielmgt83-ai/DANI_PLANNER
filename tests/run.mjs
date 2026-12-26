@@ -1824,5 +1824,22 @@ await test('v277: نوار تایمر قابل‌جابه‌جایی + برنا�
   TM.finish();await new Promise(x=>setTimeout(x,800));o.gone=!document.getElementById('txbar');try{localStorage.removeItem('dani_txpos')}catch(e){}return o});
  ok(r.vis,'bar shows');ok(r.moved,'bar draggable '+JSON.stringify(r));ok(r.saved,'position saved');ok(r.gone,'hides after finish');
 });
+await test('v278: کاشی‌های برنامه و نتایج (باز/برگشت، کارت‌ها پشت کاشی)',async pg=>{
+ await pg.evaluate(()=>{db.set.tl={off:0,pg:{}};page='plan2';render()});await pg.waitForTimeout(900);
+ ok(await pg.evaluate(()=>['tm','rp','tp'].every(i=>!!document.querySelector('.tzt[data-id="'+i+'"]'))),'plan tiles');
+ ok(await pg.evaluate(()=>{const c=document.querySelector('#pg .tpc');return !c||getComputedStyle(c).display==='none'}),'tomorrow hidden behind tile');
+ await pg.click('.tzt[data-id="tm"]');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>{const c=document.querySelector('#pg .tpc');return !!c&&getComputedStyle(c).display!=='none'&&!!document.querySelector('#pg .tzbk')}),'tomorrow opens');
+ await pg.click('#pg [data-a="tz_back"]');await pg.waitForTimeout(400);
+ ok(await pg.evaluate(()=>!!document.querySelector('.tzg')&&!document.querySelector('.tzbk')),'back to plan');
+ await pg.click('.tzt[data-id="rp"]');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>[...document.querySelectorAll('#pg details')].some(d=>/Repeating|تکرارشونده/.test(d.textContent)&&getComputedStyle(d).display!=='none')),'repeating opens');
+ await pg.evaluate(()=>{H.tz_back()});
+ await pg.evaluate(()=>{page='res';render()});await pg.waitForTimeout(900);
+ ok(await pg.evaluate(()=>['uw','rg'].every(i=>!!document.querySelector('.tzt[data-id="'+i+'"]'))),'res tiles');
+ await pg.click('.tzt[data-id="rg"]');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(()=>[...document.querySelectorAll('#pg > *')].some(n=>getComputedStyle(n).display!=='none'&&/Report Range|DANI full report|محدوده|گزارش جامع/.test(n.textContent)&&!n.classList.contains('tzbk'))),'report opens');
+ await pg.evaluate(()=>{H.tz_back();page='day';db.set.tl={off:0,pg:{}};render()});
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
