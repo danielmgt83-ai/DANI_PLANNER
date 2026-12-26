@@ -1849,5 +1849,17 @@ await test('v280: برنامه — شش بخش همیشه روبه‌رو (ام�
   return o});
  ok(r.n===6&&r.today&&r.tm&&r.busy&&r.hr&&r.exp&&r.cal&&r.fit,JSON.stringify(r));
 });
+await test('v281: نتایج — تب گزارش جمع‌وجور (محدوده فشرده، مفید/تلف‌شده جمع‌شونده، خروجی‌ها سر جا)',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'م',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:60,goalWeek:300,subs:[],desc:'',active:true,days:[]});
+  rt='rep';page='res';render();await new Promise(x=>setTimeout(x,500));
+  const rc=document.querySelector('#rp').closest('.c');o.rng=rc.getBoundingClientRect().height;
+  o.exp=['xpdf','xdocx','xcsv','xjson'].every(a=>!!document.querySelector('[data-a="'+a+'"]'));
+  const ut=document.querySelector('details.ut-fw');o.ut=!!ut&&!ut.open;o.utRange=!!(ut&&ut.querySelector('[data-a=ut_rk]'));
+  const t2=document.querySelector('.tzsubt');o.sub=!!t2&&t2.getBoundingClientRect().height<70;
+  o.rep=!!document.getElementById('rep');o.share=/Progress share|اشتراک پیشرفت/.test(document.body.textContent);
+  rt='eod';render();await new Promise(x=>setTimeout(x,400));o.eod=!!document.querySelector('.ut-f')&&!document.querySelector('details.ut-fw');
+  rt='stats';render();await new Promise(x=>setTimeout(x,300));o.stats=true;return o});
+ ok(r.rng<330&&r.exp&&r.ut&&r.utRange&&r.sub&&r.rep&&r.share&&r.eod,JSON.stringify(r));
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
