@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.241';
+const VER='2026.11.242';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['🧩','همان کاشی‌ها حالا در «برنامه» (فردا · تکرارشونده · قالب‌ها) و «نتایج» (مفید یا تلف‌شده · گزارش · اشتراک) هم هستند؛ صفحه‌ها کوتاه می‌شوند و هیچ قابلیتی حذف نشده. «ویرایش» هر صفحه کاشی‌های همان صفحه را عوض می‌کند.','The same tiles now live in Plan (Tomorrow · Repeating · Templates) and Results (Useful vs wasted · Report · Share). Pages get shorter, nothing removed. “Edit” changes the tiles of that page.'],
  ['⏱','نوار تایمر را با کشیدن هرجای صفحه می‌گذاری و همان‌جا می‌ماند (لمس ساده مثل قبل «تمرکز» را باز می‌کند). «برنامه‌ی امروز» وقتی خالی است یک خط می‌شود و «اندیشه» یک‌خطی است؛ با لمس عنوان کامل باز می‌شوند.','Drag the timer bar anywhere and it stays there (a plain tap still opens Focus). “Today’s plan” becomes one line when empty and “A thought” is one line; tap the title to expand.'],
  ['🧩','کاشی‌ها شیک‌تر و کوچک‌تر شدند: دو شکل به انتخاب تو — «آیکونی» (مثل صفحه‌ی گوشی) و «کارت زنده» (با خط وضعیت). ویرایش کاشی‌ها حالا یک برگه‌ی کوچک پایین صفحه است. «درس بعدی»، «برنامه‌ی امروز» و «موعد بعدی» هم فشرده‌تر شدند، بدون حذف هیچ قابلیت.','Tiles are sleeker and smaller: two looks to choose — “Icons” (phone-style) and “Live cards” (with a status line). Editing tiles is a small bottom sheet. Next lesson, Today’s plan and Next deadline are tighter, nothing removed.'],
  ['🧹','خانه جمع‌وجورتر شد، بدون حذف قابلیت: «برگرد به برنامه» و «Overdue» دکمه‌ی «امروز نشان نده» دارند (فردا برمی‌گردند)؛ اندیشه و یادداشت امروز کوچک‌تر شدند (یادداشت با لمس بزرگ می‌شود)؛ کاشی «هفته» = برنامه‌ی هفتگی + مقایسه؛ خط تکراری جبران در کارت موعد برداشته شد و متن‌های بلند موعد با لمس باز می‌شوند.','Home is tighter, nothing removed: “Get back on track” and “Overdue” have a “Hide today” button (back tomorrow); the thought and Today’s Notes are smaller (notes grow on tap); a “Week” tile = weekly plan + compare; the duplicated catch-up line on the deadline card is gone and long deadline text expands on tap.'],
