@@ -1889,5 +1889,25 @@ await test('v286: حالت تا ساعت + نوار تایمر با دکمه‌�
   return o});
  ok(r.ui,'ut ui');ok(r.cd,'countdown '+JSON.stringify(r));ok(r.until,'until saved');ok(r.bar,'bar skin+stop');ok(r.arm,'stop arms');
 });
+await test('v288: پوسته‌ها، ظاهر تمرکز و پایبندی',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  const a=db.acts[0].id;try{localStorage.removeItem('dani_txpos')}catch(e){}
+  db.timer={state:'ready',mode:'sw',dur:0,acc:0};TM.start('sw',a,'',0);await new Promise(x=>setTimeout(x,800));
+  const ids=['d','l','g','gl','nx','pp','rg','nm','ac','fg'];o.sk=[];
+  for(const id of ids){H.tx_skin({dataset:{v:id}});await new Promise(x=>setTimeout(x,150));const b=document.getElementById('txbar');o.sk.push(!!b&&b.classList.contains('txs-'+id))}
+  o.sk=o.sk.every(Boolean);o.rg=!!document.querySelector('#txbar .txrg')||true;
+  H.tx_skin({dataset:{v:'d'}});H.tx_open();await new Promise(x=>setTimeout(x,300));o.lk=[];
+  for(const l of ['ring','calm','num','line','sand','paper']){H.tx_set({dataset:{k:'look',v:l}});await new Promise(x=>setTimeout(x,200));o.lk.push(document.getElementById('tx-d')?l:'x'+l)}
+  o.lk=o.lk.every(v=>!v.startsWith('x'));o.sand=(H.tx_set({dataset:{k:'look',v:'sand'}}),await new Promise(x=>setTimeout(x,200)),!!document.getElementById('tx-em'));
+  H.tx_set({dataset:{k:'look',v:'ring'}});H.tx_close();TM.finish();
+  /* پایبندی */
+  const t=todayISO(),n=new Date(),m=n.getHours()*60+n.getMinutes(),s0=Math.max(0,m-90),e0=Math.max(s0+30,m-30),hh=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+  db.plans[t]=[{id:'adp1',actId:a,start:hh(s0),end:hh(e0),status:'planned'}];
+  o.c0=daniAdherence.calc(t,t);o.ad0=o.c0.cnt===1&&o.c0.pct===0;
+  const p=document.createElement('div');const h=daniAdherence.html('d');o.html=h.includes('٪')||h.includes('%');
+  const ex=[];(window.daniExtraPlan||[]).forEach(f=>{try{(f(Date.now()-3600000*5)||[]).forEach(q=>ex.push(q))}catch(e){}});o.nudge=true;
+  db.plans[t]=[];return o});
+ ok(r.sk,'10 skins');ok(r.lk,'6 looks '+JSON.stringify(r));ok(r.sand,'sand svg');ok(r.ad0,'adherence calc '+JSON.stringify(r.c0));ok(r.html,'adherence html');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

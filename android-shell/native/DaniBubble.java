@@ -22,6 +22,8 @@ public class DaniBubble {
     private static View view;
     private static WindowManager wm;
     private static int px = 40, py = 300;
+    private static View menu;
+    private static boolean curRun = true;
 
     public static boolean can(Context c) {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c);
@@ -36,6 +38,7 @@ public class DaniBubble {
     }
 
     public static void hide() {
+        hideMenu();
         try {
             if (view != null && wm != null) wm.removeView(view);
         } catch (Exception ignored) {}
@@ -46,6 +49,7 @@ public class DaniBubble {
         try {
             if (!can(app)) return;
             hide();
+            curRun = running;
             wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
             float d = app.getResources().getDisplayMetrics().density;
             LinearLayout box = new LinearLayout(app);
@@ -109,12 +113,7 @@ public class DaniBubble {
                             }
                             return true;
                         case MotionEvent.ACTION_UP:
-                            if (!moved) {
-                                try {
-                                    Intent li = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
-                                    if (li != null) { li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT); app.startActivity(li); }
-                                } catch (Exception ignored) {}
-                            }
+                            if (!moved) toggleMenu(app, lp);
                             return true;
                     }
                     return false;
@@ -125,5 +124,72 @@ public class DaniBubble {
         } catch (Exception ignored) {
             view = null;
         }
+    }
+
+    private static void hideMenu() {
+        try { if (menu != null && wm != null) wm.removeView(menu); } catch (Exception ignored) {}
+        menu = null;
+    }
+
+    private static void act(Context app, String id) {
+        try {
+            Intent li = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
+            if (li == null) return;
+            li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (id != null) li.putExtra("dani_live", id);
+            app.startActivity(li);
+        } catch (Exception ignored) {}
+    }
+
+    private static TextView item(final Context app, String label, final Runnable r) {
+        float d = app.getResources().getDisplayMetrics().density;
+        TextView t = new TextView(app);
+        t.setText(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(14);
+        t.setPadding((int) (14 * d), (int) (9 * d), (int) (14 * d), (int) (9 * d));
+        t.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { hideMenu(); r.run(); }
+        });
+        return t;
+    }
+
+    /* منوی سریع کنار حباب (مثل ایکس‌ریکوردر): مکث/ادامه، پایان و ثبت، یادداشت، شروع فعالیت، باز کردن برنامه */
+    private static void toggleMenu(final Context app, WindowManager.LayoutParams blp) {
+        if (menu != null) { hideMenu(); return; }
+        try {
+            float d = app.getResources().getDisplayMetrics().density;
+            LinearLayout m = new LinearLayout(app);
+            m.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(Color.parseColor("#F21E293B"));
+            bg.setCornerRadius(18 * d);
+            m.setBackground(bg);
+            m.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
+            m.addView(item(app, curRun ? "⏸  مکث" : "▶  ادامه", new Runnable() { public void run() { act(app, curRun ? "pause" : "resume"); } }));
+            m.addView(item(app, "⏹  پایان و ثبت", new Runnable() { public void run() { act(app, "stop"); } }));
+            m.addView(item(app, "📝  یادداشت سریع", new Runnable() { public void run() { quick(app, null); } }));
+            m.addView(item(app, "▶  شروع فعالیت", new Runnable() { public void run() { quick(app, "timer"); } }));
+            m.addView(item(app, "🏠  باز کردن برنامه", new Runnable() { public void run() { act(app, null); } }));
+            int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.x = blp.x;
+            lp.y = blp.y + (int) (62 * d);
+            menu = m;
+            wm.addView(m, lp);
+        } catch (Exception ignored) { menu = null; }
+    }
+
+    private static void quick(Context app, String mode) {
+        try {
+            Intent i = new Intent(app, DaniQuickActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            if (mode != null) i.putExtra("mode", mode);
+            app.startActivity(i);
+        } catch (Exception ignored) {}
     }
 }

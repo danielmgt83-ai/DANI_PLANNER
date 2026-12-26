@@ -28,13 +28,14 @@ let RK='d';
 function full(k){k=k||RK;const r=range(k),L=[['u',r.u],['n',r.n],['w',r.w]],tot=r.u+r.n+r.w+r.x;
   const chips=[['d',T('امروز','Today')],['w',T('۷ روز','7 days')],['m',T('۳۰ روز','30 days')]].map(x=>'<button class="chip'+(k===x[0]?' on':'')+'" data-a="ut_rk" data-v="'+x[0]+'">'+x[1]+'</button>').join('');
   let h='<div class="c ut-f"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">⏱ '+T('وقت مفید و اتلاف','Useful vs wasted time')+'</h3>'+chips+'</div>';
-  if(!r.days||tot<=0)return h+'<p class="m">'+T('هنوز ثبتی در این بازه نیست.','No logs in this range yet.')+'</p></div>';
+  if(!r.days||tot<=0){let ah='';try{ah=window.daniAdherence?window.daniAdherence.html(k):''}catch(e){}return h+ah+'<p class="m">'+T('هنوز ثبتی در این بازه نیست.','No logs in this range yet.')+'</p></div>'}if(0)return h+'<p class="m">'+T('هنوز ثبتی در این بازه نیست.','No logs in this range yet.')+'</p></div>';
   h+=bar(r)+'<div class="ut-rows">'+USE.map((u,i)=>'<div class="ut-r"><span style="color:'+u[3]+'">'+u[1]+'</span><span style="flex:1">'+u[2]+'</span><b>'+mm(L[i][1])+'</b><span class="m">'+fa(pct(L[i][1],tot))+'٪</span></div>').join('')
    +'<div class="ut-r"><span>🕳</span><span style="flex:1">'+T('ثبت‌نشده (سوخته)','Unlogged (burned)')+'</span><b>'+mm(r.x)+'</b><span class="m">'+fa(pct(r.x,tot))+'٪</span></div></div>';
   const lose=r.w+r.x,per=r.days?lose/r.days:0,gain=Math.round(per*0.3);
   if(lose>0)h+='<div class="ut-if">💡 '+T('اگر ۳۰٪ از اتلاف و ثبت‌نشده مفید شود: ','If 30% of wasted + unlogged became useful: ')+'<b>+'+mm(gain*7)+T(' در هفته',' per week')+'</b> ('+T('≈ ','≈ ')+mm(gain*30)+T(' در ماه',' per month')+')</div>';
   const top=Object.entries(r.top).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(top.length)h+='<div class="m" style="margin-top:6px">'+T('بیشترین اتلاف: ','Most wasted: ')+top.map(x=>esc(aN(x[0]))+' '+mm(x[1])).join(' · ')+'</div>';
+  try{h+=window.daniAdherence?window.daniAdherence.html(k):''}catch(e){}
   h+='<p class="m" style="margin-top:6px">'+T('ثبت‌نشده = ساعت‌های بیداری منهای ثبت‌ها؛ روزهای بدون هیچ ثبت حساب نمی‌شوند. نقش هر فعالیت را در ویرایش فعالیت عوض کن.','Unlogged = waking hours minus logs; days with no logs are ignored. Change an activity’s role in its edit form.')+'</p>';
   if(k==='d'&&window.daniCheckin&&r.x>=15)h+='<div class="row" style="margin-top:6px"><button class="chip" data-a="ut_fill">🕳 '+T('ثبت آخرین بازه‌ی خالی','Log the last gap')+'</button></div>';
   return h+'</div>'}

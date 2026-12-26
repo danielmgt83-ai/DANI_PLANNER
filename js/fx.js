@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.249';
+const VER='2026.11.251';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🎯','پایبندی به برنامه (روی «ساعت‌های من»): اعلان پیگیری اگر سرِ ساعت شروع نکردی، پاسخ سریع «چه کردی؟»، تذکر ملایم و درصد پایبندی در گزارش؛ ۱۰ پوسته‌ی نوار تایمر (دکمه‌ی 🎨) و ۶ ظاهر حالت تمرکز','Plan adherence (on My Hours): a nudge if you don\'t start on time, quick “what did you do?”, gentle reminder and an adherence % in reports; 10 timer-bar skins (🎨 button) and 6 Focus looks'],
+['🫧','منوی سریع کنار حباب شناور (مکث، پایان و ثبت، یادداشت، شروع فعالیت، باز کردن برنامه) و گزینه‌ی «تا ساعت خواب» در حالت تا ساعت','Quick menu on the floating bubble (pause, finish & log, note, start activity, open app) and an “Until bedtime” choice in Until mode'],
 ['⏰','حالت تازه‌ی «تا ساعت…» در ثبت فعالیت (مثلاً تا ۱۶:۰۰ مطالعه) با پیشنهاد از برنامه‌ی امروز و وقت آزاد «ساعت‌های من»؛ نوار تایمر با سه پوسته و دکمه‌ی پایانِ قرمز؛ بعد از تمام شدن، کار بعدیِ برنامه نشان داده می‌شود','New “Until time…” mode (e.g. study until 16:00) with suggestions from today’s plan and My Hours free time; timer bar with three skins and a red End button; next planned item shown when time is up'],
 ['🔧','اصلاح اعلان تایمر (زمان مکث دیگر ۰ نیست)، ویجت‌های لیستی بدون «در حال بارکردن»، شروع تایمر از میان‌بر آیکون بدون باز شدن برنامه، حباب شناور خودکار','Fixes: timer notification no longer shows 0 when paused, list widgets without “Loading…”, start a timer from the icon shortcut without opening the app, automatic floating bubble'],
 ['🫧','حباب شناور تایمر روی برنامه‌های دیگر (اختیاری؛ نیاز به مجوز نمایش روی برنامه‌های دیگر و APK جدید)','Floating timer bubble over other apps (optional; needs overlay permission and a new APK)'],

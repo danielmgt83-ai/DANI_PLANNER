@@ -129,6 +129,7 @@ function utMin(t){const [h,m]=t.split(':').map(Number),d=new Date(),end=new Date
 function utChips(){const n=nowMin(),out=[],seen={};const add=(t,lab)=>{if(seen[t]||tm(t)<=n)return;seen[t]=1;out.push([t,lab])};
   try{(plan(todayISO())||[]).filter(x=>x.end&&!['done','canceled','carried'].includes(x.status)).sort((a,b)=>tm(a.end)-tm(b.end)).slice(0,2).forEach(x=>add(x.end,'🎯 '+T('پایان ','End of ')+aN(x.actId)))}catch(e){}
   try{const D=window.daniDayCanvas;if(D){D.load(todayISO());const st=D.stats();const iv=(st.freeIv||[]).find(f=>f[0]<=n&&f[1]>n);if(iv&&iv[1]-n>=10)add(hm(iv[1]),'⏳ '+T('پایان بازه‌ی آزاد','End of free window'))}}catch(e){}
+  try{const D=window.daniDayCanvas,ss=D&&D.sleepStart();if(ss!=null&&ss>n&&ss<1440)add(hm(ss),'😴 '+T('تا ساعت خواب','Until bedtime'))}catch(e){}
   const h1=Math.ceil((n+1)/60)*60;[h1,h1+60].forEach(m=>{if(m<1440)add(hm(m),'')});
   return out.slice(0,5)}
 function utUI(){const t=utT(),m=utMin(t),ch=utChips();let fr='';try{const D=window.daniDayCanvas;if(D){D.load(todayISO());const st=D.stats();fr='<div class="m" style="text-align:center">⏳ '+T('وقت آزاد امروز در «ساعت‌های من»: ','Free time today (My hours): ')+fa(mm(st.free))+' <button class="chip" data-a="dy_dcgo">'+T('باز کردن','Open')+'</button></div>'}}catch(e){}
