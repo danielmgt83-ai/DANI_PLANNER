@@ -590,6 +590,42 @@ public class DaniNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /* ---------------------------------------------------------- حباب شناور تایمر */
+    @PluginMethod
+    public void bubbleCan(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("ok", DaniBubble.can(getContext()));
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void bubblePerm(PluginCall call) {
+        DaniBubble.askPerm(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void bubbleShow(final PluginCall call) {
+        final Context c = getContext().getApplicationContext();
+        final String label = call.getString("label", "DANI");
+        final boolean running = call.getBoolean("running", true);
+        final boolean cd = call.getBoolean("countdown", false);
+        final long ms = call.getLong("ms", 0L);
+        final String pt = call.getString("paused", "");
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            public void run() { DaniBubble.show(c, label, running, cd, ms, pt); }
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void bubbleHide(PluginCall call) {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            public void run() { DaniBubble.hide(); }
+        });
+        call.resolve();
+    }
+
     /* ---------------------------------------------------------- ویجت صفحه‌ی خانه */
     @PluginMethod
     public void widgetSet(PluginCall call) {
