@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.245';
+const VER='2026.11.247';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🫧','حباب شناور تایمر روی برنامه‌های دیگر (اختیاری؛ نیاز به مجوز نمایش روی برنامه‌های دیگر و APK جدید)','Floating timer bubble over other apps (optional; needs overlay permission and a new APK)'],
+['📌','میان‌بر نگه‌داشتن آیکون: آیکن دارند و کار اصلی را می‌کنند (ادامه‌ی درس، مرور فلش‌کارت، ثبت فعالیت، برنامه‌ی امروز)؛ آیکن‌ها با APK جدید','Icon long-press shortcuts: now have icons and do the real job (continue lesson, review cards, log activity, today plan); icons need a new APK'],
 ['⏱','نوار تایمر حالا روان کشیده می‌شود و وسط کشیدن نمی‌پرد؛ اعلان تایمر بیرون از برنامه اجازه‌ی اعلان را می‌گیرد','Timer bar drags smoothly without jumping; the out-of-app timer notification now asks for notification permission'],
  ['📊','تب «گزارش» جمع‌وجورتر شد: «انتخاب محدوده» فشرده (توضیح خروجی‌ها پشت ⓘ)، زبانه‌های نتیجه‌گیری/نمودار/جزئیات در یک ردیف، و «وقت مفید و اتلاف» (با بازه‌ی خودش) پایین‌تر و جمع‌شونده. هیچ قابلیتی حذف نشد.','Reports tab is tidier: a compact Report Range (export notes behind ⓘ), one-row sub-tabs, and “Useful vs wasted” (with its own range) moved lower and collapsible. Nothing removed.'],
  ['🗓','«برنامه» حالا شش بخش همیشه روبه‌رو دارد: امروز · فردا · ساعت‌های پر · عادت و یادآور · توقع هفته و ماه · تقویم موعدها. کاشی‌های «برنامه» و «نتایج» برداشته شد.','Plan now keeps six sections always in view: Today · Tomorrow · Busy hours · Habits · Week & Month · Deadline calendar. The tiles on Plan and Results were removed.'],

@@ -276,7 +276,14 @@ html.qa-lock body{overflow:hidden}
 }`;
 document.head.appendChild(st);
 decorate();LASTID=curId();
-window.daniShortcut=id=>{try{if(!/^[a-z0-9-]{1,20}$/.test(id)||!BYID.has(id)||typeof H.go!=='function'||!document.getElementById('nav'))return false;go(BYID.get(id));return true}catch(e){return false}};
+window.daniShortcut=id=>{try{if(!/^[a-z0-9-]{1,20}$/.test(id)||!BYID.has(id)||typeof H.go!=='function'||!document.getElementById('nav'))return false;go(BYID.get(id));setTimeout(()=>scAct(id),350);return true}catch(e){return false}};
+/* v283: بعد از باز شدن صفحه، کار اصلی میان‌بر هم انجام می‌شود */
+function scAct(id){try{
+ if(id==='ac-learn'){const b=document.querySelector('[data-a="acd3_cont"]');if(b)b.click()}
+ else if(id==='ac-cards'){if(typeof H.acd4_rev==='function')H.acd4_rev()}
+ else if(id==='today'){const c=document.getElementById('dytr')||document.querySelector('[data-a="dy_tf"]');if(c)c.scrollIntoView({block:'center'})}
+ else if(id==='plan'&&typeof P2!=='undefined'&&P2&&typeof H.p2_g==='function'&&document.querySelector('.p2grid')){H.p2_g({dataset:{k:'day'}})}
+}catch(e){}}
 window.daniQuickAccess={byid:BYID,catalog:C,search:search,open:open,close:close,go:id=>go(BYID.get(id)),state:Q,load:load,version:1};
 })();
 

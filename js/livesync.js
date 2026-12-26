@@ -42,6 +42,25 @@ function liveSync(){
 /* v282: اندروید ۱۳+ بدون اجازه‌ی اعلان، اعلان تایمر را نشان نمی‌دهد؛ یک بار هنگام شروع تایمر می‌پرسد */
 let _pl=0;async function permLive(){if(_pl)return;_pl=1;try{const p=cap().Plugins.LocalNotifications;if(!p)return;const r=await p.checkPermissions();if(r.display==='prompt'||r.display==='prompt-with-rationale')await p.requestPermissions()}catch(e){}}
 
+
+/* v284: حباب شناور تایمر؛ وقتی برنامه در پس‌زمینه است و تایمر کار می‌کند (نیاز به مجوز «نمایش روی برنامه‌های دیگر» + APK جدید) */
+let bsig='';
+async function bubbleSync(){
+  const D=DN();if(!native()||!D||!D.bubbleShow)return;
+  try{
+    const t=db.timer||{},act=(t.state==='running'||t.state==='paused')&&LV().bb!==0&&document.hidden;
+    if(!act){if(bsig){bsig='';D.bubbleHide()}return}
+    const cd=t.mode==='cd',run=t.state==='running',e=el(),nm=(typeof aN==='function'?aN(t.actId):'')||'DANI';
+    const sig=[t.state,t.mode,t.t0,t.acc,t.dur,t.actId].join('|');if(sig===bsig)return;
+    const ok=await D.bubbleCan();if(!ok||!ok.ok){bsig='';return}
+    bsig=sig;D.bubbleShow({label:nm,running:run,countdown:cd,ms:cd?Math.max(0,t.dur-e):e,paused:'⏸ '+mmss(cd?Math.max(0,t.dur-e):e)});
+  }catch(x){}
+}
+H.ls_bb=async()=>{LV().bb=LV().bb===0?1:0;save();render();const D=DN();
+  if(LV().bb!==0&&native()&&D&&D.bubbleCan){try{const r=await D.bubbleCan();if(!r.ok&&confirm(T('برای حباب شناور باید در تنظیمات اندروید «نمایش روی برنامه‌های دیگر» را برای DANI روشن کنی. تنظیمات باز شود؟','The floating bubble needs “Display over other apps” enabled for DANI in Android settings. Open settings?')))D.bubblePerm()}catch(x){}}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bsig){bsig='';try{DN().bubbleHide()}catch(x){}}bubbleSync()});
+setInterval(bubbleSync,1500);
+
 /* ---------- (۲) ویجت ---------- */
 let wsig='',psig='';const PIN=()=>(db.set.pin=db.set.pin||{});const LVC_=i=>['#22a38a','#d4a017','#f08a1c','#ef4444','#b91c1c'][i]||'#8AB4FF';
 function widgetSync(){
@@ -265,7 +284,7 @@ function card(){
 function ncard(){if(!native())return'';
   let h='<div class="c" id="ntvcard">'+daniH('🧩','ویجت و اعلان زنده','Widget & live notification');
   {
-    h+='<div class="row" style="margin-top:10px"><button class="chip '+(LV().on?'on':'')+'" data-a="ls_lv">⏱ '+T('تایمر زنده در اعلان','Live timer in notification')+'</button><button class="chip '+(WG().on?'on':'')+'" data-a="ls_wg">🧩 '+T('محتوای ویجت','Widget content')+'</button><button class="chip '+(PIN().on?'on':'')+'" data-a="ls_pin">📌 '+T('پنل سریع در اعلان‌ها','Pinned quick panel')+'</button></div>'+(PIN().on?'<div class="m">'+T('در پرده‌ی اعلان: دکمه‌های آیکون‌دار؛ یک لمس روی فعالیت = شروع شمارش (با مکث، پایان و ثبت، لغو)، 📝 یادداشت سریع و 🏠 باز کردن؛ همه بدون باز کردن برنامه. نتیجه دفعه‌ی بعد که برنامه را باز کنی ثبت می‌شود.','In the notification shade: icon buttons; one tap on an activity starts counting (pause, stop & save, cancel), 📝 quick note and 🏠 open; all without opening the app. Results are saved next time you open the app.')+'</div><div class="row" style="margin-top:8px">'+[['auto',T('خودکار (اخیرها)','Auto (recent)')],['man',T('دستی','Manual')],['mix',T('ترکیبی','Mixed')]].map(x=>'<button class="chip '+((PIN().m||'auto')===x[0]?'on':'')+'" data-a="ls_pinm" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+((PIN().m||'auto')!=='auto'?'<div class="m" style="margin-top:6px">'+T('فعالیت‌های پنل (تا ۴ مورد):','Panel activities (up to 4):')+'</div><div class="row">'+db.acts.filter(a=>a.active!==false&&!a.arch&&a.cat!=='sleep').map(a=>'<button class="chip '+((PIN().sel||[]).includes(a.id)?'on':'')+'" data-a="ls_pina" data-id="'+esc(a.id)+'">'+esc(a.name)+'</button>').join('')+'</div>'+((PIN().m||'auto')==='mix'?'<div class="m">'+T('ترکیبی: انتخاب‌های تو اول می‌آیند و جاهای خالی خودکار با فعالیت‌های اخیر پر می‌شود.','Mixed: your picks come first, empty spots are filled with recent activities.')+'</div>':''):'<div class="m">'+T('خودکار: ۴ فعالیتی که اخیراً بیشتر استفاده کرده‌ای.','Auto: the 4 activities you used most recently.')+'</div>'):'')
+    h+='<div class="row" style="margin-top:10px"><button class="chip '+(LV().on?'on':'')+'" data-a="ls_lv">⏱ '+T('تایمر زنده در اعلان','Live timer in notification')+'</button><button class="chip '+(LV().bb!==0?'on':'')+'" data-a="ls_bb">🫧 '+T('حباب شناور روی برنامه‌های دیگر','Floating bubble over other apps')+'</button><button class="chip '+(WG().on?'on':'')+'" data-a="ls_wg">🧩 '+T('محتوای ویجت','Widget content')+'</button><button class="chip '+(PIN().on?'on':'')+'" data-a="ls_pin">📌 '+T('پنل سریع در اعلان‌ها','Pinned quick panel')+'</button></div>'+(PIN().on?'<div class="m">'+T('در پرده‌ی اعلان: دکمه‌های آیکون‌دار؛ یک لمس روی فعالیت = شروع شمارش (با مکث، پایان و ثبت، لغو)، 📝 یادداشت سریع و 🏠 باز کردن؛ همه بدون باز کردن برنامه. نتیجه دفعه‌ی بعد که برنامه را باز کنی ثبت می‌شود.','In the notification shade: icon buttons; one tap on an activity starts counting (pause, stop & save, cancel), 📝 quick note and 🏠 open; all without opening the app. Results are saved next time you open the app.')+'</div><div class="row" style="margin-top:8px">'+[['auto',T('خودکار (اخیرها)','Auto (recent)')],['man',T('دستی','Manual')],['mix',T('ترکیبی','Mixed')]].map(x=>'<button class="chip '+((PIN().m||'auto')===x[0]?'on':'')+'" data-a="ls_pinm" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+((PIN().m||'auto')!=='auto'?'<div class="m" style="margin-top:6px">'+T('فعالیت‌های پنل (تا ۴ مورد):','Panel activities (up to 4):')+'</div><div class="row">'+db.acts.filter(a=>a.active!==false&&!a.arch&&a.cat!=='sleep').map(a=>'<button class="chip '+((PIN().sel||[]).includes(a.id)?'on':'')+'" data-a="ls_pina" data-id="'+esc(a.id)+'">'+esc(a.name)+'</button>').join('')+'</div>'+((PIN().m||'auto')==='mix'?'<div class="m">'+T('ترکیبی: انتخاب‌های تو اول می‌آیند و جاهای خالی خودکار با فعالیت‌های اخیر پر می‌شود.','Mixed: your picks come first, empty spots are filled with recent activities.')+'</div>':''):'<div class="m">'+T('خودکار: ۴ فعالیتی که اخیراً بیشتر استفاده کرده‌ای.','Auto: the 4 activities you used most recently.')+'</div>'):'')
      +(WG().on?'<div class="row" style="margin-top:6px;gap:6px"><button class="chip '+(WG().dl!==0?'on':'')+'" data-a="ls_wd" data-k="dl">⏳ '+T('شمارنده‌ی موعد','Deadline counter')+'</button><button class="chip '+(WG().qt!==0?'on':'')+'" data-a="ls_wd" data-k="qt">📊 '+T('سهمیه‌ی امروز','Today quota')+'</button><button class="chip '+(WG().nx!==0?'on':'')+'" data-a="ls_wd" data-k="nx">⏭ '+T('برنامه‌ی بعدی','Next plan')+'</button><button class="chip '+(WG().sk!==0?'on':'')+'" data-a="ls_wd" data-k="sk">🔥 '+T('رگه‌ی روزها','Streak')+'</button></div>':'')
       +'<div class="m">'+T('ویجت: روی صفحه‌ی خانه‌ی گوشی نگه دار ← ویجت‌ها ← DANI. (نیازمند APK جدید)','Widget: long-press home screen → Widgets → DANI. (needs the new APK)')+'</div>'}
   return h+'</div>'}
