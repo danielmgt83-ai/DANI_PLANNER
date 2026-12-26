@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.243';
+const VER='2026.11.244';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+ ['📊','تب «گزارش» جمع‌وجورتر شد: «انتخاب محدوده» فشرده (توضیح خروجی‌ها پشت ⓘ)، زبانه‌های نتیجه‌گیری/نمودار/جزئیات در یک ردیف، و «وقت مفید و اتلاف» (با بازه‌ی خودش) پایین‌تر و جمع‌شونده. هیچ قابلیتی حذف نشد.','Reports tab is tidier: a compact Report Range (export notes behind ⓘ), one-row sub-tabs, and “Useful vs wasted” (with its own range) moved lower and collapsible. Nothing removed.'],
  ['🗓','«برنامه» حالا شش بخش همیشه روبه‌رو دارد: امروز · فردا · ساعت‌های پر · عادت و یادآور · توقع هفته و ماه · تقویم موعدها. کاشی‌های «برنامه» و «نتایج» برداشته شد.','Plan now keeps six sections always in view: Today · Tomorrow · Busy hours · Habits · Week & Month · Deadline calendar. The tiles on Plan and Results were removed.'],
  ['🧹','«امروز نشان نده»، یادداشت کوچک و جمع‌وجورسازی خانه حالا حتی با خاموش‌بودن کاشی‌ها هم کار می‌کند؛ ردیف میان‌بر «ابزارها» از خانه رفت (در منو هست).','“Hide today”, the compact notes and the tidier Home now work even with tiles off; the Tools shortcut row left Home (it is in the menu).'],
  ['🧩','همان کاشی‌ها حالا در «برنامه» (فردا · تکرارشونده · قالب‌ها) و «نتایج» (مفید یا تلف‌شده · گزارش · اشتراک) هم هستند؛ صفحه‌ها کوتاه می‌شوند و هیچ قابلیتی حذف نشده. «ویرایش» هر صفحه کاشی‌های همان صفحه را عوض می‌کند.','The same tiles now live in Plan (Tomorrow · Repeating · Templates) and Results (Useful vs wasted · Report · Share). Pages get shorter, nothing removed. “Edit” changes the tiles of that page.'],

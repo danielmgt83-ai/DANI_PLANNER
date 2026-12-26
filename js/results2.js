@@ -44,4 +44,16 @@ PG.res=function(){
   if(rt==='rep'){return bar+analysis(body('rep'))+fold(body('shr'),0)}
   if(rt==='eod'){let x=_res.apply(this,arguments);try{if(window.daniFcList)x+=window.daniFcList()}catch(e){}return x}
   return _res.apply(this,arguments)};
+
+/* v281 — تب «گزارش»: شلوغی کم‌شود، بدون حذف قابلیت: «مفید یا تلف‌شده» (بازه‌ی خودش را دارد) زیر گزارش و جمع‌شونده؛ «انتخاب محدوده» فشرده با توضیحِ ⓘ؛ زبانه‌های ریز در یک ردیف. */
+function tidyRep(){const pg=document.getElementById('pg');if(!pg)return;
+ const rp=pg.querySelector('#rp'),rc=rp&&rp.closest('.c');
+ if(rc&&!rc.classList.contains('tzrng')){rc.classList.add('tzrng');const p=rc.querySelector(':scope>p.m');if(p){const w=document.createElement('details');w.className='tzwhy';const sm=document.createElement('summary');sm.textContent='ⓘ '+T('توضیح خروجی‌ها','About exports');w.appendChild(sm);w.appendChild(p);rc.appendChild(w)}}
+ const tabs=[...pg.querySelectorAll(':scope>.row.np.tabs')];if(tabs[1])tabs[1].classList.add('tzsubt');
+ const ut=pg.querySelector(':scope>.ut-f');
+ if(ut){const d=document.createElement('details');d.className='c ut-fw';d.open=!!window.__utO;const sm=document.createElement('summary');sm.style.cursor='pointer';const h=ut.querySelector('h3');if(h){sm.appendChild(h.cloneNode(true));h.style.display='none'}d.appendChild(sm);ut.classList.remove('c');ut.style.cssText='box-shadow:none;background:none;padding:0;margin:0';d.appendChild(ut);d.addEventListener('toggle',()=>{window.__utO=d.open});
+  const ds=[...pg.querySelectorAll(':scope>details.c')],sh=ds.find(x=>/Progress share|اشتراک پیشرفت/.test(x.textContent));
+  sh?pg.insertBefore(d,sh):pg.appendChild(d)}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(page==='res'&&typeof rt!=='undefined'&&rt==='rep')tidyRep()}catch(e){console.error('rep',e)}return r}}
+try{const st=document.createElement('style');st.textContent='.tzrng h3{margin:0 0 6px}.tzrng .row{gap:6px;flex-wrap:wrap}.tzrng button{padding:5px 11px;font-size:12px;min-height:0}.tzrng input,.tzrng select{font-size:13px;padding:5px 8px;min-height:0}.tzrng input#ra,.tzrng input#rb{width:92px;flex:none}.tzrng select{max-width:130px}.tzwhy summary{cursor:pointer;font-size:11.5px;opacity:.7;margin-top:6px}.tzsubt{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;scrollbar-width:none}.tzsubt::-webkit-scrollbar{display:none}.tzsubt>button{flex:none;padding:6px 12px!important;font-size:.85em!important;min-height:0!important}';document.head.appendChild(st)}catch(e){}
 })();
