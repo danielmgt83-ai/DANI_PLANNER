@@ -152,6 +152,18 @@ public final class DaniPin {
         show(c);
     }
 
+    /* v285: شروع از میان‌بر آیکون، حتی اگر «پنل سریع» خاموش باشد؛ با پایان/لغو دوباره خاموش می‌شود */
+    public static void quickStart(Context c, String id, String name) {
+        SharedPreferences s = sp(c);
+        if (!s.getBoolean("on", false)) s.edit().putBoolean("on", true).putBoolean("tmp", true).apply();
+        start(c, id, name);
+    }
+
+    static void endTmp(Context c) {
+        SharedPreferences s = sp(c);
+        if (s.getBoolean("tmp", false)) s.edit().putBoolean("on", false).putBoolean("tmp", false).apply();
+    }
+
     public static void pause(Context c) {
         SharedPreferences s = sp(c);
         if (s.getString("rid", "").isEmpty() || s.getBoolean("paused", false)) return;
@@ -182,12 +194,14 @@ public final class DaniPin {
             msg = "✅ " + min + " دقیقه ثبت شد: " + s.getString("rn", "");
         }
         s.edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
+        endTmp(c);
         show(c);
         return msg;
     }
 
     public static void cancelRun(Context c) {
         sp(c).edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
+        endTmp(c);
         show(c);
     }
 }

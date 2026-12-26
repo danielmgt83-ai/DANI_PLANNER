@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.247';
+const VER='2026.11.249';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['⏰','حالت تازه‌ی «تا ساعت…» در ثبت فعالیت (مثلاً تا ۱۶:۰۰ مطالعه) با پیشنهاد از برنامه‌ی امروز و وقت آزاد «ساعت‌های من»؛ نوار تایمر با سه پوسته و دکمه‌ی پایانِ قرمز؛ بعد از تمام شدن، کار بعدیِ برنامه نشان داده می‌شود','New “Until time…” mode (e.g. study until 16:00) with suggestions from today’s plan and My Hours free time; timer bar with three skins and a red End button; next planned item shown when time is up'],
+['🔧','اصلاح اعلان تایمر (زمان مکث دیگر ۰ نیست)، ویجت‌های لیستی بدون «در حال بارکردن»، شروع تایمر از میان‌بر آیکون بدون باز شدن برنامه، حباب شناور خودکار','Fixes: timer notification no longer shows 0 when paused, list widgets without “Loading…”, start a timer from the icon shortcut without opening the app, automatic floating bubble'],
 ['🫧','حباب شناور تایمر روی برنامه‌های دیگر (اختیاری؛ نیاز به مجوز نمایش روی برنامه‌های دیگر و APK جدید)','Floating timer bubble over other apps (optional; needs overlay permission and a new APK)'],
 ['📌','میان‌بر نگه‌داشتن آیکون: آیکن دارند و کار اصلی را می‌کنند (ادامه‌ی درس، مرور فلش‌کارت، ثبت فعالیت، برنامه‌ی امروز)؛ آیکن‌ها با APK جدید','Icon long-press shortcuts: now have icons and do the real job (continue lesson, review cards, log activity, today plan); icons need a new APK'],
 ['⏱','نوار تایمر حالا روان کشیده می‌شود و وسط کشیدن نمی‌پرد؛ اعلان تایمر بیرون از برنامه اجازه‌ی اعلان را می‌گیرد','Timer bar drags smoothly without jumping; the out-of-app timer notification now asks for notification permission'],

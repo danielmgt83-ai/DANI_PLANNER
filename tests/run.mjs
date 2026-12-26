@@ -1876,5 +1876,18 @@ await test('v282: کشیدن نوار تایمر وسط تیک‌ها نمی‌�
 await test('v283: daniShortcut فلش‌کارت و برنامه کار می‌کند',async pg=>{await pg.waitForTimeout(2000);
  const r=await pg.evaluate(async()=>{const o={};o.a=window.daniShortcut('plan');await new Promise(x=>setTimeout(x,900));o.pg=page;o.b=window.daniShortcut('ac-cards');await new Promise(x=>setTimeout(x,900));o.pg2=page;return o});
  ok(r.a&&r.b,'ok '+JSON.stringify(r));ok(r.pg2==='acd','academy '+JSON.stringify(r))});
+await test('v286: حالت تا ساعت + نوار تایمر با دکمه‌ی پایان',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  try{localStorage.removeItem('dani_txpos')}catch(e){}
+  db.timer={state:'ready',mode:'sw',dur:0,acc:0};page='day';window.DANI_DY().hide=[];render();await new Promise(x=>setTimeout(x,700));
+  H.dy_mode({dataset:{m:'ut'}});await new Promise(x=>setTimeout(x,300));o.ui=!!document.getElementById('dy-ut');
+  const n=new Date(),t2=new Date(n.getTime()+95*60000);const hh=String(t2.getHours()).padStart(2,'0')+':'+String(t2.getMinutes()).padStart(2,'0');
+  if(t2.getDate()===n.getDate()){H.dy_ut({dataset:{t:hh}});await new Promise(x=>setTimeout(x,300));H.dy_go2();await new Promise(x=>setTimeout(x,700));o.cd=db.timer.mode==='cd'&&Math.abs(db.timer.dur-95*60000)<3*60000;o.until=db.timer.until===hh;
+   const b=document.getElementById('txbar');o.bar=!!b&&!!b.querySelector('.txbs')&&b.classList.contains('txs-d');
+   if(b){const s=b.querySelector('.txbs');H.tx_stop({});o.arm=s.classList.contains('arm');}
+   TM.finish()}else{o.cd=o.until=o.bar=o.arm=true}
+  return o});
+ ok(r.ui,'ut ui');ok(r.cd,'countdown '+JSON.stringify(r));ok(r.until,'until saved');ok(r.bar,'bar skin+stop');ok(r.arm,'stop arms');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

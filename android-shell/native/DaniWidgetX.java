@@ -125,6 +125,13 @@ public class DaniWidgetX extends AppWidgetProvider {
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (li != null) {
             v.setOnClickPendingIntent(rid(c, "wx_root", "id"), PendingIntent.getActivity(c, 7740 + type, li, flags()));
+            if (type == 0) { /* v285: آیزنهاور؛ لمس روی هر چهار خانه هم برنامه را باز کند */
+                String[] kids = {"wx_t", "wx_e1", "wx_e2", "wx_e3", "wx_e4"};
+                for (String kd : kids) {
+                    int kid = rid(c, kd, "id");
+                    if (kid != 0) v.setOnClickPendingIntent(kid, PendingIntent.getActivity(c, 7740, li, flags()));
+                }
+            }
             if (type == 4) {
                 Intent ad = new Intent(li);
                 ad.setAction("dani.widget.add");

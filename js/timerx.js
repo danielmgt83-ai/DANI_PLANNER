@@ -4,7 +4,7 @@
    پس‌زمینه: عکس تم فعال (--hero) / عکس خودت / ساده. داده: db.set.tx = {look,bg,dim,photo}. بعد از pomodoro.js و dock.js بارگذاری شود. */
 (function(){
 const T=window.daniT;
-const TX=()=>{const s=db.set;if(!s.tx||typeof s.tx!=='object')s.tx={};const x=s.tx;if(x.look!=='calm')x.look='ring';if(!['theme','photo','plain'].includes(x.bg))x.bg='theme';if(typeof x.dim!=='number')x.dim=.5;x.dim=Math.min(.85,Math.max(.1,x.dim));return x};
+const TX=()=>{const s=db.set;if(!s.tx||typeof s.tx!=='object')s.tx={};const x=s.tx;if(!['d','l','g'].includes(x.bs))x.bs='d';if(x.look!=='calm')x.look='ring';if(!['theme','photo','plain'].includes(x.bg))x.bg='theme';if(typeof x.dim!=='number')x.dim=.5;x.dim=Math.min(.85,Math.max(.1,x.dim));return x};
 const PM=()=>(db.set.pomo||{});
 const on=()=>['running','paused','ended'].includes((db.timer||{}).state);
 const brk=()=>{const p=PM();return(p.ph==='break'||p.ph==='long')&&p.until>0};
@@ -40,18 +40,18 @@ function draw(){let o=document.getElementById('tx-foc');if(!open){if(o)o.remove(
  if(brk())btn='<button data-a="pm_skip">'+T('رد کردن استراحت','Skip break')+'</button>';
  else if(t.state==='running')btn='<button class="txb" data-a="tx_pause" aria-label="pause">❚❚</button>';
  else if(t.state==='paused')btn='<button class="txb" data-a="tx_res" aria-label="resume">▶</button>';
- const fin=on()?'<button data-a="tx_fin">⏹ '+T('پایان و ثبت','Finish & log')+'</button>':'';
+ const fin=on()?'<button class="txfin" data-a="tx_fin">⏹ '+T('پایان و ثبت','Finish & log')+'</button>':'';
  const body=x.look==='calm'
   ?'<div class="txg"><div id="tx-d" class="txd">'+i.txt+'</div></div>'
   :'<div class="txw">'+ring(i.frac)+'<div class="txc"><div id="tx-d" class="txd">'+i.txt+'</div><div class="txs">'+esc(i.lbl)+'</div></div></div>';
  o.innerHTML='<button class="txx" data-a="tx_close" aria-label="close">✕</button>'
   +(a?'<div class="txt">'+esc(a)+(p.ph==='work'?' · 🍅'+fa(p.dn):'')+'</div>':'')+body
-  +(x.look==='calm'?'<div class="txs">'+esc(i.lbl)+'</div>':'')
+  +(x.look==='calm'?'<div class="txs">'+esc(i.lbl)+'</div>':'')+(t.state==='ended'&&window.daniNextPlan&&window.daniNextPlan()?'<div class="txs">🎯 '+T('بعدش طبق برنامه: ','Next in your plan: ')+esc(window.daniNextPlan().n)+(window.daniNextPlan().s?' · '+fa(window.daniNextPlan().s):'')+'</div>':'')
   +'<div class="txrow">'+btn+fin+'</div>'
   +(on()?'<input class="txn" id="tx-note" placeholder="'+T('یادداشت جلسه…','Session note…')+'" value="'+esc(t.note||'')+'">':'')
   +'<details class="txo"><summary>⚙ '+T('ظاهر','Look')+'</summary><div class="row"><button class="chip '+(x.look==='ring'?'on':'')+'" data-a="tx_set" data-k="look" data-v="ring">◯ '+T('حلقه‌ای','Ring')+'</button><button class="chip '+(x.look==='calm'?'on':'')+'" data-a="tx_set" data-k="look" data-v="calm">✦ '+T('آرام','Calm')+'</button></div>'
   +'<div class="row"><button class="chip '+(x.bg==='theme'?'on':'')+'" data-a="tx_set" data-k="bg" data-v="theme">🎨 '+T('عکس تم','Theme image')+'</button><button class="chip '+(x.bg==='photo'?'on':'')+'" data-a="tx_photo">🖼 '+T('عکس خودم','My photo')+'</button><button class="chip '+(x.bg==='plain'?'on':'')+'" data-a="tx_set" data-k="bg" data-v="plain">▮ '+T('ساده','Plain')+'</button></div>'
-  +'<div class="row"><span>'+T('تیرگی','Dim')+'</span><button class="chip" data-a="tx_dim" data-v="-1">−</button><b>'+fa(Math.round(x.dim*100))+'٪</b><button class="chip" data-a="tx_dim" data-v="1">＋</button></div></details>';
+  +'<div class="row"><span>'+T('نوار کوچک','Small bar')+'</span>'+[['d',T('تیره','Dark')],['l',T('روشن','Light')],['g',T('گرادیان','Gradient')]].map(q=>'<button class="chip '+((x.bs||'d')===q[0]?'on':'')+'" data-a="tx_set" data-k="bs" data-v="'+q[0]+'">'+q[1]+'</button>').join('')+'</div><div class="row"><span>'+T('تیرگی','Dim')+'</span><button class="chip" data-a="tx_dim" data-v="-1">−</button><b>'+fa(Math.round(x.dim*100))+'٪</b><button class="chip" data-a="tx_dim" data-v="1">＋</button></div></details>';
  wake(true);lastKey=key()}
 function tick(){const i=info();
  if(open&&!i){open=false;draw();bar();return}
@@ -71,13 +71,15 @@ function posBar(b){const p=ldPos();
  const end=()=>{b._dg=0;b.classList.remove('txdg');if(d&&d.m){b._mv=Date.now();try{localStorage.setItem(PK,JSON.stringify({x:b.offsetLeft,y:b.offsetTop}))}catch(x){}}d=null};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 document.addEventListener('click',e=>{const b=document.getElementById('txbar');if(b&&b._mv&&Date.now()-b._mv<400&&e.target.closest&&e.target.closest('#txbar')){e.stopImmediatePropagation();e.preventDefault()}},true);
+H.tx_stop=e=>{const b=document.getElementById('txbar'),x=b&&b.querySelector('.txbs');if(!x)return;if(x._arm){clearTimeout(x._arm);x._arm=0;return H.tx_fin()}x.classList.add('arm');x.textContent=T('مطمئنی؟','Sure?');x._arm=setTimeout(()=>{x._arm=0;x.classList.remove('arm');x.textContent='⏹ '+T('پایان','End')},2500)};
 H.tx_home=()=>{try{localStorage.removeItem(PK)}catch(e){}bar()};
 function bar(){let b=document.getElementById('txbar');const i=info();
  if(!i||open){if(b)b.remove();return}
  const t=db.timer||{},nm=on()?aN(t.actId):'';
- const h='<button class="txbo" data-a="tx_open"><span id="txbd" class="txbt">'+i.txt+'</span><small>'+esc(nm||i.lbl)+(nm&&t.state==='paused'?' · '+T('مکث','paused'):'')+'</small></button>'+(on()&&t.state==='running'?'<button class="txbp" data-a="tx_pause" aria-label="pause">❚❚</button>':on()&&t.state==='paused'?'<button class="txbp" data-a="tx_res" aria-label="resume">▶</button>':'');
+ const tp=t.state==='paused',sk=TX().bs||'d',
+ h='<button class="txbo" data-a="tx_open"><i class="txdot'+(tp?' tp':'')+'"></i><span id="txbd" class="txbt">'+i.txt+'</span><small>'+esc(nm||i.lbl)+(nm&&tp?' · '+T('مکث','paused'):'')+'</small></button>'+(on()&&t.state==='running'?'<button class="txbp" data-a="tx_pause" aria-label="pause">❚❚</button>':on()&&tp?'<button class="txbp" data-a="tx_res" aria-label="resume">▶</button>':'')+(on()?'<button class="txbs" data-a="tx_stop" aria-label="finish">⏹ '+T('پایان','End')+'</button>':'');
  if(!b){b=document.createElement('div');b.id='txbar';b.setAttribute('data-nobi','');document.body.appendChild(b)}
- posBar(b);
+ posBar(b);b.classList.remove('txs-d','txs-l','txs-g');b.classList.add('txs-'+sk);
  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}else{const d=document.getElementById('txbd');if(d)d.textContent=i.txt}}
 /* ---------- رویدادها ---------- */
 H.tx_open=()=>{if(!active())return;open=true;draw();bar()};
@@ -95,7 +97,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='tx-note'&&db.t
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open)wake(true)});
 /* دکمه‌ی ورود به تمرکز کنار کارت «ثبت فعالیت» */
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const c=document.getElementById('dytr');if(c&&on()&&!document.getElementById('txopen')){const w=c.querySelector('[data-a="dy_tf"]');if(w&&w.parentNode){const b=document.createElement('button');b.id='txopen';b.className='chip';b.setAttribute('data-a','tx_open');b.textContent='🖥 '+T('تمرکز','Focus');w.parentNode.appendChild(b)}}{const sk=document.documentElement.dataset.skin||'';if(page==='home'&&!IMC[sk]&&!IMC['_'+sk]){IMC['_'+sk]=1;setTimeout(themeImg,600)}}tick()}catch(e){console.error('timerx',e)}return r}}
-const st=document.createElement('style');st.textContent='#txbar{position:fixed;left:50%;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--c,#fff);color:var(--t,inherit);border:1px solid var(--b,#8886);box-shadow:0 4px 18px #0004;max-width:calc(100vw - 16px);touch-action:none;user-select:none;-webkit-user-select:none;will-change:left,top}#txbar.txdg{transition:none;box-shadow:0 8px 26px #0006;opacity:.95}#txbar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}#txbar .txbo{display:flex;align-items:center;gap:8px}#txbar .txbt{font-weight:700;font-variant-numeric:tabular-nums}#txbar small{opacity:.75;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#txbar .txbp{width:32px;height:32px;border-radius:50%;background:var(--ac,#2563eb);color:#fff}'
+const st=document.createElement('style');st.textContent='#txbar{position:fixed;left:50%;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--c,#fff);color:var(--t,inherit);border:1px solid var(--b,#8886);box-shadow:0 4px 18px #0004;max-width:calc(100vw - 16px);touch-action:none;user-select:none;-webkit-user-select:none;will-change:left,top}#txbar.txdg{transition:none;box-shadow:0 8px 26px #0006;opacity:.95}#txbar.txs-d{background:#111827;color:#fff;border-color:#ffffff1a}#txbar.txs-g{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-color:transparent}#txbar.txs-d .txbp,#txbar.txs-g .txbp{background:#ffffff26}#txbar .txdot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px #34d39933;flex:none}#txbar .txdot.tp{background:#fbbf24;box-shadow:0 0 0 3px #fbbf2433}#txbar button{white-space:nowrap;flex:none}#txbar .txbo{flex:0 1 auto;min-width:0}#txbar .txbs{display:flex;align-items:center;background:#ef4444;color:#fff;border-radius:999px;height:32px;padding:0 12px;font-weight:700;font-size:12px}#txbar .txbs.arm{background:#b91c1c}.txf .txrow .txfin{background:#ef4444;color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;border:0}#txbar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}#txbar .txbo{display:flex;align-items:center;gap:8px}#txbar .txbt{font-weight:700;font-variant-numeric:tabular-nums}#txbar small{opacity:.75;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#txbar .txbp{width:32px;height:32px;border-radius:50%;background:var(--ac,#2563eb);color:#fff}'
 +'.txf{position:fixed;inset:0;z-index:99999;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;overflow:auto}.txf .txx{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:18px}.txf .txt{background:#0005;padding:5px 14px;border-radius:20px;backdrop-filter:blur(8px)}'
 +'.txf .txw{position:relative;width:min(68vw,300px);aspect-ratio:1;border-radius:50%;background:#ffffff18;backdrop-filter:blur(14px)}.txf .txr{position:absolute;inset:0;width:100%;height:100%}.txf .txc{position:absolute;inset:0;display:grid;place-content:center;gap:2px}'
 +'.txf .txd{font-size:min(15vw,64px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.txf.calm .txd{font-size:min(20vw,92px);font-weight:300}.txf .txs{opacity:.75;font-size:.95em}'

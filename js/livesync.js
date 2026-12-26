@@ -12,7 +12,7 @@ const native=()=>{try{return !!(cap()&&cap().isNativePlatform&&cap().isNativePla
 const DN=()=>{try{return cap().Plugins.DaniNative||null}catch(e){return null}};
 const S=(k,d)=>{const s=db.set;if(!s[k]||typeof s[k]!=='object')s[k]=Object.assign({},d);return s[k]};
 const LV=()=>S('lv',{on:1}),WG=()=>S('wg',{on:1});
-const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return(h?h+':'+pad(m):pad(Math.floor(ms/60000)))+':'+pad(s)};
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return(h?h+':'+pad(m):pad(Math.floor(t/60)))+':'+pad(s)};
 const say=(m,b)=>{try{toast(m,b)}catch(e){}};
 
 /* ---------- (۱) تایمر زنده در اعلان ---------- */
@@ -24,7 +24,7 @@ function liveSync(){
     const t=db.timer||{},on=LV().on;
     if(on&&t.state==='running'||on&&t.state==='paused'){
       const cd=t.mode==='cd',run=t.state==='running',e=el(),nm=(typeof aN==='function'?aN(t.actId):'')||'DANI';
-      arg={title:'⏱ '+nm,text:cd?T('شمارش معکوس','Countdown'):T('کرنومتر','Stopwatch'),running:run,countdown:cd,base:cd?Date.now()+Math.max(0,t.dur-e):Date.now()-e};
+      arg={title:'⏱ '+nm,text:cd?(t.until?T('تا ساعت ','Until ')+t.until:T('شمارش معکوس','Countdown')):T('کرنومتر','Stopwatch'),running:run,countdown:cd,base:cd?Date.now()+Math.max(0,t.dur-e):Date.now()-e};
       arg.actions=[run?{id:'pause',title:'⏸ '+T('مکث','Pause')}:{id:'resume',title:'▶ '+T('ادامه','Resume')},{id:'stop',title:'⏹ '+T('پایان و ثبت','Finish & log')}];
       if(!run){arg.text='⏸ '+T('مکث','Paused')+' · '+mmss(cd?Math.max(0,t.dur-e):e)}
       sig=[t.state,t.mode,t.t0,t.acc,t.dur,t.actId].join('|');
@@ -56,10 +56,17 @@ async function bubbleSync(){
     bsig=sig;D.bubbleShow({label:nm,running:run,countdown:cd,ms:cd?Math.max(0,t.dur-e):e,paused:'⏸ '+mmss(cd?Math.max(0,t.dur-e):e)});
   }catch(x){}
 }
-H.ls_bb=async()=>{LV().bb=LV().bb===0?1:0;save();render();const D=DN();
+H.ls_bb=async()=>{LV().bb=LV().bb===0?1:0;save();render();const D=DN();try{D&&D.bubbleEnable&&D.bubbleEnable({on:LV().bb!==0})}catch(x){}
   if(LV().bb!==0&&native()&&D&&D.bubbleCan){try{const r=await D.bubbleCan();if(!r.ok&&confirm(T('برای حباب شناور باید در تنظیمات اندروید «نمایش روی برنامه‌های دیگر» را برای DANI روشن کنی. تنظیمات باز شود؟','The floating bubble needs “Display over other apps” enabled for DANI in Android settings. Open settings?')))D.bubblePerm()}catch(x){}}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bsig){bsig='';try{DN().bubbleHide()}catch(x){}}bubbleSync()});
-setInterval(bubbleSync,1500);
+/* v285: اولین‌بار که تایمر روشن است و برنامه جلوی چشم است، یک‌بار برای مجوز حباب می‌پرسد (قبلاً فقط با زدن دکمه‌ی تنظیمات می‌پرسید) */
+let _be=-1;async function bubbleAsk(){try{const D0=DN();const v=LV().bb!==0?1:0;if(D0&&D0.bubbleEnable&&v!==_be){_be=v;D0.bubbleEnable({on:!!v})}}catch(e){}const D=DN();if(!native()||!D||!D.bubbleCan||document.hidden||LV().bb===0)return;
+  const t=db.timer||{};if(t.state!=='running'&&t.state!=='paused')return;
+  let k='';try{k=localStorage.getItem('dani_bbask')||''}catch(e){}if(k)return;
+  try{const r=await D.bubbleCan();if(r&&r.ok){try{localStorage.setItem('dani_bbask','1')}catch(e){}return}
+    try{localStorage.setItem('dani_bbask','1')}catch(e){}
+    if(confirm(T('برای اینکه تایمر بعد از بیرون آمدن از برنامه روی صفحه شناور بماند، باید «نمایش روی برنامه‌های دیگر» را برای DANI روشن کنی. تنظیمات باز شود؟','To keep the timer floating after you leave the app, enable “Display over other apps” for DANI. Open settings?')))D.bubblePerm()}catch(e){}}
+setInterval(()=>{bubbleSync();bubbleAsk()},1500);
 
 /* ---------- (۲) ویجت ---------- */
 let wsig='',psig='';const PIN=()=>(db.set.pin=db.set.pin||{});const LVC_=i=>['#22a38a','#d4a017','#f08a1c','#ef4444','#b91c1c'][i]||'#8AB4FF';

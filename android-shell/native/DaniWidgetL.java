@@ -10,6 +10,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.widget.RemoteViews;
+import android.graphics.Color;
+import android.view.View;
 
 import org.json.JSONObject;
 
@@ -37,9 +39,42 @@ public class DaniWidgetL extends AppWidgetProvider {
     static void push(Context c, AppWidgetManager m, int mode, int wid) {
         try {
             m.updateAppWidget(wid, build(c, mode, wid));
-            int lid = rid(c, "wl_list", "id");
-            if (lid != 0) m.notifyAppWidgetViewDataChanged(wid, lid);
         } catch (Throwable ignored) { }
+    }
+
+    /* v285: سطرها مستقیم داخل ویجت چیده می‌شوند (بدون ListView/سرویس)؛ چون سرویس لیست روی بعضی گوشی‌ها برای همیشه «در حال بارکردن» می‌ماند. */
+    static RemoteViews item(Context c, int mode, JSONObject o, int idx) {
+        RemoteViews rv = new RemoteViews(c.getPackageName(), rid(c, "dani_wl_item", "layout"));
+        int tm = rid(c, "wl_tm", "id"), tt = rid(c, "wl_t", "id"), bar = rid(c, "wl_bar", "id"), row = rid(c, "wl_row", "id");
+        String k = o.optString("k", "t");
+        if ("h".equals(k) || "e".equals(k)) {
+            rv.setTextViewText(tt, o.optString("t", ""));
+            rv.setTextColor(tt, "h".equals(k) ? Color.parseColor("#8AB4FF") : Color.parseColor("#7F8AB8"));
+            rv.setViewVisibility(tm, View.GONE);
+            rv.setViewVisibility(bar, View.INVISIBLE);
+            return rv;
+        }
+        boolean done = o.optInt("x", 0) == 1;
+        rv.setTextViewText(tt, (mode == 0 || mode == 3 ? (done ? "✅ " : "⬜ ") : "") + o.optString("t", ""));
+        rv.setTextColor(tt, done ? Color.parseColor("#7F8AB8") : Color.WHITE);
+        String time = o.optString("tm", "");
+        rv.setTextViewText(tm, time);
+        rv.setViewVisibility(tm, time.isEmpty() ? View.GONE : View.VISIBLE);
+        rv.setViewVisibility(bar, View.VISIBLE);
+        try { rv.setInt(bar, "setBackgroundColor", Color.parseColor(o.optString("c", "#438DF5"))); } catch (Exception ignored) { }
+        try {
+            if (mode == 0 || mode == 3) {
+                Intent bi = new Intent(c, DaniWidgetAction.class);
+                bi.setAction("dani.widget.q");
+                bi.setData(Uri.parse("dani://wlq/" + mode + "/" + idx));
+                bi.putExtra("q", "pl:" + o.optString("d") + ":" + o.optString("i") + ":" + (done ? "0" : "1"));
+                rv.setOnClickPendingIntent(row, PendingIntent.getBroadcast(c, 7800 + idx, bi, flags(false)));
+            } else {
+                Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                if (li != null) rv.setOnClickPendingIntent(row, PendingIntent.getActivity(c, 7830 + mode, li, flags(false)));
+            }
+        } catch (Throwable ignored) { }
+        return rv;
     }
 
     static RemoteViews build(Context c, int mode, int wid) {
@@ -54,20 +89,21 @@ public class DaniWidgetL extends AppWidgetProvider {
         }
         int tid = rid(c, "wl_t", "id"), lid = rid(c, "wl_list", "id"), eid = rid(c, "wl_empty", "id");
         v.setTextViewText(tid, title);
-        Intent si = new Intent(c, DaniListService.class);
-        si.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid);
-        si.putExtra("mode", mode);
-        si.setData(Uri.parse("dani://wl/" + mode + "/" + wid));
-        v.setRemoteAdapter(lid, si);
-        v.setEmptyView(lid, eid);
+        int n = 0;
+        try {
+            org.json.JSONArray a = wxo.optJSONArray("ls" + (mode == 3 ? 0 : mode));
+            v.removeAllViews(lid);
+            if (a != null) {
+                for (int i = 0; i < a.length() && n < 12; i++) {
+                    JSONObject o = a.optJSONObject(i);
+                    if (o == null) continue;
+                    try { v.addView(lid, item(c, mode, o, i)); n++; } catch (Throwable ignored) { }
+                }
+            }
+        } catch (Throwable ignored) { }
+        v.setViewVisibility(eid, n == 0 ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(lid, n == 0 ? View.GONE : View.VISIBLE);
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-        if (mode == 0 || mode == 3) {
-            Intent tpl = new Intent(c, DaniWidgetAction.class);
-            tpl.setAction("dani.widget.q");
-            v.setPendingIntentTemplate(lid, PendingIntent.getBroadcast(c, 7770 + mode, tpl, flags(true)));
-        } else if (li != null) {
-            v.setPendingIntentTemplate(lid, PendingIntent.getActivity(c, 7770 + mode, new Intent(li), flags(true)));
-        }
         if (li != null) v.setOnClickPendingIntent(tid, PendingIntent.getActivity(c, 7780 + mode, li, flags(false)));
         return v;
     }

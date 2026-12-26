@@ -2,7 +2,7 @@
 <!-- v256: میان‌بر نگه‌داشتن آیکون برنامه. هر کدام فقط همان صفحه‌ی موجود را باز می‌کند (daniShortcut در quickaccess.js) -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="dani_sc_today" android:enabled="true" android:icon="@drawable/dani_sc_today" android:shortcutShortLabel="@string/dani_sc_today_s" android:shortcutLongLabel="@string/dani_sc_today_l">
-        <intent android:action="android.intent.action.VIEW" android:data="dani://go/today" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.DaniQuickActivity"><extra android:name="mode" android:value="timer" /></intent>
     </shortcut>
     <shortcut android:shortcutId="dani_sc_plan" android:enabled="true" android:icon="@drawable/dani_sc_plan" android:shortcutShortLabel="@string/dani_sc_plan_s" android:shortcutLongLabel="@string/dani_sc_plan_l">
         <intent android:action="android.intent.action.VIEW" android:data="dani://go/plan" android:targetPackage="app.dani.planner" android:targetClass="app.dani.planner.MainActivity" />

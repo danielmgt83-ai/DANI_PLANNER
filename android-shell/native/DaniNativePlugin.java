@@ -503,6 +503,34 @@ public class DaniNativePlugin extends Plugin {
 
     /* ---------------------------------------------------------- تایمر زنده در اعلان (کرنومتر خودِ اندروید؛ بدون مصرف باتری اضافه) */
     private static final int LIVE_ID = 7710;
+    /* v285: حباب شناور خودکار: وقتی برنامه به پس‌زمینه می‌رود و تایمر زنده روشن است، بدون کمک جاوااسکریپت حباب را نشان بده */
+    private static boolean lvOn = false, lvRun = true, lvCd = false, bbOn = true;
+    private static long lvBase = 0;
+    private static String lvTitle = "DANI", lvText = "";
+
+    @PluginMethod
+    public void bubbleEnable(PluginCall call) {
+        bbOn = call.getBoolean("on", true);
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        try {
+            if (!lvOn || !bbOn) return;
+            long now = System.currentTimeMillis();
+            long ms = lvCd ? Math.max(0, lvBase - now) : Math.max(0, now - lvBase);
+            String label = lvTitle.startsWith("⏱ ") ? lvTitle.substring(2) : lvTitle;
+            DaniBubble.show(getContext().getApplicationContext(), label, lvRun, lvCd, ms, lvText);
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        try { DaniBubble.hide(); } catch (Exception ignored) {}
+    }
 
     @PluginMethod
     public void liveStart(PluginCall call) {
@@ -553,6 +581,9 @@ public class DaniNativePlugin extends Plugin {
                 }
             }
             nm.notify(LIVE_ID, b.build());
+            lvOn = true; lvRun = running; lvCd = call.getBoolean("countdown", false);
+            lvBase = call.getLong("base", System.currentTimeMillis());
+            lvTitle = call.getString("title", "DANI"); lvText = text;
             call.resolve();
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()), e);
@@ -587,6 +618,7 @@ public class DaniNativePlugin extends Plugin {
             NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
             nm.cancel(LIVE_ID);
         } catch (Exception ignored) {}
+        lvOn = false;
         call.resolve();
     }
 
