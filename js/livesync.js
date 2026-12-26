@@ -37,8 +37,10 @@ function liveSync(){
     }
   }catch(e){}
   if(sig===lsig)return;lsig=sig;
-  try{if(arg)D.liveStart(arg);else D.liveStop()}catch(e){}
+  try{if(arg){permLive();D.liveStart(arg)}else D.liveStop()}catch(e){}
 }
+/* v282: اندروید ۱۳+ بدون اجازه‌ی اعلان، اعلان تایمر را نشان نمی‌دهد؛ یک بار هنگام شروع تایمر می‌پرسد */
+let _pl=0;async function permLive(){if(_pl)return;_pl=1;try{const p=cap().Plugins.LocalNotifications;if(!p)return;const r=await p.checkPermissions();if(r.display==='prompt'||r.display==='prompt-with-rationale')await p.requestPermissions()}catch(e){}}
 
 /* ---------- (۲) ویجت ---------- */
 let wsig='',psig='';const PIN=()=>(db.set.pin=db.set.pin||{});const LVC_=i=>['#22a38a','#d4a017','#f08a1c','#ef4444','#b91c1c'][i]||'#8AB4FF';
