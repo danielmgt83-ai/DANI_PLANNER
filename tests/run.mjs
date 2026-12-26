@@ -1824,22 +1824,30 @@ await test('v277: نوار تایمر قابل‌جابه‌جایی + برنا�
   TM.finish();await new Promise(x=>setTimeout(x,800));o.gone=!document.getElementById('txbar');try{localStorage.removeItem('dani_txpos')}catch(e){}return o});
  ok(r.vis,'bar shows');ok(r.moved,'bar draggable '+JSON.stringify(r));ok(r.saved,'position saved');ok(r.gone,'hides after finish');
 });
-await test('v278: کاشی‌های برنامه و نتایج (باز/برگشت، کارت‌ها پشت کاشی)',async pg=>{
- await pg.evaluate(()=>{db.set.tl={off:0,pg:{}};page='plan2';render()});await pg.waitForTimeout(900);
- ok(await pg.evaluate(()=>['tm','rp','tp'].every(i=>!!document.querySelector('.tzt[data-id="'+i+'"]'))),'plan tiles');
- ok(await pg.evaluate(()=>{const c=document.querySelector('#pg .tpc');return !c||getComputedStyle(c).display==='none'}),'tomorrow hidden behind tile');
- await pg.click('.tzt[data-id="tm"]');await pg.waitForTimeout(500);
- ok(await pg.evaluate(()=>{const c=document.querySelector('#pg .tpc');return !!c&&getComputedStyle(c).display!=='none'&&!!document.querySelector('#pg .tzbk')}),'tomorrow opens');
- await pg.click('#pg [data-a="tz_back"]');await pg.waitForTimeout(400);
- ok(await pg.evaluate(()=>!!document.querySelector('.tzg')&&!document.querySelector('.tzbk')),'back to plan');
- await pg.click('.tzt[data-id="rp"]');await pg.waitForTimeout(500);
- ok(await pg.evaluate(()=>[...document.querySelectorAll('#pg details')].some(d=>/Repeating|تکرارشونده/.test(d.textContent)&&getComputedStyle(d).display!=='none')),'repeating opens');
- await pg.evaluate(()=>{H.tz_back()});
- await pg.evaluate(()=>{page='res';render()});await pg.waitForTimeout(900);
- ok(await pg.evaluate(()=>['uw','rg'].every(i=>!!document.querySelector('.tzt[data-id="'+i+'"]'))),'res tiles');
- await pg.click('.tzt[data-id="rg"]');await pg.waitForTimeout(500);
- ok(await pg.evaluate(()=>[...document.querySelectorAll('#pg > *')].some(n=>getComputedStyle(n).display!=='none'&&/Report Range|DANI full report|محدوده|گزارش جامع/.test(n.textContent)&&!n.classList.contains('tzbk'))),'report opens');
- await pg.evaluate(()=>{H.tz_back();page='day';db.set.tl={off:0,pg:{}};render()});
+await test('v279: با خاموش‌بودن کاشی‌ها هم «امروز نشان نده»، یادداشت کوچک و ردیف ابزارها پنهان است',async pg=>{
+ await pg.evaluate(()=>{window.DANI_DY().hide=[];db.set.tl={off:1,pg:{}};page='day';render()});await pg.waitForTimeout(900);
+ ok(await pg.evaluate(()=>!document.querySelector('.tzg')),'no grid when off');
+ ok(await pg.evaluate(()=>{const t=document.querySelector('.tznote textarea');return !!t&&t.getBoundingClientRect().height<60}),'note compact when off');
+ ok(await pg.evaluate(()=>{const d=document.createElement('div');d.className='c';d.innerHTML='<h3>Overdue</h3><p>x</p>';document.getElementById('pg').appendChild(d);daniTiles.apply();return !!d.querySelector('.tzx')}),'dismiss when off');
+ ok(await pg.evaluate(()=>{const r=document.querySelector('#pg .tldoor');return !r||getComputedStyle(r).display==='none'}),'tools row hidden');
+ await pg.evaluate(()=>{db.set.tl={off:0,pg:{}};render()});
+ ok(await pg.evaluate(()=>{page='plan2';render();return !document.querySelector('.tzg')}),'plan page has no tiles');
+ await pg.evaluate(()=>{page='res';render()});
+ ok(await pg.evaluate(()=>!document.querySelector('.tzg')),'results page has no tiles');
+ await pg.evaluate(()=>{page='day';render()});
+});
+await test('v280: برنامه — شش بخش همیشه روبه‌رو (امروز/فردا/ساعت‌های پر/عادت و یادآور/توقع/تقویم)',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};page='plan2';render();await new Promise(x=>setTimeout(x,300));
+  const b=[...document.querySelectorAll('.p2grid>button')];o.n=b.length;
+  const st=()=>daniP2St.get();const go=async k=>{document.querySelector('.p2grid>button[data-k="'+k+'"]').click();await new Promise(x=>setTimeout(x,250))};
+  await go('day');o.today=st().date===todayISO()&&document.querySelector('.p2grid>button.p').dataset.k==='day';
+  await go('tm');o.tm=st().date===addD(todayISO(),1)&&document.querySelector('.p2grid>button.p').dataset.k==='tm';
+  await go('busy');o.busy=st().tab==='bh'&&st().sub==='busy'&&document.querySelector('.p2grid>button.p').dataset.k==='busy';
+  await go('hr');o.hr=st().sub!=='busy'&&document.querySelector('.p2grid>button.p').dataset.k==='hr';
+  await go('exp');o.exp=st().tab==='exp';await go('cal');o.cal=st().tab==='cal';
+  const g=document.querySelector('.p2grid').getBoundingClientRect();o.fit=g.left>=0&&g.right<=innerWidth+1&&g.height<170;
+  return o});
+ ok(r.n===6&&r.today&&r.tm&&r.busy&&r.hr&&r.exp&&r.cal&&r.fit,JSON.stringify(r));
 });
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
