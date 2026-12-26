@@ -1873,5 +1873,8 @@ await test('v282: کشیدن نوار تایمر وسط تیک‌ها نمی‌�
   b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));TM.finish();try{localStorage.removeItem('dani_txpos')}catch(e){}return o});
  ok(r.stay,'no snap back '+JSON.stringify(r));ok(r.ts==='none','touch-action none');
 });
+await test('v283: daniShortcut فلش‌کارت و برنامه کار می‌کند',async pg=>{await pg.waitForTimeout(2000);
+ const r=await pg.evaluate(async()=>{const o={};o.a=window.daniShortcut('plan');await new Promise(x=>setTimeout(x,900));o.pg=page;o.b=window.daniShortcut('ac-cards');await new Promise(x=>setTimeout(x,900));o.pg2=page;return o});
+ ok(r.a&&r.b,'ok '+JSON.stringify(r));ok(r.pg2==='acd','academy '+JSON.stringify(r))});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
