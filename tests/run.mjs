@@ -1861,5 +1861,17 @@ await test('v281: نتایج — تب گزارش جمع‌وجور (محدوده
   rt='stats';render();await new Promise(x=>setTimeout(x,300));o.stats=true;return o});
  ok(r.rng<330&&r.exp&&r.ut&&r.utRange&&r.sub&&r.rep&&r.share&&r.eod,JSON.stringify(r));
 });
+await test('v282: کشیدن نوار تایمر وسط تیک‌ها نمی‌پرد',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  try{localStorage.removeItem('dani_txpos')}catch(e){}
+  TM.start('sw',db.acts[0].id,'',0);await new Promise(x=>setTimeout(x,900));const b=document.getElementById('txbar');
+  const r0=b.getBoundingClientRect();
+  b.dispatchEvent(new PointerEvent('pointerdown',{clientX:r0.left+5,clientY:r0.top+5,bubbles:true}));
+  b.dispatchEvent(new PointerEvent('pointermove',{clientX:r0.left+5-60,clientY:r0.top+5-150,bubbles:true}));
+  const a=b.getBoundingClientRect().top;await new Promise(x=>setTimeout(x,1300));
+  const c=document.getElementById('txbar').getBoundingClientRect().top;o.stay=Math.abs(a-c)<2;o.ts=getComputedStyle(b).touchAction;
+  b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));TM.finish();try{localStorage.removeItem('dani_txpos')}catch(e){}return o});
+ ok(r.stay,'no snap back '+JSON.stringify(r));ok(r.ts==='none','touch-action none');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
