@@ -59,10 +59,24 @@ function android() {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, 'capacitor.config.json'), 'utf8'));
   const javaDir = path.join(app, 'java', ...String(cfg.appId).split('.'));
   fs.mkdirSync(javaDir, { recursive: true });
-  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniBubble.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniWidgetAr.java', 'DaniWidgetGp.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniQuickActivity.java']) {
+  for (const f of ['MainActivity.java', 'DaniNativePlugin.java', 'DaniBubble.java', 'DaniWidget.java', 'DaniWidgetSmall.java', 'DaniWidgetLarge.java', 'DaniWidgetAction.java', 'DaniWidgetX.java', 'DaniWidgetEi.java', 'DaniWidgetCd.java', 'DaniWidgetHm.java', 'DaniWidgetFo.java', 'DaniWidgetAd.java', 'DaniWidgetSt.java', 'DaniWidgetUn.java', 'DaniWidgetL.java', 'DaniWidgetL0.java', 'DaniWidgetL1.java', 'DaniWidgetL2.java', 'DaniWidgetL3.java', 'DaniWidgetMo.java', 'DaniWidgetWk.java', 'DaniWidgetHd.java', 'DaniWidgetHw.java', 'DaniWidgetHr.java', 'DaniWidgetHh.java', 'DaniWidgetPm.java', 'DaniWidgetTd.java', 'DaniWidgetAr.java', 'DaniWidgetGp.java', 'DaniListService.java', 'DaniPin.java', 'DaniPinAction.java', 'DaniFocus.java', 'DaniQuickActivity.java']) {
     let src = fs.readFileSync(path.join(here, 'native', f), 'utf8');
     src = src.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
     fs.writeFileSync(path.join(javaDir, f), src);
+  }
+  // v301: تبدیل آفلاین Vosk فقط اگر فایل خالی android-shell/ENABLE_VOSK گذاشته شده باشد (اگر ساخت خطا داد، فایل را حذف کن)
+  if (fs.existsSync(path.join(here, 'ENABLE_VOSK'))) {
+    let vs = fs.readFileSync(path.join(here, 'optional', 'DaniVosk.java'), 'utf8');
+    vs = vs.replace(/^package\s+[\w.]+;/m, 'package ' + cfg.appId + ';');
+    fs.writeFileSync(path.join(javaDir, 'DaniVosk.java'), vs);
+    const gp = path.join(app, '..', '..', 'build.gradle');
+    if (fs.existsSync(gp)) {
+      let g = fs.readFileSync(gp, 'utf8');
+      if (!g.includes('vosk-android')) {
+        g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.alphacephei:vosk-android:0.3.47'\n    implementation 'net.java.dev.jna:jna:5.13.0@aar'");
+        fs.writeFileSync(gp, g);
+      }
+    }
   }
   const printDir = path.join(app, 'java', 'android', 'print');
   fs.mkdirSync(printDir, { recursive: true });

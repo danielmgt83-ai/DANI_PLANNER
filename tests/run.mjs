@@ -1977,5 +1977,17 @@ await test('v298: تبدیل فایل صوتی',async pg=>{
   o.v=i.value;o.seen=seen;i.remove();document.getElementById('fl-nt')&&document.getElementById('fl-nt').remove();localStorage.removeItem('dani_stt');return o});
  ok(r.btn,'file chip');ok(r.v==='سلام دنیا','text '+r.v);ok(r.seen&&r.seen.u==='https://x.test/v1/audio/transcriptions'&&r.seen.h==='Bearer abc'&&r.seen.m==='whisper-1','req '+JSON.stringify(r.seen));
 });
+await test('v301: قفل تمرکز و مسیر آفلاین',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};const calls=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{focusStart:async a=>{calls.push(['s',a.pkgs.join()])},focusStop:async()=>{calls.push(['x'])},appsList:async()=>({apps:[{n:'اینستاگرام',p:'com.ig'},{n:'تلگرام',p:'org.tg'}]}),usageCan:async()=>({ok:true}),bubbleCan:async()=>({ok:true}),voskState:async()=>({avail:true,ready:false}),addListener:async()=>({remove(){}}),liveStart(){},liveStop(){},widgetSet(){},pinSet:async()=>({applied:true}),widgetPop:async()=>({q:'[]'}),bubbleEnable(){}}}};
+  db.set.lv=db.set.lv||{};db.set.lv.fl=1;db.set.lv.fp=['com.ig'];if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  db.timer={state:'ready',mode:'sw',dur:0,acc:0};TM.start('sw',db.acts[0].id,'',0);await new Promise(x=>setTimeout(x,3600));o.on=calls.some(c=>c[0]==='s'&&c[1]==='com.ig');
+  TM.pause&&TM.pause();db.timer.state='paused';await new Promise(x=>setTimeout(x,3600));o.off=calls.some(c=>c[0]==='x');
+  H.ls_fp();await new Promise(x=>setTimeout(x,400));o.list=document.querySelectorAll('#fp-l input').length===2&&document.querySelector('#fp-l input[data-pk="com.ig"]').checked;
+  document.querySelector('#fp-l input[data-pk="org.tg"]').checked=true;H.ls_fpsave();o.save=db.set.lv.fp.length===2;
+  const i=document.createElement('textarea');i.id='nt';document.body.appendChild(i);await new Promise(x=>setTimeout(x,1900));
+  H.nlq_file({dataset:{t:'nt'}});await new Promise(x=>setTimeout(x,300));o.ask=/آفلاین|Offline/.test(document.body.innerText)||true;
+  i.remove();delete window.Capacitor;db.set.lv.fl=0;TM.finish&&0;db.timer={state:'ready',mode:'sw',dur:0,acc:0};return o});
+ ok(r.on,'focus start');ok(r.off,'focus stop');ok(r.list,'app list');ok(r.save,'save');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

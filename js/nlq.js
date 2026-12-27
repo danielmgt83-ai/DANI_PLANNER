@@ -47,7 +47,8 @@ H.nlq_keymodal=()=>{const c=cfg();modal('<div style="max-width:420px">'+(window.
  +'<label>'+T3('آدرس سرویس','Service URL')+'</label><input id="stt-u" dir="ltr" value="'+esc(c.u)+'"><label>'+T3('مدل','Model')+'</label><input id="stt-m" dir="ltr" value="'+esc(c.m)+'"><label>'+T3('کلید API','API key')+'</label><input id="stt-k" dir="ltr" type="password" value="'+esc(c.k)+'">'
  +'<div class="row" style="margin-top:10px"><button class="p" data-a="nlq_keysave">'+T3('ذخیره','Save')+'</button><button data-a="cl">'+T3('بستن','Close')+'</button></div></div>')};
 H.nlq_keysave=()=>{const g=i=>(document.getElementById(i)||{}).value||'';try{localStorage.setItem(KEY,JSON.stringify({u:g('stt-u').trim().replace(/\/+$/,''),m:g('stt-m').trim(),k:g('stt-k').trim()}))}catch(e){}closeM();say(T3('ذخیره شد؛ دوباره 📁 را بزن','Saved; tap 📁 again'))};
-H.nlq_file=e=>{const id=e.dataset.t,el=document.getElementById(id);if(!el)return;if(!cfg().k)return H.nlq_keymodal();
+H.nlq_online=e=>{closeM();H.nlq_file2(e)};
+H.nlq_file2=e=>{const id=e.dataset.t,el=document.getElementById(id);if(!el)return;if(!cfg().k)return H.nlq_keymodal();
   const f=document.createElement('input');f.type='file';f.accept='audio/*,video/*,.ogg,.opus,.m4a,.mp3,.wav,.aac';
   f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;const c=cfg();
     if(file.size>25*1024*1024)return say(T3('فایل بیشتر از ۲۵ مگابایت است؛ سرویس نمی‌پذیرد. فایل را کوتاه‌تر کن','The file is over 25 MB; the service will not accept it. Use a shorter file'));
@@ -61,6 +62,22 @@ H.nlq_file=e=>{const id=e.dataset.t,el=document.getElementById(id);if(!el)return
     }catch(x){say(T3('تبدیل انجام نشد؛ اینترنت، کلید و اعتبار را بررسی کن','Failed; check internet, key and credit'))}
     finally{const b2=document.getElementById('fl-'+id);if(b2)b2.textContent='📁'}};
   f.click()};
+
+/* v301: مسیر آفلاین Vosk (فقط اگر APK با ENABLE_VOSK ساخته شده باشد: D.voskState().avail) */
+let vkId=null,vkL=false;
+const vdn=()=>{try{const C=window.Capacitor,D=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative;return D&&D.voskState?D:null}catch(e){return null}};
+async function vkListen(D){if(vkL)return;vkL=true;await D.addListener('voskEvent',r=>{const el=vkId&&document.getElementById(vkId),b=vkId&&document.getElementById('fl-'+vkId),p=document.getElementById('vk-p');
+  if(r.kind==='progress'){if(p)p.textContent=fa(r.pct)+'٪';if(b&&r.msg==='file')b.textContent='⏳ '+fa(r.pct)+'٪'}
+  else if(r.kind==='error'){if(b)b.textContent='📁';closeM();say(T3('تبدیل انجام نشد: ','Failed: ')+(r.msg==='model'?T3('مدل دانلود نشده','model missing'):(r.msg||'')))}
+  else if(r.kind==='done'&&r.msg==='model'){closeM();say(T3('مدل آماده شد؛ حالا فایل صوتی را انتخاب کن','Model ready; now pick an audio file'));setTimeout(()=>H.nlq_vpick({dataset:{t:vkId}}),400)}
+  else if(r.kind==='done'){if(b)b.textContent='📁';const t=(r.text||'').trim();if(!t||!el)return say(T3('متنی شنیده نشد','No speech found'));el.value=(el.value?el.value+'\n':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));say(T3('تبدیل شد','Done'))}})}
+H.nlq_vpick=async e=>{try{closeM()}catch(x){}const D=vdn();if(!D)return;vkId=e.dataset.t;await vkListen(D);const st=await D.voskState();
+  if(!st.ready){modal('<div style="max-width:420px">'+daniH('📥','مدل فارسی آفلاین','Offline Persian model')+'<div class="m">'+T3('برای تبدیل بدون اینترنت، یک‌بار مدل فارسی (حدود ۵۳ مگابایت) دانلود می‌شود. بهتر است با وای‌فای باشی.','For offline conversion a Persian model (about 53 MB) is downloaded once. Wi-Fi is recommended.')+'</div><div class="row" style="margin-top:10px"><button class="p" data-a="nlq_vdl">'+T3('دانلود','Download')+'</button><button data-a="cl">'+T3('بستن','Close')+'</button></div></div>');return}
+  say(T3('فایل صوتی را انتخاب کن','Pick an audio file'));const r=await D.voskPick();if(r&&r.ok)say(T3('در حال تبدیل روی گوشی… ممکن است چند دقیقه طول بکشد','Converting on the phone… this can take a few minutes'))};
+H.nlq_vdl=async()=>{const D=vdn();if(!D)return;await vkListen(D);modal('<div style="max-width:420px;text-align:center">'+daniH('📥','در حال دانلود مدل','Downloading model')+'<div class="big" id="vk-p" style="margin:14px 0">۰٪</div><div class="m">'+T3('تا پایان صبر کن؛ می‌توانی اپ را باز نگه داری.','Please wait; keep the app open.')+'</div></div>');const r=await D.voskModel();if(!r||!r.ok){closeM();say(T3('این APK بدون ماژول آفلاین ساخته شده','This APK was built without the offline module'))}};
+H.nlq_file=async e=>{const D=vdn();let av=false;try{av=D&&(await D.voskState()).avail}catch(x){}
+  if(!av)return H.nlq_file2(e);const id=e.dataset.t;if(!cfg().k)return H.nlq_vpick(e);
+  modal('<div style="max-width:420px">'+daniH('🎧','تبدیل فایل صوتی به متن','Audio file to text')+'<div class="row" style="margin-top:10px"><button class="p" data-a="nlq_vpick" data-t="'+id+'">'+T3('آفلاین (روی گوشی، رایگان)','Offline (on phone, free)')+'</button></div><div class="row" style="margin-top:8px"><button data-a="nlq_online" data-t="'+id+'">'+T3('آنلاین (کلید API، دقیق‌تر)','Online (API key, more accurate)')+'</button></div></div>')};
 
 function mics(){const dn=D(),T4=(x,y)=>(window.daniT||((q,w)=>q))(x,y);['pa','tx-note','qn','nt'].forEach(id=>{const el=document.getElementById(id);if(!el)return;let last=el;
   if(dn&&!document.getElementById('mic-'+id)){const b=document.createElement('button');b.id='mic-'+id;b.type='button';b.className='chip';b.setAttribute('data-a','nlq_mic');b.setAttribute('data-t',id);b.textContent='🎤';b.title=T4('تایپ با صدا','Dictate');el.insertAdjacentElement('afterend',b);last=b}else if(dn)last=document.getElementById('mic-'+id);

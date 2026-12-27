@@ -970,6 +970,117 @@ public class DaniNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /* ---------------------------------------------------------- قفل تمرکز (فهرست اپ‌ها + شروع/توقف) */
+    @PluginMethod
+    public void appsList(PluginCall call) {
+        try {
+            android.content.pm.PackageManager pm = getContext().getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN);
+            q.addCategory(Intent.CATEGORY_LAUNCHER);
+            java.util.List<android.content.pm.ResolveInfo> L = pm.queryIntentActivities(q, 0);
+            java.util.TreeMap<String, String> M = new java.util.TreeMap<String, String>();
+            for (android.content.pm.ResolveInfo ri : L) {
+                String p = ri.activityInfo.packageName;
+                if (p.equals(getContext().getPackageName())) continue;
+                M.put(String.valueOf(ri.loadLabel(pm)) + "\u0000" + p, p);
+            }
+            JSArray arr = new JSArray();
+            for (java.util.Map.Entry<String, String> en : M.entrySet()) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("n", en.getKey().substring(0, en.getKey().indexOf('\u0000')));
+                o.put("p", en.getValue());
+                arr.put(o);
+            }
+            JSObject r = new JSObject();
+            r.put("apps", arr);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), e);
+        }
+    }
+
+    @PluginMethod
+    public void focusStart(PluginCall call) {
+        try {
+            java.util.HashSet<String> set = new java.util.HashSet<String>();
+            JSArray a = call.getArray("pkgs");
+            if (a != null) for (int i = 0; i < a.length(); i++) set.add(a.getString(i));
+            DaniFocus.start(getContext(), set, call.getString("title", ""));
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void focusStop(PluginCall call) {
+        try { DaniFocus.stop(); } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    /* ---------------------------------------------------------- تبدیل آفلاین Vosk (اختیاری؛ از طریق reflection تا بدون ماژول هم کامپایل شود) */
+    public void emit(String ev, JSObject o) { notifyListeners(ev, o); }
+
+    private Class<?> voskCls() {
+        try { return Class.forName(getClass().getPackage().getName() + ".DaniVosk"); } catch (Throwable t) { return null; }
+    }
+
+    @PluginMethod
+    public void voskState(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean avail = false, ready = false;
+        try {
+            Class<?> k = voskCls();
+            if (k != null) { avail = true; ready = (Boolean) k.getMethod("ready", Context.class).invoke(null, getContext()); }
+        } catch (Throwable ignored) {}
+        r.put("avail", avail);
+        r.put("ready", ready);
+        call.resolve(r);
+    }
+
+    private boolean voskRunOp(String op, String uri) {
+        try {
+            Class<?> k = voskCls();
+            if (k == null) return false;
+            k.getMethod("run", Context.class, DaniNativePlugin.class, String.class, String.class).invoke(null, getContext(), this, op, uri);
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
+    @PluginMethod
+    public void voskModel(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("ok", voskRunOp("model", ""));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void voskPick(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "video/*", "application/ogg"});
+            startActivityForResult(call, i, "voskPicked");
+        } catch (Exception e) {
+            JSObject r = new JSObject();
+            r.put("ok", false);
+            call.resolve(r);
+        }
+    }
+
+    @ActivityCallback
+    private void voskPicked(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        boolean ok = false;
+        try {
+            if (res.getResultCode() == Activity.RESULT_OK && res.getData() != null && res.getData().getData() != null) {
+                ok = voskRunOp("file", res.getData().getData().toString());
+            }
+        } catch (Exception ignored) {}
+        r.put("ok", ok);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void bubblePerm(PluginCall call) {
         DaniBubble.askPerm(getContext());
