@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.262';
+const VER='2026.11.263';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['📌','حباب «لبه‌ای» (می‌چسبد به کنار صفحه و کم‌رنگ است) و اعلان پین‌شدهٔ مرتب‌تر با عنوان «شروع سریع» و نام‌های کوتاه. نیاز به APK جدید.','New “Edge” bubble look (snaps to the screen edge, semi-transparent) and a tidier pinned panel with a “Quick start” header and shorter names. Needs a new APK.'],
 ['🛠','اصلاح‌ها: تایپ صوتی (اول سرویس گوگل، پیام خطای دقیق)، روی‌هم‌افتادن نوشته در کارت پروژه‌ها، و اعلان تکراری تایمر (وقتی «تایمر زنده» روشن است، پنل سریع تکراری نمی‌شود). نیاز به APK جدید.','Fixes: voice typing (Google service first, precise error messages), overlapping text in the Projects card, and duplicate timer notification (quick panel hides while the live timer shows). Needs a new APK.'],
 ['📁','تبدیل فایل صوتی طولانی (ضبط کلاس، ویس تلگرام) به متن: 📁 کنار یادداشت‌ها. با کلید API خودت (مثلاً Whisper)؛ اختیاری، تا ۲۵ مگابایت. نیاز به APK ندارد.','Transcribe long audio files (lectures, Telegram voice notes): 📁 next to notes. Uses your own API key (e.g. Whisper); optional, up to 25 MB. No APK needed.'],
 ['🎙','تایپ صوتی زنده مثل ChatGPT/Claude: 🎤 را بزن و حرف بزن؛ متن همان‌طور که می‌گویی در خانه نوشته می‌شود (بدون پنجرهٔ جدا). با ⏹ تمام کن. نیاز به APK جدید و اجازهٔ میکروفون.','Live voice typing like ChatGPT/Claude: tap 🎤 and speak; text appears as you talk (no separate popup). Tap ⏹ to finish. Needs a new APK and mic permission.'],

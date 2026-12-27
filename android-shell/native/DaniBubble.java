@@ -102,7 +102,7 @@ public class DaniBubble {
             curRun = running;
             wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
             float d = app.getResources().getDisplayMetrics().density * zs;
-            final boolean ring = "r".equals(bStyle), pill = "p".equals(bStyle);
+            final boolean ring = "r".equals(bStyle), edge = "e".equals(bStyle), pill = "p".equals(bStyle) || edge;
             int ac;
             try { ac = Color.parseColor(bColor); } catch (Exception e) { ac = Color.parseColor("#f59e0b"); }
             LinearLayout box = new LinearLayout(app);
@@ -123,7 +123,8 @@ public class DaniBubble {
                 box.setPadding((int) ((pill ? 12 : 14) * d), (int) ((pill ? 6 : 8) * d), (int) ((pill ? 12 : 14) * d), (int) ((pill ? 6 : 8) * d));
             }
             box.setBackground(bg);
-            if (bName && !ring) {
+            if (edge) box.setAlpha(0.85f);
+            if (bName && !ring && !edge) {
                 TextView t = new TextView(app);
                 t.setTextColor(Color.WHITE);
                 t.setTextSize(pill ? 12 * zs : 11 * zs);
@@ -189,6 +190,7 @@ public class DaniBubble {
                         case MotionEvent.ACTION_UP:
                             if (!moved) toggleMenu(app, lp);
                             else if (dropOn) { DaniNativePlugin.bbSnooze = true; hide(); }
+                            else if (edge) snap(app, lp, v);
                             hideDrop();
                             return true;
                     }
@@ -197,9 +199,21 @@ public class DaniBubble {
             });
             view = box;
             wm.addView(box, lp);
+            if (edge) box.post(new Runnable() { public void run() { snap(app, lp, view); } });
         } catch (Exception ignored) {
             view = null;
         }
+    }
+
+    /* حالت «لبه‌ای»: حباب بعد از رها شدن به نزدیک‌ترین لبهٔ صفحه می‌چسبد */
+    private static void snap(Context app, WindowManager.LayoutParams lp, View v) {
+        try {
+            if (v == null) return;
+            int w = app.getResources().getDisplayMetrics().widthPixels;
+            lp.x = (lp.x + v.getWidth() / 2 < w / 2) ? 0 : Math.max(0, w - v.getWidth());
+            px = lp.x;
+            wm.updateViewLayout(v, lp);
+        } catch (Exception ignored) {}
     }
 
     private static void hideMenu() {

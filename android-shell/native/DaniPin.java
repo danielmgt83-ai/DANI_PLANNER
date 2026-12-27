@@ -65,6 +65,8 @@ public final class DaniPin {
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         PendingIntent home = li == null ? null : PendingIntent.getActivity(c, 7791, li, flags());
         String run = s.getString("rid", "");
+        rv.setViewVisibility(rid(c, "pn_hd", "id"), (run.isEmpty() && big) ? 0 : 8);
+        rv.setTextViewText(rid(c, "pn_hd", "id"), "DANI  ·  شروع سریع");
         int GRAY = Color.parseColor("#8A94A6");
         if (!run.isEmpty()) {
             boolean paused = s.getBoolean("paused", false);
@@ -83,7 +85,7 @@ public final class DaniPin {
             if (big) {
                 if (paused) slot(c, rv, 1, "▶", "ادامه", Color.parseColor("#438DF5"), bc(c, "resume", "r", 7802, null, null), true);
                 else slot(c, rv, 1, "⏸", "مکث", Color.parseColor("#438DF5"), bc(c, "pause", "p", 7802, null, null), true);
-                slot(c, rv, 2, "⏹", "پایان و ثبت", Color.parseColor("#2E9E6B"), bc(c, "stop", "s", 7803, null, null), true);
+                slot(c, rv, 2, "⏹", "پایان", Color.parseColor("#2E9E6B"), bc(c, "stop", "s", 7803, null, null), true);
                 slot(c, rv, 3, "✖", "لغو", Color.parseColor("#D9534F"), bc(c, "cancel", "x", 7804, null, null), true);
                 if (home != null) slot(c, rv, 4, "🏠", "باز کردن", GRAY, home, true);
             }
