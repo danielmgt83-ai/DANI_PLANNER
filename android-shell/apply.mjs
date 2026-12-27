@@ -45,7 +45,7 @@ function android() {
   // 1) مجوزها
   const mf = path.join(app, 'AndroidManifest.xml');
   let x = fs.readFileSync(mf, 'utf8');
-  const perms = ['POST_NOTIFICATIONS', 'SYSTEM_ALERT_WINDOW', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'VIBRATE', 'WAKE_LOCK', 'RECEIVE_BOOT_COMPLETED', 'READ_CALENDAR', 'WRITE_CALENDAR', 'PACKAGE_USAGE_STATS', 'QUERY_ALL_PACKAGES'];
+  const perms = ['POST_NOTIFICATIONS', 'SYSTEM_ALERT_WINDOW', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'VIBRATE', 'WAKE_LOCK', 'RECEIVE_BOOT_COMPLETED', 'READ_CALENDAR', 'WRITE_CALENDAR', 'PACKAGE_USAGE_STATS', 'RECORD_AUDIO', 'QUERY_ALL_PACKAGES'];
   const add = perms.filter(p => !x.includes('android.permission.' + p))
     .map(p => '    <uses-permission android:name="android.permission.' + p + '" />').join('\n');
   if (add) {

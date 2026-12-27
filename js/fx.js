@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.259';
+const VER='2026.11.261';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['📁','تبدیل فایل صوتی طولانی (ضبط کلاس، ویس تلگرام) به متن: 📁 کنار یادداشت‌ها. با کلید API خودت (مثلاً Whisper)؛ اختیاری، تا ۲۵ مگابایت. نیاز به APK ندارد.','Transcribe long audio files (lectures, Telegram voice notes): 📁 next to notes. Uses your own API key (e.g. Whisper); optional, up to 25 MB. No APK needed.'],
+['🎙','تایپ صوتی زنده مثل ChatGPT/Claude: 🎤 را بزن و حرف بزن؛ متن همان‌طور که می‌گویی در خانه نوشته می‌شود (بدون پنجرهٔ جدا). با ⏹ تمام کن. نیاز به APK جدید و اجازهٔ میکروفون.','Live voice typing like ChatGPT/Claude: tap 🎤 and speak; text appears as you talk (no separate popup). Tap ⏹ to finish. Needs a new APK and mic permission.'],
 ['🎤','تایپ با صدا (🎤) کنار «افزودن به برنامه» و «یادداشت جلسه»: بگو «ریاضی ۱۶ تا ۱۷» تا ساعت‌ها خودکار پر شوند. از تشخیص گفتار خود گوشی؛ با بستهٔ فارسی آفلاین بدون اینترنت. نیاز به APK جدید.','Voice typing (🎤) next to “Add to plan” and “Session note”: say “Math 16 to 17” and the times fill in. Uses the phone’s own speech recognition; offline with the Persian pack. Needs a new APK.'],
 ['📱','در پیام «این ساعت چه کردی؟» می‌بینی در آن ساعت کدام اپ‌ها باز بوده‌اند (مثلاً اینستاگرام ۴۰ د). اختیاری و فقط با اجازهٔ خودت؛ نیاز به APK جدید.','The “What did you do this hour?” prompt can show which apps were open (e.g. Instagram 40 m). Optional, only with your permission; needs a new APK.'],
 ['⚡','نوشتن سریع: در «افزودن به برنامه» بنویس «ریاضی ۱۶ تا ۱۷:۳۰» یا «زبان ۴۵ دقیقه»؛ ساعت و مدت خودکار پر می‌شود.','Quick typing: in “Add to plan” write “Math 16 to 17:30” or “English 45 min”; time and duration fill in automatically.'],

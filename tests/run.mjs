@@ -1959,5 +1959,23 @@ await test('v296: تایپ با صدا',async pg=>{
   await H.nlq_mic({dataset:{t:'pa'}});o.v=i.value;o.p1=p1.value;o.p2=p2.value;i.remove();p1.remove();p2.remove();if(b)b.remove();delete window.Capacitor;return o});
  ok(r.mic,'mic button');ok(r.v==='ریاضی'&&r.p1==='16:00'&&r.p2==='17:00','voice→fields '+JSON.stringify(r));
 });
+await test('v297: تایپ زندهٔ صوتی',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};const ls={};window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{speechStart:async()=>({ok:true}),speechStop:async()=>{},addListener:async(n,f)=>{ls[n]=f;return{remove(){}}}}}};
+  const i=document.createElement('input');i.id='pa';document.body.appendChild(i);const p1=document.createElement('input');p1.id='p1';document.body.appendChild(p1);
+  await new Promise(x=>setTimeout(x,1900));const b=document.getElementById('mic-pa');
+  const pr=H.nlq_mic({dataset:{t:'pa'}});await new Promise(x=>setTimeout(x,200));o.on=b.textContent==='⏹';
+  ls.speechPartial({text:'ریاضی'});o.part=i.value;ls.speechEnd({text:'ریاضی ۱۶ تا ۱۷',ok:true});await new Promise(x=>setTimeout(x,200));
+  o.fin=i.value;o.p1=p1.value;o.off=b.textContent==='🎤';i.remove();p1.remove();if(b)b.remove();delete window.Capacitor;return o});
+ ok(r.on,'listening btn');ok(r.part==='ریاضی','partial '+r.part);ok(r.fin==='ریاضی'&&r.p1==='16:00','final '+JSON.stringify(r));ok(r.off,'btn reset');
+});
+await test('v298: تبدیل فایل صوتی',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};localStorage.setItem('dani_stt',JSON.stringify({u:'https://x.test/v1',m:'whisper-1',k:'abc'}));
+  const i=document.createElement('textarea');i.id='nt';document.body.appendChild(i);await new Promise(x=>setTimeout(x,1900));o.btn=!!document.getElementById('fl-nt');
+  const of=window.fetch;let seen=null;window.fetch=async(u,op)=>{seen={u,h:op.headers.Authorization,m:op.body.get('model'),l:op.body.get('language')};return new Response('سلام دنیا',{status:200})};
+  const oc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){Object.defineProperty(this,'files',{value:[new File([new Uint8Array(10)],'a.ogg')]});this.onchange()}else oc.call(this)};
+  H.nlq_file({dataset:{t:'nt'}});await new Promise(x=>setTimeout(x,500));HTMLInputElement.prototype.click=oc;window.fetch=of;
+  o.v=i.value;o.seen=seen;i.remove();document.getElementById('fl-nt')&&document.getElementById('fl-nt').remove();localStorage.removeItem('dani_stt');return o});
+ ok(r.btn,'file chip');ok(r.v==='سلام دنیا','text '+r.v);ok(r.seen&&r.seen.u==='https://x.test/v1/audio/transcriptions'&&r.seen.h==='Bearer abc'&&r.seen.m==='whisper-1','req '+JSON.stringify(r.seen));
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

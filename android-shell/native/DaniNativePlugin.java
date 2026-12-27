@@ -16,6 +16,7 @@ import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.print.DaniPdfPrint;
@@ -61,7 +62,8 @@ import java.util.TimeZone;
 @CapacitorPlugin(
         name = "DaniNative",
         permissions = {
-                @Permission(alias = "calendar", strings = {Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR})
+                @Permission(alias = "calendar", strings = {Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}),
+                @Permission(alias = "mic", strings = {Manifest.permission.RECORD_AUDIO})
         })
 public class DaniNativePlugin extends Plugin {
     private static final String TAG_DESC = "[DANI]";
@@ -827,6 +829,93 @@ public class DaniNativePlugin extends Plugin {
         } catch (Exception ex) {
             call.reject(String.valueOf(ex.getMessage()), ex);
         }
+    }
+
+    /* تایپ زنده با صدا داخل خود برنامه (مثل ChatGPT/Claude): بدون پنجرهٔ گوگل؛ متن نیمه‌کاره با رویداد speechPartial می‌آید و پایان با speechEnd */
+    private android.speech.SpeechRecognizer sr;
+    private String srLang = "fa-IR";
+
+    @PluginMethod
+    public void speechStart(PluginCall call) {
+        srLang = call.getString("lang", "fa-IR");
+        if (getPermissionState("mic") != PermissionState.GRANTED) {
+            requestPermissionForAlias("mic", call, "micPerm");
+            return;
+        }
+        doListen(call);
+    }
+
+    @PermissionCallback
+    private void micPerm(PluginCall call) {
+        if (getPermissionState("mic") == PermissionState.GRANTED) doListen(call);
+        else { JSObject r = new JSObject(); r.put("ok", false); r.put("reason", "denied"); call.resolve(r); }
+    }
+
+    private void doListen(final PluginCall call) {
+        final Context c = getContext();
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            public void run() {
+                JSObject r = new JSObject();
+                try {
+                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(c)) { r.put("ok", false); r.put("reason", "na"); call.resolve(r); return; }
+                    if (sr != null) { try { sr.destroy(); } catch (Exception ignored) {} sr = null; }
+                    sr = android.speech.SpeechRecognizer.createSpeechRecognizer(c);
+                    sr.setRecognitionListener(new android.speech.RecognitionListener() {
+                        public void onReadyForSpeech(Bundle b) {}
+                        public void onBeginningOfSpeech() {}
+                        public void onRmsChanged(float v) {}
+                        public void onBufferReceived(byte[] b) {}
+                        public void onEndOfSpeech() {}
+                        public void onEvent(int t, Bundle b) {}
+                        public void onPartialResults(Bundle b) {
+                            java.util.ArrayList<String> L = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                            if (L != null && !L.isEmpty()) { JSObject o = new JSObject(); o.put("text", L.get(0)); notifyListeners("speechPartial", o); }
+                        }
+                        public void onResults(Bundle b) {
+                            java.util.ArrayList<String> L = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                            JSObject o = new JSObject();
+                            o.put("text", (L != null && !L.isEmpty()) ? L.get(0) : "");
+                            o.put("ok", true);
+                            notifyListeners("speechEnd", o);
+                            try { sr.destroy(); } catch (Exception ignored) {}
+                            sr = null;
+                        }
+                        public void onError(int e) {
+                            JSObject o = new JSObject();
+                            o.put("text", "");
+                            o.put("ok", e == android.speech.SpeechRecognizer.ERROR_NO_MATCH || e == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT);
+                            o.put("err", e);
+                            notifyListeners("speechEnd", o);
+                            try { sr.destroy(); } catch (Exception ignored) {}
+                            sr = null;
+                        }
+                    });
+                    Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, srLang);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
+                    sr.startListening(i);
+                    r.put("ok", true);
+                    call.resolve(r);
+                } catch (Exception e) {
+                    r.put("ok", false);
+                    r.put("reason", "err");
+                    call.resolve(r);
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void speechStop(final PluginCall call) {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            public void run() {
+                try { if (sr != null) sr.stopListening(); } catch (Exception ignored) {}
+                call.resolve();
+            }
+        });
     }
 
     /* ---------------------------------------------------------- تایپ با صدا (پنجرهٔ تشخیص گفتار خود اندروید؛ اگر بستهٔ فارسی آفلاین نصب باشد بدون اینترنت کار می‌کند) */

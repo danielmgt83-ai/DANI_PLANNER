@@ -22,12 +22,48 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='pa')re
 },true);
 
 /* v296: 🎤 تایپ با صدا کنار «افزودن به برنامه» و «یادداشت جلسه» (فقط اندروید؛ از تشخیص گفتار خود گوشی) */
-const D=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative&&C.Plugins.DaniNative.speech?C.Plugins.DaniNative:null}catch(e){return null}};
-H.nlq_mic=async e=>{const id=e.dataset.t,el=document.getElementById(id),d=D();if(!el||!d)return;
-  try{const fa=(window.daniT||((a,b)=>a))('1','0')==='1',r=await d.speech({lang:fa?'fa-IR':'en-US'});
-    if(!r||!r.text){if(r&&r.ok===false)toast((window.daniT||((a,b)=>a))('تشخیص گفتار روی این گوشی در دسترس نیست','Speech recognition is not available on this phone'));return}
-    el.value=(el.value?el.value+' ':'')+r.text;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}};
-function mics(){if(!D())return;['pa','tx-note'].forEach(id=>{const el=document.getElementById(id);if(!el||document.getElementById('mic-'+id))return;const b=document.createElement('button');b.id='mic-'+id;b.type='button';b.className='chip';b.setAttribute('data-a','nlq_mic');b.setAttribute('data-t',id);b.textContent='🎤';b.title=(window.daniT||((a,b)=>a))('تایپ با صدا','Dictate');el.insertAdjacentElement('afterend',b)})}
+const D=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative&&(C.Plugins.DaniNative.speechStart||C.Plugins.DaniNative.speech)?C.Plugins.DaniNative:null}catch(e){return null}};
+let live=null;
+const say=m=>{try{toast(m)}catch(x){}};
+function micOff(){if(!live)return;const b=document.getElementById('mic-'+live.id);if(b){b.textContent='🎤';b.classList.remove('on');b.style.cssText=''}clearTimeout(live.to);try{live.hs.forEach(h=>h.remove&&h.remove())}catch(x){}live=null}
+H.nlq_mic=async e=>{const id=e.dataset.t,el=document.getElementById(id),d=D();if(!el||!d)return;const T2=(a,b)=>(window.daniT||((x,y)=>x))(a,b);
+  if(live){try{d.speechStop&&d.speechStop()}catch(x){}return}
+  const fa=T2('1','0')==='1',lang=fa?'fa-IR':'en-US';
+  if(!d.speechStart){try{const r=await d.speech({lang});if(r&&r.text){el.value=(el.value?el.value+' ':'')+r.text;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}catch(x){}return}
+  const base=el.value,join=t=>(base?base+' ':'')+t;
+  live={id,hs:[],to:setTimeout(()=>{try{d.speechStop()}catch(x){}},60000)};
+  const fin=r=>{const t=(r&&r.text)||'';if(t){el.value=join(t);el.dispatchEvent(new Event('input',{bubbles:true}))}micOff();if(t)el.dispatchEvent(new Event('change',{bubbles:true}));else if(r&&r.ok===false)say(T2('تشخیص گفتار انجام نشد؛ بستهٔ زبان یا اینترنت را بررسی کن','Speech recognition failed; check the language pack or internet'))};
+  try{live.hs.push(await d.addListener('speechPartial',r=>{if(live&&r&&r.text){el.value=join(r.text);el.dispatchEvent(new Event('input',{bubbles:true}))}}));live.hs.push(await d.addListener('speechEnd',fin))}catch(x){}
+  const b=document.getElementById('mic-'+id);if(b){b.textContent='⏹';b.classList.add('on');b.style.cssText='background:#ef4444;color:#fff;animation:nlqp 1s infinite'}
+  try{const r=await d.speechStart({lang});
+    if(!r||r.ok===false){micOff();if(r&&r.reason==='na'){const q=await d.speech({lang});if(q&&q.text){el.value=join(q.text);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}else say(r&&r.reason==='denied'?T2('اجازهٔ میکروفون داده نشد','Microphone permission was denied'):T2('تشخیص گفتار در دسترس نیست','Speech recognition is not available'))}}catch(x){micOff()}};
+{const st=document.createElement('style');st.textContent='@keyframes nlqp{50%{opacity:.55}}';document.head.appendChild(st)}
+/* v298: 📁 تبدیل فایل صوتی (ضبط طولانی، ویس تلگرام…) به متن با سرویس آنلاین سازگار با OpenAI Whisper و کلید خودِ کاربر.
+   کلید فقط در localStorage می‌ماند (در خروجی/پشتیبان برنامه نمی‌آید). فایل بیش از ۲۵ مگابایت را سرویس نمی‌پذیرد. */
+const KEY='dani_stt',cfg=()=>{try{return Object.assign({u:'https://api.openai.com/v1',m:'whisper-1',k:''},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{u:'https://api.openai.com/v1',m:'whisper-1',k:''}}};
+const T3=(a,b)=>(window.daniT||((x,y)=>x))(a,b);
+H.nlq_keymodal=()=>{const c=cfg();modal('<div style="max-width:420px">'+(window.daniH?daniH('🎧','تبدیل صدا به متن (آنلاین)','Audio to text (online)'):'<h3>🎧</h3>')+'<div class="m">'+T3('برای فایل‌های طولانی. کلید API خودت را بگذار (مثلاً OpenAI). کلید فقط روی همین گوشی می‌ماند. صدا برای تبدیل به سرور آن سرویس فرستاده می‌شود و هزینه دارد.','For long files. Paste your own API key (e.g. OpenAI). The key stays on this phone only. Audio is sent to that service and costs money.')+'</div>'
+ +'<label>'+T3('آدرس سرویس','Service URL')+'</label><input id="stt-u" dir="ltr" value="'+esc(c.u)+'"><label>'+T3('مدل','Model')+'</label><input id="stt-m" dir="ltr" value="'+esc(c.m)+'"><label>'+T3('کلید API','API key')+'</label><input id="stt-k" dir="ltr" type="password" value="'+esc(c.k)+'">'
+ +'<div class="row" style="margin-top:10px"><button class="p" data-a="nlq_keysave">'+T3('ذخیره','Save')+'</button><button data-a="cl">'+T3('بستن','Close')+'</button></div></div>')};
+H.nlq_keysave=()=>{const g=i=>(document.getElementById(i)||{}).value||'';try{localStorage.setItem(KEY,JSON.stringify({u:g('stt-u').trim().replace(/\/+$/,''),m:g('stt-m').trim(),k:g('stt-k').trim()}))}catch(e){}closeM();say(T3('ذخیره شد؛ دوباره 📁 را بزن','Saved; tap 📁 again'))};
+H.nlq_file=e=>{const id=e.dataset.t,el=document.getElementById(id);if(!el)return;if(!cfg().k)return H.nlq_keymodal();
+  const f=document.createElement('input');f.type='file';f.accept='audio/*,video/*,.ogg,.opus,.m4a,.mp3,.wav,.aac';
+  f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;const c=cfg();
+    if(file.size>25*1024*1024)return say(T3('فایل بیشتر از ۲۵ مگابایت است؛ سرویس نمی‌پذیرد. فایل را کوتاه‌تر کن','The file is over 25 MB; the service will not accept it. Use a shorter file'));
+    const b=document.getElementById('fl-'+id);if(b)b.textContent='⏳';say(T3('در حال تبدیل صدا به متن… ممکن است چند دقیقه طول بکشد','Transcribing… this can take a few minutes'));
+    try{const fd=new FormData();fd.append('file',file,file.name||'audio.ogg');fd.append('model',c.m);fd.append('response_format','text');fd.append('language',T3('1','0')==='1'?'fa':'en');
+      const r=await fetch(c.u+'/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+c.k},body:fd});
+      if(r.status===401||r.status===403){say(T3('کلید پذیرفته نشد','The key was rejected'));H.nlq_keymodal();return}
+      if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
+      if(!t)return say(T3('متنی شنیده نشد','No speech found'));
+      el.value=(el.value?el.value+'\n':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));say(T3('تبدیل شد','Done'))
+    }catch(x){say(T3('تبدیل انجام نشد؛ اینترنت، کلید و اعتبار را بررسی کن','Failed; check internet, key and credit'))}
+    finally{const b2=document.getElementById('fl-'+id);if(b2)b2.textContent='📁'}};
+  f.click()};
+
+function mics(){const dn=D(),T4=(x,y)=>(window.daniT||((q,w)=>q))(x,y);['pa','tx-note','qn','nt'].forEach(id=>{const el=document.getElementById(id);if(!el)return;let last=el;
+  if(dn&&!document.getElementById('mic-'+id)){const b=document.createElement('button');b.id='mic-'+id;b.type='button';b.className='chip';b.setAttribute('data-a','nlq_mic');b.setAttribute('data-t',id);b.textContent='🎤';b.title=T4('تایپ با صدا','Dictate');el.insertAdjacentElement('afterend',b);last=b}else if(dn)last=document.getElementById('mic-'+id);
+  if(id!=='pa'&&!document.getElementById('fl-'+id)){const f=document.createElement('button');f.id='fl-'+id;f.type='button';f.className='chip';f.setAttribute('data-a','nlq_file');f.setAttribute('data-t',id);f.textContent='📁';f.title=T4('تبدیل فایل صوتی به متن','Transcribe an audio file');last.insertAdjacentElement('afterend',f)}})}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{mics()}catch(e){}return r}}
 setInterval(()=>{try{mics()}catch(e){}},1500);
 })();
