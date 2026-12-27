@@ -1918,5 +1918,16 @@ await test('v289: اندازه‌ی شناور',async pg=>{
   for(let i=0;i<9;i++)H.tx_z({dataset:{v:'-1'}});o.min=db.set.tx.z;for(let i=0;i<15;i++)H.tx_z({dataset:{v:'1'}});o.max=db.set.tx.z;TM.finish();return o});
  ok(r.z===.7,'z '+r.z);ok(r.css==='0.7','css '+r.css);ok(r.fit,'fits');ok(r.row,'picker');ok(r.min===.5&&r.max===1.2,'clamp '+r.min+' '+r.max);
 });
+await test('v291: تایمر شورتکات/پنل به تایمر برنامه وصل است',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  const a=db.acts[0].id;db.timer={state:'ready',mode:'sw',dur:0,acc:0};
+  let q=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{widgetPop:async()=>{const r={q:JSON.stringify(q)};q=[];return r},pinSet:async()=>({applied:true}),liveStart(){},liveStop(){},widgetSet(){},addListener(){}}}};
+  const t0=Date.now()-120000;q=['tstart:'+a+':'+t0];
+  await new Promise(x=>setTimeout(x,3600));o.run=db.timer.state==='running'&&db.timer.t0===t0;o.el=Math.round(el()/60000);
+  q=['tpause:'+(t0+60000)];await new Promise(x=>setTimeout(x,3600));o.pa=db.timer.state==='paused'&&Math.round(db.timer.acc/1000)===60;
+  q=['tresume:'+Date.now(),'tstop:'+(Date.now()+60000)];const n=db.entries.length;await new Promise(x=>setTimeout(x,3600));o.fin=db.timer.state==='ready'&&db.entries.length===n+1;
+  return o});
+ ok(r.run,'start '+JSON.stringify(r));ok(r.el===2,'elapsed '+r.el);ok(r.pa,'pause');ok(r.fin,'stop logs');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
