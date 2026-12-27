@@ -755,6 +755,80 @@ public class DaniNativePlugin extends Plugin {
         call.resolve(o);
     }
 
+    /* ---------------------------------------------------------- مصرف اپ‌ها (اختیاری؛ نیازمند «دسترسی به مصرف اپ‌ها») */
+    @PluginMethod
+    public void usageCan(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean ok = false;
+        try {
+            android.app.AppOpsManager ao = (android.app.AppOpsManager) getContext().getSystemService(Context.APP_OPS_SERVICE);
+            int mode = ao.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getContext().getPackageName());
+            ok = mode == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Exception ignored) {}
+        r.put("ok", ok);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void usagePerm(PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void usageTop(PluginCall call) {
+        try {
+            long from = (long) call.getData().getDouble("from"), to = (long) call.getData().getDouble("to");
+            Context c = getContext();
+            android.app.usage.UsageStatsManager um = (android.app.usage.UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
+            android.app.usage.UsageEvents ev = um.queryEvents(from, to);
+            android.app.usage.UsageEvents.Event e = new android.app.usage.UsageEvents.Event();
+            java.util.HashMap<String, Long> tot = new java.util.HashMap<String, Long>(), st = new java.util.HashMap<String, Long>();
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                String p = e.getPackageName();
+                int t = e.getEventType();
+                if (t == android.app.usage.UsageEvents.Event.MOVE_TO_FOREGROUND) st.put(p, e.getTimeStamp());
+                else if (t == android.app.usage.UsageEvents.Event.MOVE_TO_BACKGROUND && st.containsKey(p)) {
+                    long d = e.getTimeStamp() - st.remove(p);
+                    if (d > 0) tot.put(p, (tot.containsKey(p) ? tot.get(p) : 0L) + d);
+                }
+            }
+            for (java.util.Map.Entry<String, Long> en : st.entrySet()) {
+                long d = to - en.getValue();
+                if (d > 0) tot.put(en.getKey(), (tot.containsKey(en.getKey()) ? tot.get(en.getKey()) : 0L) + d);
+            }
+            java.util.ArrayList<java.util.Map.Entry<String, Long>> L = new java.util.ArrayList<java.util.Map.Entry<String, Long>>(tot.entrySet());
+            java.util.Collections.sort(L, new java.util.Comparator<java.util.Map.Entry<String, Long>>() {
+                public int compare(java.util.Map.Entry<String, Long> a, java.util.Map.Entry<String, Long> b) { return Long.compare(b.getValue(), a.getValue()); }
+            });
+            JSArray arr = new JSArray();
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            for (java.util.Map.Entry<String, Long> en : L) {
+                if (arr.length() >= 3) break;
+                String p = en.getKey();
+                long min = Math.round(en.getValue() / 60000.0);
+                if (min < 1 || p.equals(c.getPackageName()) || p.equals("com.android.systemui") || p.contains("launcher") || p.contains("inputmethod") || p.equals("android")) continue;
+                String name;
+                try { name = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, 0))); }
+                catch (Exception x) { name = p.substring(p.lastIndexOf('.') + 1); }
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("n", name);
+                o.put("m", min);
+                arr.put(o);
+            }
+            JSObject r = new JSObject();
+            r.put("apps", arr);
+            call.resolve(r);
+        } catch (Exception ex) {
+            call.reject(String.valueOf(ex.getMessage()), ex);
+        }
+    }
+
     @PluginMethod
     public void bubblePerm(PluginCall call) {
         DaniBubble.askPerm(getContext());

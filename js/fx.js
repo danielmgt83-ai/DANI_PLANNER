@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.257';
+const VER='2026.11.258';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['📱','در پیام «این ساعت چه کردی؟» می‌بینی در آن ساعت کدام اپ‌ها باز بوده‌اند (مثلاً اینستاگرام ۴۰ د). اختیاری و فقط با اجازهٔ خودت؛ نیاز به APK جدید.','The “What did you do this hour?” prompt can show which apps were open (e.g. Instagram 40 m). Optional, only with your permission; needs a new APK.'],
 ['⚡','نوشتن سریع: در «افزودن به برنامه» بنویس «ریاضی ۱۶ تا ۱۷:۳۰» یا «زبان ۴۵ دقیقه»؛ ساعت و مدت خودکار پر می‌شود.','Quick typing: in “Add to plan” write “Math 16 to 17:30” or “English 45 min”; time and duration fill in automatically.'],
 ['🔒','اعلان تایمر: خط «بعدی در برنامه» و گزینهٔ پنهان‌کردن نام فعالیت روی قفل صفحه (تنظیمات ← ویجت و اعلان زنده). نیاز به APK جدید.','Timer notification: “next in plan” line and an option to hide the activity name on the lock screen (Settings → Widget & live notification). Needs a new APK.'],
 ['✕','نوار تایمر را روی ✕ پایین صفحه رها کن تا بدون ثبت لغو شود؛ «پایان» دو‌مرحله‌ای مطمئن‌تر شد؛ مکث/ادامه/پایان در حباب و اعلان بدون باز شدن اپ (APK جدید) و حباب را می‌شود روی ✕ رها کرد.','Drop the timer bar on the ✕ to cancel without logging; two-step End is more reliable; Pause/Resume/End from the bubble & notification without opening the app (new APK); bubble can be dropped on ✕.'],

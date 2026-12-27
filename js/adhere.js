@@ -32,7 +32,15 @@ function ask(b,d,follow){const cur=nowM(),en=Math.max(b.s+5,Math.min(cur,b.e));
    +'<div class="m"><b>'+nm(b.a)+'</b> · <bdi dir="ltr">'+hh(b.s)+' – '+hh(b.e)+'</bdi></div>'
    +'<div class="row" style="margin-top:10px"><button class="p" data-a="ad_start" data-aid="'+b.a+'">▶ '+T('شروع تایمر','Start timer')+'</button></div>'
    +(follow?'<div class="row" style="margin-top:8px"><button class="chip" data-a="dy_gap" data-s="'+b.s+'" data-e="'+en+'" data-d="'+d+'">✍ '+T('کار دیگری کردم','I did something else')+'</button><button class="chip" data-a="ad_waste" data-s="'+b.s+'" data-e="'+en+'">🟠 '+T('وقتم تلف شد','Wasted it')+'</button></div>':'')
-   +'<div class="row" style="margin-top:8px"><button data-a="cl">'+T('بعداً','Later')+'</button></div></div>')}
+   +(follow?'<div id="ad-us" class="m" style="margin-top:8px"></div>':'')
+   +'<div class="row" style="margin-top:8px"><button data-a="cl">'+T('بعداً','Later')+'</button></div></div>');if(follow)usage(b,en,d)}
+/* v295: «در این ساعت کدام اپ‌ها باز بود؟» (فقط اندروید؛ با اجازه‌ی «دسترسی به مصرف اپ‌ها» که خودت در تنظیمات اندروید می‌دهی) */
+async function usage(b,en,d){const el=()=>document.getElementById('ad-us');try{const C=window.Capacitor,D=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative;if(!D||!D.usageCan||!el())return;
+  const c=await D.usageCan();if(!c||!c.ok){if(el())el().innerHTML='<button class="chip" data-a="ad_usperm">📱 '+T('نشان‌دادن اپ‌هایی که باز بوده‌ای','Show which apps you used')+'</button>';return}
+  const day=new Date(d+'T00:00:00').getTime(),r=await D.usageTop({from:day+b.s*60000,to:day+en*60000});const L=(r&&r.apps)||[];if(!el())return;
+  el().innerHTML=L.length?'📱 '+L.map(x=>esc(x.n)+' <b>'+fa(x.m)+'</b> '+T('د','m')).join(' · '):'📱 '+T('اپ مهمی باز نبوده','No notable app use')}catch(e){}}
+H.ad_usperm=()=>{try{const D=window.Capacitor.Plugins.DaniNative;D.usagePerm();toast(T('اجازه‌ی «دسترسی به مصرف اپ‌ها» را برای DANI روشن کن و برگرد','Enable “Usage access” for DANI, then come back'))}catch(e){}};
+
 const prev=window.daniNotifRoute;
 window.daniNotifRoute=function(k,n){k=String(k||'');
   if(/^adf-/.test(k)){try{const m=k.match(/^adf-(\d{4}-\d\d-\d\d)-(.+)$/);const d=m&&m[1],b=m&&blocks(d).find(x=>String(x.id)===m[2]);if(b){page='day';render();ask(b,d,true);return true}}catch(e){}return false}
