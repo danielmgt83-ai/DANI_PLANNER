@@ -119,9 +119,24 @@ public class DaniNativePlugin extends Plugin {
             android.content.SharedPreferences.Editor e = DaniPin.sp(getContext()).edit();
             e.putBoolean("on", call.getBoolean("on", false));
             e.putString("acts", call.getString("acts", "[]"));
+            boolean applied = true;
+            if (call.getData().has("run")) {
+                /* تایمر برنامه مرجع است؛ تا وقتی رویدادهای پنل هنوز به برنامه نرسیده‌اند، حالت را بازنویسی نکن */
+                String pend = getContext().getSharedPreferences("dani_widget", Context.MODE_PRIVATE).getString("q", "[]");
+                if (pend.length() > 2) applied = false;
+                else if (call.getBoolean("run", false)) {
+                    e.putString("rid", call.getString("rid", "")).putString("rn", call.getString("rn", ""))
+                     .putLong("base", lng(call, "base", System.currentTimeMillis())).putLong("acc", lng(call, "acc", 0))
+                     .putBoolean("paused", call.getBoolean("paused", false));
+                } else {
+                    e.remove("rid").remove("rn").putBoolean("paused", false);
+                }
+            }
             e.apply();
             DaniPin.show(getContext());
-            call.resolve();
+            JSObject rr = new JSObject();
+            rr.put("applied", applied);
+            call.resolve(rr);
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()), e);
         }
@@ -508,6 +523,11 @@ public class DaniNativePlugin extends Plugin {
     private static long lvBase = 0;
     private static String lvTitle = "DANI", lvText = "";
 
+    /* عدد را حتی اگر اعشاری یا Double آمده باشد درست بخوان (قبلاً مقدار اعشاری به صفر/الان برمی‌گشت) */
+    private static long lng(PluginCall call, String k, long d) {
+        try { return (long) call.getData().getDouble(k); } catch (Exception e) { return d; }
+    }
+
     @PluginMethod
     public void bubbleEnable(PluginCall call) {
         bbOn = call.getBoolean("on", true);
@@ -561,7 +581,7 @@ public class DaniNativePlugin extends Plugin {
             b.setShowWhen(true);
             boolean running = call.getBoolean("running", true);
             if (running) {
-                long base = call.getLong("base", System.currentTimeMillis());
+                long base = lng(call, "base", System.currentTimeMillis());
                 b.setWhen(base);
                 b.setUsesChronometer(true);
                 if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(call.getBoolean("countdown", false));
@@ -587,7 +607,7 @@ public class DaniNativePlugin extends Plugin {
             }
             nm.notify(LIVE_ID, b.build());
             lvOn = true; lvRun = running; lvCd = call.getBoolean("countdown", false);
-            lvBase = call.getLong("base", System.currentTimeMillis());
+            lvBase = lng(call, "base", System.currentTimeMillis());
             lvTitle = call.getString("title", "DANI"); lvText = text;
             call.resolve();
         } catch (Exception e) {
@@ -647,7 +667,7 @@ public class DaniNativePlugin extends Plugin {
         final String label = call.getString("label", "DANI");
         final boolean running = call.getBoolean("running", true);
         final boolean cd = call.getBoolean("countdown", false);
-        final long ms = call.getLong("ms", 0L);
+        final long ms = lng(call, "ms", 0L);
         final String pt = call.getString("paused", "");
         final float zz = call.getFloat("z", 0.8f);
         new Handler(Looper.getMainLooper()).post(new Runnable() {

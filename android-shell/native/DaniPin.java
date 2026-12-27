@@ -149,6 +149,7 @@ public final class DaniPin {
     public static void start(Context c, String id, String name) {
         long now = System.currentTimeMillis();
         sp(c).edit().putString("rid", id).putString("rn", name).putLong("base", now).putLong("t0", now).putLong("acc", 0).putBoolean("paused", false).apply();
+        queue(c, "tstart:" + id + ":" + now);
         show(c);
     }
 
@@ -168,6 +169,7 @@ public final class DaniPin {
         SharedPreferences s = sp(c);
         if (s.getString("rid", "").isEmpty() || s.getBoolean("paused", false)) return;
         s.edit().putLong("acc", System.currentTimeMillis() - s.getLong("base", 0)).putBoolean("paused", true).apply();
+        queue(c, "tpause:" + System.currentTimeMillis());
         show(c);
     }
 
@@ -175,6 +177,7 @@ public final class DaniPin {
         SharedPreferences s = sp(c);
         if (!s.getBoolean("paused", false)) return;
         s.edit().putLong("base", System.currentTimeMillis() - s.getLong("acc", 0)).putBoolean("paused", false).apply();
+        queue(c, "tresume:" + System.currentTimeMillis());
         show(c);
     }
 
@@ -187,10 +190,11 @@ public final class DaniPin {
         long min = Math.round(el / 60000.0);
         String msg;
         if (el < 30000) {
+            queue(c, "tcancel:" + System.currentTimeMillis());
             msg = "لغو شد (کمتر از نیم‌دقیقه)";
         } else {
             if (min < 1) min = 1;
-            queue(c, "tlog:" + rid + ":" + s.getLong("t0", System.currentTimeMillis()) + ":" + min);
+            queue(c, "tstop:" + System.currentTimeMillis());
             msg = "✅ " + min + " دقیقه ثبت شد: " + s.getString("rn", "");
         }
         s.edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
@@ -200,6 +204,7 @@ public final class DaniPin {
     }
 
     public static void cancelRun(Context c) {
+        queue(c, "tcancel:" + System.currentTimeMillis());
         sp(c).edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
         endTmp(c);
         show(c);
