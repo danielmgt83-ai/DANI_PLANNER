@@ -120,6 +120,8 @@ public final class DaniPin {
                 ch.enableVibration(false);
                 nm.createNotificationChannel(ch);
             }
+            /* v299: وقتی «تایمر زنده در اعلان» روشن است و تایمر کار می‌کند، همان اعلان زنده کافی است؛ دو اعلان تکراری نشان نده */
+            if (!s.getString("rid", "").isEmpty() && DaniNativePlugin.lvOn) { nm.cancel(ID); return; }
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
             int ic = rid(c, "ic_stat_dani", "drawable");
             b.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_lock_idle_alarm);

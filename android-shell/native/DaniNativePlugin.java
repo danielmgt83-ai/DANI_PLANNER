@@ -668,6 +668,7 @@ public class DaniNativePlugin extends Plugin {
                 lvOn = false;
                 ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(LIVE_ID);
                 DaniBubble.hide();
+                try { DaniPin.show(c); } catch (Exception ignored) {}
                 android.widget.Toast.makeText(c, "✅ " + lvTitle, android.widget.Toast.LENGTH_SHORT).show();
                 return;
             } else return;
@@ -711,6 +712,7 @@ public class DaniNativePlugin extends Plugin {
             if (timerPending(c)) { call.resolve(); return; }
             lvOn = true;
             postLive(c);
+            try { DaniPin.show(c); } catch (Exception ignored) {}
             call.resolve();
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()), e);
@@ -746,6 +748,7 @@ public class DaniNativePlugin extends Plugin {
             nm.cancel(LIVE_ID);
         } catch (Exception ignored) {}
         lvOn = false;
+        try { DaniPin.show(getContext()); } catch (Exception ignored) {}
         call.resolve();
     }
 
@@ -834,10 +837,14 @@ public class DaniNativePlugin extends Plugin {
     /* تایپ زنده با صدا داخل خود برنامه (مثل ChatGPT/Claude): بدون پنجرهٔ گوگل؛ متن نیمه‌کاره با رویداد speechPartial می‌آید و پایان با speechEnd */
     private android.speech.SpeechRecognizer sr;
     private String srLang = "fa-IR";
+    private int srTry = 0;
+    private boolean srOffline = false;
 
     @PluginMethod
     public void speechStart(PluginCall call) {
         srLang = call.getString("lang", "fa-IR");
+        srOffline = Boolean.TRUE.equals(call.getBoolean("offline", false));
+        srTry = 0;
         if (getPermissionState("mic") != PermissionState.GRANTED) {
             requestPermissionForAlias("mic", call, "micPerm");
             return;
@@ -857,9 +864,13 @@ public class DaniNativePlugin extends Plugin {
             public void run() {
                 JSObject r = new JSObject();
                 try {
-                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(c)) { r.put("ok", false); r.put("reason", "na"); call.resolve(r); return; }
+                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(c)) { r.put("ok", false); r.put("reason", "na"); if (call != null) call.resolve(r); return; }
                     if (sr != null) { try { sr.destroy(); } catch (Exception ignored) {} sr = null; }
-                    sr = android.speech.SpeechRecognizer.createSpeechRecognizer(c);
+                    sr = null;
+                    if (srTry == 0) {
+                        try { sr = android.speech.SpeechRecognizer.createSpeechRecognizer(c, new android.content.ComponentName("com.google.android.googlequicksearchbox", "com.google.android.voicesearch.serviceapi.GoogleRecognitionService")); } catch (Exception ignored) { sr = null; }
+                    }
+                    if (sr == null) sr = android.speech.SpeechRecognizer.createSpeechRecognizer(c);
                     sr.setRecognitionListener(new android.speech.RecognitionListener() {
                         public void onReadyForSpeech(Bundle b) {}
                         public void onBeginningOfSpeech() {}
@@ -881,6 +892,14 @@ public class DaniNativePlugin extends Plugin {
                             sr = null;
                         }
                         public void onError(int e) {
+                            if (srTry == 0 && (e == 5 || e == 11 || e == 12 || e == 13 || e == 3 || e == 8)) {
+                                /* سرویس گوگل جواب نداد → یک بار با سرویس پیش‌فرض گوشی امتحان کن */
+                                srTry = 1;
+                                try { sr.destroy(); } catch (Exception ignored) {}
+                                sr = null;
+                                doListen(null);
+                                return;
+                            }
                             JSObject o = new JSObject();
                             o.put("text", "");
                             o.put("ok", e == android.speech.SpeechRecognizer.ERROR_NO_MATCH || e == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT);
@@ -894,15 +913,15 @@ public class DaniNativePlugin extends Plugin {
                     i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                     i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, srLang);
                     i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-                    i.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                    if (srOffline) i.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
                     i.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
                     sr.startListening(i);
                     r.put("ok", true);
-                    call.resolve(r);
+                    if (call != null) call.resolve(r);
                 } catch (Exception e) {
                     r.put("ok", false);
                     r.put("reason", "err");
-                    call.resolve(r);
+                    if (call != null) call.resolve(r);
                 }
             }
         });
@@ -925,7 +944,6 @@ public class DaniNativePlugin extends Plugin {
             Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, call.getString("lang", "fa-IR"));
-            i.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             startActivityForResult(call, i, "speechDone");
         } catch (Exception e) {

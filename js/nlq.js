@@ -24,6 +24,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='pa')re
 /* v296: 🎤 تایپ با صدا کنار «افزودن به برنامه» و «یادداشت جلسه» (فقط اندروید؛ از تشخیص گفتار خود گوشی) */
 const D=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative&&(C.Plugins.DaniNative.speechStart||C.Plugins.DaniNative.speech)?C.Plugins.DaniNative:null}catch(e){return null}};
 let live=null;
+const errMsg=(c,T2)=>c===12||c===13?T2('زبان فارسی روی تشخیص گفتار این گوشی پشتیبانی نمی‌شود؛ در تنظیمات گوشی ← مدیریت عمومی ← زبان ← «تایپ با صدا» فارسی را اضافه کن','Persian is not available in this phone’s speech recognition; add it in phone settings → Voice typing'):c===2||c===4||c===11?T2('اینترنت لازم است (یا بستهٔ آفلاین فارسی را نصب کن)','Internet is needed (or install the offline Persian pack)'):c===9?T2('اجازهٔ میکروفون داده نشده','Microphone permission missing'):c===3?T2('میکروفون در دسترس نیست','Microphone unavailable'):T2('تشخیص گفتار انجام نشد (کد ','Speech recognition failed (code ')+(c==null?'?':c)+T2(')',')');
 const say=m=>{try{toast(m)}catch(x){}};
 function micOff(){if(!live)return;const b=document.getElementById('mic-'+live.id);if(b){b.textContent='🎤';b.classList.remove('on');b.style.cssText=''}clearTimeout(live.to);try{live.hs.forEach(h=>h.remove&&h.remove())}catch(x){}live=null}
 H.nlq_mic=async e=>{const id=e.dataset.t,el=document.getElementById(id),d=D();if(!el||!d)return;const T2=(a,b)=>(window.daniT||((x,y)=>x))(a,b);
@@ -32,7 +33,7 @@ H.nlq_mic=async e=>{const id=e.dataset.t,el=document.getElementById(id),d=D();if
   if(!d.speechStart){try{const r=await d.speech({lang});if(r&&r.text){el.value=(el.value?el.value+' ':'')+r.text;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}catch(x){}return}
   const base=el.value,join=t=>(base?base+' ':'')+t;
   live={id,hs:[],to:setTimeout(()=>{try{d.speechStop()}catch(x){}},60000)};
-  const fin=r=>{const t=(r&&r.text)||'';if(t){el.value=join(t);el.dispatchEvent(new Event('input',{bubbles:true}))}micOff();if(t)el.dispatchEvent(new Event('change',{bubbles:true}));else if(r&&r.ok===false)say(T2('تشخیص گفتار انجام نشد؛ بستهٔ زبان یا اینترنت را بررسی کن','Speech recognition failed; check the language pack or internet'))};
+  const fin=r=>{const t=(r&&r.text)||'';if(t){el.value=join(t);el.dispatchEvent(new Event('input',{bubbles:true}))}micOff();if(t)el.dispatchEvent(new Event('change',{bubbles:true}));else if(r&&r.ok===false)say(errMsg(r.err,T2));else say(T2('چیزی شنیده نشد؛ نزدیک‌تر و واضح‌تر بگو','Nothing heard; speak closer and clearer'))};
   try{live.hs.push(await d.addListener('speechPartial',r=>{if(live&&r&&r.text){el.value=join(r.text);el.dispatchEvent(new Event('input',{bubbles:true}))}}));live.hs.push(await d.addListener('speechEnd',fin))}catch(x){}
   const b=document.getElementById('mic-'+id);if(b){b.textContent='⏹';b.classList.add('on');b.style.cssText='background:#ef4444;color:#fff;animation:nlqp 1s infinite'}
   try{const r=await d.speechStart({lang});
