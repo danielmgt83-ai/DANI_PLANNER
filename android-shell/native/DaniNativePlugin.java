@@ -555,7 +555,7 @@ public class DaniNativePlugin extends Plugin {
 
     private static String lvSub = "", lvColor = "", lvActs = "[]";
     private static long lvPaused = 0;
-    static boolean bbSnooze = false;
+    static boolean bbSnooze = false, lvPv = false;
 
     /* صف رویدادهای تایمر که هنوز به برنامه نرسیده؛ تا خالی نشده، حالت جاوااسکریپت (کهنه) نباید اعلان/حباب را بازنویسی کند */
     static boolean timerPending(Context c) {
@@ -589,7 +589,7 @@ public class DaniNativePlugin extends Plugin {
             b.setOngoing(true);
             b.setOnlyAlertOnce(true);
             b.setCategory(android.app.Notification.CATEGORY_PROGRESS);
-            b.setVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            b.setVisibility(lvPv ? android.app.Notification.VISIBILITY_PRIVATE : android.app.Notification.VISIBILITY_PUBLIC);
             try { if (!lvColor.isEmpty()) b.setColor(android.graphics.Color.parseColor(lvColor)); } catch (Exception ignored) {}
             if (!lvSub.isEmpty()) b.setSubText(lvSub);
             b.setShowWhen(true);
@@ -621,6 +621,21 @@ public class DaniNativePlugin extends Plugin {
                     ai.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     b.addAction(0, o.optString("title"), android.app.PendingIntent.getActivity(c, 7720 + i, ai, fl));
                 }
+            }
+            if (lvPv) {
+                /* نسخهٔ قفل صفحه: فقط عدد، بدون نام فعالیت */
+                android.app.Notification.Builder pb = Build.VERSION.SDK_INT >= 26
+                        ? new android.app.Notification.Builder(c, "dani-live-v1") : new android.app.Notification.Builder(c);
+                pb.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_lock_idle_alarm);
+                pb.setContentTitle("DANI");
+                if (lvRun) {
+                    pb.setWhen(lvBase);
+                    pb.setUsesChronometer(true);
+                    if (Build.VERSION.SDK_INT >= 24) pb.setChronometerCountDown(lvCd);
+                } else {
+                    pb.setContentText(lvText);
+                }
+                b.setPublicVersion(pb.build());
             }
             nm.notify(LIVE_ID, b.build());
         } catch (Exception ignored) {}
@@ -676,6 +691,7 @@ public class DaniNativePlugin extends Plugin {
             lvText = call.getString("text", "");
             lvSub = call.getString("sub", "");
             lvColor = call.getString("color", "");
+            lvPv = call.getInt("pv", 0) != 0;
             JSArray acts = call.getArray("actions");
             lvActs = acts != null ? acts.toString() : "[]";
             try {
