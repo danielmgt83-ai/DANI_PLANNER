@@ -1943,5 +1943,14 @@ await test('v292: پایان دو‌مرحله‌ای ثبت می‌کند و �
   o.cancel=db.timer.state==='ready'&&db.entries.length===n2&&!document.getElementById('txx');return o});
  ok(r.arm,'arm stays');ok(r.logged,'logged');ok(r.zone,'x zone');ok(r.cancel,'cancel '+JSON.stringify(r));
 });
+await test('v294: نوشتن سریع ساعت در افزودن به برنامه',async pg=>{
+ const r=await pg.evaluate(()=>{const f=window.daniNlq,o={};
+  const a=f('ریاضی ۱۶ تا ۱۷:۳۰');o.a=a.name==='ریاضی'&&a.st==='16:00'&&a.en==='17:30';
+  const b=f('مطالعه عصر 5 تا 6');o.b=b.name==='مطالعه'&&b.st==='17:00'&&b.en==='18:00';
+  const c=f('زبان ساعت ۸:۱۵ ۴۵ دقیقه');o.c=c.name==='زبان'&&c.st==='08:15'&&c.goal===45;
+  const d=f('ورزش');o.d=d.name==='ورزش'&&!d.st&&!d.goal;
+  const e=f('فیزیک 2 ساعت');o.e=e.name==='فیزیک'&&e.goal===120&&!e.st;return o});
+ ok(r.a,'range');ok(r.b,'pm '+JSON.stringify(r));ok(r.c,'single+min');ok(r.d,'plain');ok(r.e,'hours');
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
