@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.253';
+const VER='2026.11.254';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🔗','تایمر شورتکات/پنل اعلان/حباب/اعلان زنده حالا همه یک تایمر واحدِ برنامه‌اند: شروع از شورتکات در خود اپ هم دیده می‌شود و شمارش حباب از صفر شروع نمی‌شود. نیاز به APK جدید.','Shortcut/panel/bubble/live notification now share ONE timer with the app: starting from the shortcut shows in the app, and the bubble no longer restarts from zero. Needs a new APK.'],
 ['🔔','اعلان تایمر ساده‌تر و زیباتر شد: نام فعالیت با رنگ خودش، فقط عدد زنده و دو دکمه (مکث/پایان). نیاز به APK جدید.','Timer notification is cleaner: activity name in its colour, live number and two buttons (Pause/End). Needs a new APK.'],
 ['📏','اندازه‌ی تایمر شناور قابل تنظیم و کوچک‌تر شد: داخل برنامه و حباب بیرون برنامه. دکمه‌های − و ＋ کنار «پوسته‌ی نوار تایمر».','Floating timer is smaller and its size is adjustable (in-app bar and outside bubble): − / ＋ next to the timer skin picker.'],
 ['🎯','پایبندی به برنامه (روی «ساعت‌های من»): اعلان پیگیری اگر سرِ ساعت شروع نکردی، پاسخ سریع «چه کردی؟»، تذکر ملایم و درصد پایبندی در گزارش؛ ۱۰ پوسته‌ی نوار تایمر (دکمه‌ی 🎨) و ۶ ظاهر حالت تمرکز','Plan adherence (on My Hours): a nudge if you don\'t start on time, quick “what did you do?”, gentle reminder and an adherence % in reports; 10 timer-bar skins (🎨 button) and 6 Focus looks'],
