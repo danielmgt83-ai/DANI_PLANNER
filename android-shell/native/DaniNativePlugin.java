@@ -519,9 +519,9 @@ public class DaniNativePlugin extends Plugin {
     /* ---------------------------------------------------------- تایمر زنده در اعلان (کرنومتر خودِ اندروید؛ بدون مصرف باتری اضافه) */
     private static final int LIVE_ID = 7710;
     /* v285: حباب شناور خودکار: وقتی برنامه به پس‌زمینه می‌رود و تایمر زنده روشن است، بدون کمک جاوااسکریپت حباب را نشان بده */
-    private static boolean lvOn = false, lvRun = true, lvCd = false, bbOn = true;
-    private static long lvBase = 0;
-    private static String lvTitle = "DANI", lvText = "";
+    static boolean lvOn = false, lvRun = true, lvCd = false, bbOn = true;
+    static long lvBase = 0;
+    static String lvTitle = "DANI", lvText = "";
 
     /* عدد را حتی اگر اعشاری یا Double آمده باشد درست بخوان (قبلاً مقدار اعشاری به صفر/الان برمی‌گشت) */
     private static long lng(PluginCall call, String k, long d) {
@@ -538,7 +538,7 @@ public class DaniNativePlugin extends Plugin {
     protected void handleOnPause() {
         super.handleOnPause();
         try {
-            if (!lvOn || !bbOn) return;
+            if (!lvOn || !bbOn || bbSnooze) return;
             long now = System.currentTimeMillis();
             long ms = lvCd ? Math.max(0, lvBase - now) : Math.max(0, now - lvBase);
             String label = lvTitle.startsWith("⏱ ") ? lvTitle.substring(2) : lvTitle;
@@ -549,13 +549,29 @@ public class DaniNativePlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        bbSnooze = false;
         try { DaniBubble.hide(); } catch (Exception ignored) {}
     }
 
-    @PluginMethod
-    public void liveStart(PluginCall call) {
+    private static String lvSub = "", lvColor = "", lvActs = "[]";
+    private static long lvPaused = 0;
+    static boolean bbSnooze = false;
+
+    /* صف رویدادهای تایمر که هنوز به برنامه نرسیده؛ تا خالی نشده، حالت جاوااسکریپت (کهنه) نباید اعلان/حباب را بازنویسی کند */
+    static boolean timerPending(Context c) {
         try {
-            Context c = getContext();
+            String q = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE).getString("q", "[]");
+            return q.contains("\"tstart:") || q.contains("\"tpause:") || q.contains("\"tresume:") || q.contains("\"tstop:") || q.contains("\"tcancel:");
+        } catch (Exception e) { return false; }
+    }
+
+    private static long lng(JSObject o, String k, long d) {
+        try { return (long) o.getDouble(k); } catch (Exception e) { return d; }
+    }
+
+    /* ساخت/به‌روزرسانی اعلان زنده از حالت ذخیره‌شده در حافظه */
+    static void postLive(Context c) {
+        try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("dani-live-v1") == null) {
                 NotificationChannel ch = new NotificationChannel("dani-live-v1", "DANI timer", NotificationManager.IMPORTANCE_LOW);
@@ -568,47 +584,115 @@ public class DaniNativePlugin extends Plugin {
                     : new android.app.Notification.Builder(c);
             int ic = c.getResources().getIdentifier("ic_stat_dani", "drawable", c.getPackageName());
             b.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_lock_idle_alarm);
-            b.setContentTitle(call.getString("title", "DANI"));
-            String text = call.getString("text", "");
-            if (!text.isEmpty()) b.setContentText(text);
+            b.setContentTitle(lvTitle);
+            if (!lvText.isEmpty()) b.setContentText(lvText);
             b.setOngoing(true);
             b.setOnlyAlertOnce(true);
             b.setCategory(android.app.Notification.CATEGORY_PROGRESS);
             b.setVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-            try { String col = call.getString("color", ""); if (!col.isEmpty()) b.setColor(android.graphics.Color.parseColor(col)); } catch (Exception ignored) {}
-            String sub = call.getString("sub", "");
-            if (!sub.isEmpty()) b.setSubText(sub);
+            try { if (!lvColor.isEmpty()) b.setColor(android.graphics.Color.parseColor(lvColor)); } catch (Exception ignored) {}
+            if (!lvSub.isEmpty()) b.setSubText(lvSub);
             b.setShowWhen(true);
-            boolean running = call.getBoolean("running", true);
-            if (running) {
-                long base = lng(call, "base", System.currentTimeMillis());
-                b.setWhen(base);
+            if (lvRun) {
+                b.setWhen(lvBase);
                 b.setUsesChronometer(true);
-                if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(call.getBoolean("countdown", false));
+                if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(lvCd);
             } else {
                 b.setShowWhen(false);
                 b.setUsesChronometer(false);
             }
             Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-            if (li != null) {
-                int fl = Build.VERSION.SDK_INT >= 23 ? (android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE) : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
-                b.setContentIntent(android.app.PendingIntent.getActivity(c, 7711, li, fl));
-                JSArray acts = call.getArray("actions");
-                if (acts != null) {
-                    for (int i = 0; i < acts.length() && i < 3; i++) {
-                        org.json.JSONObject o = acts.getJSONObject(i);
-                        Intent ai = new Intent(li);
-                        ai.setAction("dani.live." + o.optString("id"));
-                        ai.putExtra("dani_live", o.optString("id"));
-                        ai.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        b.addAction(0, o.optString("title"), android.app.PendingIntent.getActivity(c, 7720 + i, ai, fl));
-                    }
+            int fl = Build.VERSION.SDK_INT >= 23 ? (android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE) : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            if (li != null) b.setContentIntent(android.app.PendingIntent.getActivity(c, 7711, li, fl));
+            org.json.JSONArray acts = new org.json.JSONArray(lvActs);
+            for (int i = 0; i < acts.length() && i < 3; i++) {
+                org.json.JSONObject o = acts.getJSONObject(i);
+                String id = o.optString("id");
+                if (id.equals("pause") || id.equals("resume") || id.equals("stop")) {
+                    /* بدون باز شدن برنامه */
+                    Intent bi = new Intent(c, DaniPinAction.class);
+                    bi.setAction("dani.live." + id);
+                    bi.setData(android.net.Uri.parse("dani://live/" + id));
+                    b.addAction(0, o.optString("title"), android.app.PendingIntent.getBroadcast(c, 7730 + i, bi, fl));
+                } else if (li != null) {
+                    Intent ai = new Intent(li);
+                    ai.setAction("dani.live." + id);
+                    ai.putExtra("dani_live", id);
+                    ai.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    b.addAction(0, o.optString("title"), android.app.PendingIntent.getActivity(c, 7720 + i, ai, fl));
                 }
             }
             nm.notify(LIVE_ID, b.build());
-            lvOn = true; lvRun = running; lvCd = call.getBoolean("countdown", false);
-            lvBase = lng(call, "base", System.currentTimeMillis());
-            lvTitle = call.getString("title", "DANI"); lvText = text;
+        } catch (Exception ignored) {}
+    }
+
+    private static String mmssN(long ms) {
+        long t = Math.max(0, (ms + 999) / 1000), h = t / 3600, m = (t / 60) % 60, s = t % 60;
+        return h > 0 ? String.format("%d:%02d:%02d", h, m, s) : String.format("%02d:%02d", t / 60, s);
+    }
+
+    /* مکث / ادامه / پایان از اعلان یا حباب، بدون باز کردن برنامه. رویداد با زمان واقعی در صف می‌رود و برنامه موقع باز شدن اعمالش می‌کند. */
+    static void liveAct(Context c, String act) {
+        try {
+            if (!lvOn) return;
+            long now = System.currentTimeMillis();
+            if (act.equals("pause") && lvRun) {
+                lvPaused = lvCd ? Math.max(0, lvBase - now) : Math.max(0, now - lvBase);
+                lvRun = false;
+                lvText = "⏸  " + mmssN(lvPaused);
+                DaniPin.queue(c, "tpause:" + now);
+            } else if (act.equals("resume") && !lvRun) {
+                lvBase = lvCd ? now + lvPaused : now - lvPaused;
+                lvRun = true;
+                lvText = "";
+                DaniPin.queue(c, "tresume:" + now);
+            } else if (act.equals("stop")) {
+                DaniPin.queue(c, "tstop:" + now);
+                lvOn = false;
+                ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(LIVE_ID);
+                DaniBubble.hide();
+                android.widget.Toast.makeText(c, "✅ " + lvTitle, android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            } else return;
+            try { String ac = lvRun ? "[{\"id\":\"pause\",\"title\":\"" + lvT[0] + "\"},{\"id\":\"stop\",\"title\":\"" + lvT[2] + "\"}]" : "[{\"id\":\"resume\",\"title\":\"" + lvT[1] + "\"},{\"id\":\"stop\",\"title\":\"" + lvT[2] + "\"}]"; lvActs = ac; } catch (Exception ignored) {}
+            postLive(c);
+            if (DaniBubble.isShown()) {
+                long ms = lvCd ? Math.max(0, lvBase - now) : Math.max(0, now - lvBase);
+                if (!lvRun) ms = lvPaused;
+                DaniBubble.show(c.getApplicationContext(), lvTitle, lvRun, lvCd, ms, "⏸ " + mmssN(lvPaused));
+            }
+        } catch (Exception ignored) {}
+    }
+    private static String[] lvT = {"Pause", "Resume", "End"};
+
+    @PluginMethod
+    public void liveStart(PluginCall call) {
+        try {
+            Context c = getContext();
+            lvRun = call.getBoolean("running", true);
+            lvCd = call.getBoolean("countdown", false);
+            lvBase = lng(call.getData(), "base", System.currentTimeMillis());
+            lvTitle = call.getString("title", "DANI");
+            lvText = call.getString("text", "");
+            lvSub = call.getString("sub", "");
+            lvColor = call.getString("color", "");
+            JSArray acts = call.getArray("actions");
+            lvActs = acts != null ? acts.toString() : "[]";
+            try {
+                org.json.JSONArray aa = new org.json.JSONArray(lvActs);
+                for (int i = 0; i < aa.length(); i++) {
+                    String id = aa.getJSONObject(i).optString("id"), t = aa.getJSONObject(i).optString("title");
+                    if (id.equals("pause")) lvT[0] = t; else if (id.equals("resume")) lvT[1] = t; else if (id.equals("stop")) lvT[2] = t;
+                }
+            } catch (Exception ignored) {}
+            if (!lvRun) {
+                long ms = 0;
+                try { ms = (long) call.getData().getDouble("pms"); } catch (Exception ignored) {}
+                lvPaused = ms;
+            }
+            if (timerPending(c)) { call.resolve(); return; }
+            lvOn = true;
+            postLive(c);
             call.resolve();
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()), e);
@@ -670,6 +754,10 @@ public class DaniNativePlugin extends Plugin {
         final long ms = lng(call, "ms", 0L);
         final String pt = call.getString("paused", "");
         final float zz = call.getFloat("z", 0.8f);
+        if (bbSnooze || timerPending(c)) { call.resolve(); return; }
+        DaniBubble.bStyle = call.getString("style", "c");
+        DaniBubble.bName = call.getInt("name", 1) != 0;
+        DaniBubble.bColor = call.getString("color", "#f59e0b");
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             public void run() { DaniBubble.zs = Math.max(0.5f, Math.min(1.2f, zz)) / 0.8f; DaniBubble.show(c, label, running, cd, ms, pt); }
         });

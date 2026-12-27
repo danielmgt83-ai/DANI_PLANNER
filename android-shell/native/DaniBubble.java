@@ -23,8 +23,56 @@ public class DaniBubble {
     private static WindowManager wm;
     private static int px = 40, py = 300;
     public static float zs = 1f;
+    public static String bStyle = "c", bColor = "#f59e0b";
+    public static boolean bName = true;
     private static View menu;
     private static boolean curRun = true;
+
+    public static boolean isShown() { return view != null; }
+
+    private static View dropV;
+    private static boolean dropOn;
+
+    /* هدف حذف پایین صفحه (مثل XRecorder): حباب را روی ✕ رها کنی، فقط حباب تا بازگشت به برنامه پنهان می‌شود؛ تایمر ادامه دارد */
+    private static void showDrop(Context app) {
+        try {
+            if (dropV != null) return;
+            float d = app.getResources().getDisplayMetrics().density;
+            TextView x = new TextView(app);
+            x.setText("✕");
+            x.setTextColor(Color.WHITE);
+            x.setTextSize(22);
+            x.setGravity(Gravity.CENTER);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(Color.parseColor("#CCEF4444"));
+            x.setBackground(g);
+            int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams((int) (58 * d), (int) (58 * d), type,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            lp.y = (int) (60 * d);
+            dropV = x;
+            wm.addView(x, lp);
+        } catch (Exception ignored) { dropV = null; }
+    }
+
+    private static void hideDrop() {
+        try { if (dropV != null && wm != null) wm.removeView(dropV); } catch (Exception ignored) {}
+        dropV = null;
+        dropOn = false;
+    }
+
+    private static boolean overDrop(Context app, WindowManager.LayoutParams lp, View v) {
+        try {
+            android.util.DisplayMetrics dm = app.getResources().getDisplayMetrics();
+            float cx = lp.x + v.getWidth() / 2f, cy = lp.y + v.getHeight() / 2f;
+            float tx = dm.widthPixels / 2f, ty = dm.heightPixels - 60 * dm.density - 29 * dm.density;
+            float r = 70 * dm.density;
+            return Math.abs(cx - tx) < r && Math.abs(cy - ty) < r;
+        } catch (Exception e) { return false; }
+    }
 
     public static boolean can(Context c) {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c);
@@ -40,6 +88,7 @@ public class DaniBubble {
 
     public static void hide() {
         hideMenu();
+        hideDrop();
         try {
             if (view != null && wm != null) wm.removeView(view);
         } catch (Exception ignored) {}
@@ -53,25 +102,43 @@ public class DaniBubble {
             curRun = running;
             wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
             float d = app.getResources().getDisplayMetrics().density * zs;
+            final boolean ring = "r".equals(bStyle), pill = "p".equals(bStyle);
+            int ac;
+            try { ac = Color.parseColor(bColor); } catch (Exception e) { ac = Color.parseColor("#f59e0b"); }
             LinearLayout box = new LinearLayout(app);
-            box.setOrientation(LinearLayout.VERTICAL);
+            box.setOrientation(pill ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
             box.setGravity(Gravity.CENTER);
-            box.setPadding((int) (14 * d), (int) (8 * d), (int) (14 * d), (int) (8 * d));
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(Color.parseColor("#E61E293B"));
-            bg.setCornerRadius(28 * d);
+            if (ring) {
+                bg.setShape(GradientDrawable.OVAL);
+                bg.setStroke((int) (3 * d), ac);
+                int pd = (int) (10 * d);
+                box.setPadding(pd, pd, pd, pd);
+                box.setMinimumWidth((int) (62 * d));
+                box.setMinimumHeight((int) (62 * d));
+            } else {
+                bg.setCornerRadius((pill ? 40 : 28) * d);
+                bg.setStroke((int) (2 * d), ac);
+                box.setPadding((int) ((pill ? 12 : 14) * d), (int) ((pill ? 6 : 8) * d), (int) ((pill ? 12 : 14) * d), (int) ((pill ? 6 : 8) * d));
+            }
             box.setBackground(bg);
-            TextView t = new TextView(app);
-            t.setTextColor(Color.WHITE);
-            t.setTextSize(11 * zs);
-            t.setMaxWidth((int) (130 * d));
-            t.setSingleLine(true);
-            t.setText(label);
-            box.addView(t);
+            if (bName && !ring) {
+                TextView t = new TextView(app);
+                t.setTextColor(Color.WHITE);
+                t.setTextSize(pill ? 12 * zs : 11 * zs);
+                t.setMaxWidth((int) ((pill ? 90 : 130) * d));
+                t.setSingleLine(true);
+                t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                t.setText(label);
+                if (pill) t.setPadding(0, 0, (int) (8 * d), 0);
+                box.addView(t);
+            }
+            float tsz = ring ? 14 : (pill ? 16 : 20);
             if (running) {
                 Chronometer ch = new Chronometer(app);
                 ch.setTextColor(Color.WHITE);
-                ch.setTextSize(20 * zs);
+                ch.setTextSize(tsz * zs);
                 ch.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
                 if (countdown && Build.VERSION.SDK_INT >= 24) {
                     ch.setCountDown(true);
@@ -84,7 +151,7 @@ public class DaniBubble {
             } else {
                 TextView p = new TextView(app);
                 p.setTextColor(Color.parseColor("#FCD34D"));
-                p.setTextSize(16 * zs);
+                p.setTextSize((tsz - (ring ? 1 : 4)) * zs);
                 p.setText(pausedText);
                 box.addView(p);
             }
@@ -108,13 +175,21 @@ public class DaniBubble {
                             float mx = e.getRawX() - dx, my = e.getRawY() - dy;
                             if (Math.abs(mx) + Math.abs(my) > 12) moved = true;
                             if (moved) {
+                                hideMenu();
+                                showDrop(app);
                                 lp.x = (int) (sx + mx); lp.y = (int) (sy + my);
+                                boolean ov = overDrop(app, lp, v);
+                                if (dropV != null) dropV.setScaleX(ov ? 1.25f : 1f);
+                                if (dropV != null) dropV.setScaleY(ov ? 1.25f : 1f);
+                                dropOn = ov;
                                 px = lp.x; py = lp.y;
                                 try { wm.updateViewLayout(v, lp); } catch (Exception ignored) {}
                             }
                             return true;
                         case MotionEvent.ACTION_UP:
                             if (!moved) toggleMenu(app, lp);
+                            else if (dropOn) { DaniNativePlugin.bbSnooze = true; hide(); }
+                            hideDrop();
                             return true;
                     }
                     return false;
@@ -155,7 +230,7 @@ public class DaniBubble {
         return t;
     }
 
-    /* منوی سریع کنار حباب (مثل ایکس‌ریکوردر): مکث/ادامه، پایان و ثبت، یادداشت، شروع فعالیت، باز کردن برنامه */
+    /* منوی سریع کنار حباب (مثل ایکس‌ریکوردر): مکث/ادامه، پایان و ثبت، یادداشت، باز کردن برنامه */
     private static void toggleMenu(final Context app, WindowManager.LayoutParams blp) {
         if (menu != null) { hideMenu(); return; }
         try {
@@ -167,10 +242,9 @@ public class DaniBubble {
             bg.setCornerRadius(18 * d);
             m.setBackground(bg);
             m.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
-            m.addView(item(app, curRun ? "⏸  مکث" : "▶  ادامه", new Runnable() { public void run() { act(app, curRun ? "pause" : "resume"); } }));
-            m.addView(item(app, "⏹  پایان و ثبت", new Runnable() { public void run() { act(app, "stop"); } }));
+            m.addView(item(app, curRun ? "⏸  مکث" : "▶  ادامه", new Runnable() { public void run() { DaniNativePlugin.liveAct(app, curRun ? "pause" : "resume"); } }));
+            m.addView(item(app, "⏹  پایان و ثبت", new Runnable() { public void run() { DaniNativePlugin.liveAct(app, "stop"); } }));
             m.addView(item(app, "📝  یادداشت سریع", new Runnable() { public void run() { quick(app, null); } }));
-            m.addView(item(app, "▶  شروع فعالیت", new Runnable() { public void run() { quick(app, "timer"); } }));
             m.addView(item(app, "🏠  باز کردن برنامه", new Runnable() { public void run() { act(app, null); } }));
             int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(

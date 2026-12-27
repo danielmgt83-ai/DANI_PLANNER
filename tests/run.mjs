@@ -1884,7 +1884,7 @@ await test('v286: حالت تا ساعت + نوار تایمر با دکمه‌�
   const n=new Date(),t2=new Date(n.getTime()+95*60000);const hh=String(t2.getHours()).padStart(2,'0')+':'+String(t2.getMinutes()).padStart(2,'0');
   if(t2.getDate()===n.getDate()){H.dy_ut({dataset:{t:hh}});await new Promise(x=>setTimeout(x,300));H.dy_go2();await new Promise(x=>setTimeout(x,700));o.cd=db.timer.mode==='cd'&&Math.abs(db.timer.dur-95*60000)<3*60000;o.until=db.timer.until===hh;
    const b=document.getElementById('txbar');o.bar=!!b&&!!b.querySelector('.txbs')&&b.classList.contains('txs-d');
-   if(b){const s=b.querySelector('.txbs');H.tx_stop({});o.arm=s.classList.contains('arm');}
+   if(b){H.tx_stop({});o.arm=!!document.querySelector('#txbar .txbs.arm');}
    TM.finish()}else{o.cd=o.until=o.bar=o.arm=true}
   return o});
  ok(r.ui,'ut ui');ok(r.cd,'countdown '+JSON.stringify(r));ok(r.until,'until saved');ok(r.bar,'bar skin+stop');ok(r.arm,'stop arms');
@@ -1928,6 +1928,20 @@ await test('v291: تایمر شورتکات/پنل به تایمر برنامه 
   q=['tresume:'+Date.now(),'tstop:'+(Date.now()+60000)];const n=db.entries.length;await new Promise(x=>setTimeout(x,3600));o.fin=db.timer.state==='ready'&&db.entries.length===n+1;
   return o});
  ok(r.run,'start '+JSON.stringify(r));ok(r.el===2,'elapsed '+r.el);ok(r.pa,'pause');ok(r.fin,'stop logs');
+});
+await test('v292: پایان دو‌مرحله‌ای ثبت می‌کند و ✕ بدون ثبت لغو می‌کند',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  const a=db.acts[0].id;const w=ms=>new Promise(x=>setTimeout(x,ms));
+  db.timer={state:'ready',mode:'sw',dur:0,acc:0};TM.start('sw',a,'',0);db.timer.t0=Date.now()-5*60000;db.timer.clock='10:00';save();await w(900);
+  const n=db.entries.length;H.tx_stop({});await w(1700);o.arm=document.querySelector('#txbar .txbs.arm')!==null;H.tx_stop({});await w(500);o.logged=db.entries.length===n+1&&db.timer.state==='ready';
+  TM.start('sw',a,'',0);await w(700);const b=document.getElementById('txbar'),n2=db.entries.length;const q=b.getBoundingClientRect();
+  b.dispatchEvent(new PointerEvent('pointerdown',{clientX:q.left+5,clientY:q.top+5,bubbles:true,pointerId:1}));
+  b.dispatchEvent(new PointerEvent('pointermove',{clientX:q.left+30,clientY:q.top+30,bubbles:true,pointerId:1}));
+  const z=document.getElementById('txx');o.zone=!!z;const zr=z.getBoundingClientRect();
+  b.dispatchEvent(new PointerEvent('pointermove',{clientX:zr.left+zr.width/2-(q.width/2-5),clientY:zr.top+zr.height/2-(q.height/2-5),bubbles:true,pointerId:1}));
+  b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));await w(400);
+  o.cancel=db.timer.state==='ready'&&db.entries.length===n2&&!document.getElementById('txx');return o});
+ ok(r.arm,'arm stays');ok(r.logged,'logged');ok(r.zone,'x zone');ok(r.cancel,'cancel '+JSON.stringify(r));
 });
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

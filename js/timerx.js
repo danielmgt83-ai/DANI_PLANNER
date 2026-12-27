@@ -75,18 +75,23 @@ function posBar(b){const p=ldPos();
  else{b.style.left='';b.style.top='';b.style.transform='';b.style.bottom=document.getElementById('dkbar')?'74px':'12px'}
  if(b._dr)return;b._dr=1;let d=null;
  b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect();d={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top,m:0}});
- b.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)+Math.abs(dy)>6){d.m=1;b._dg=1;b.classList.add('txdg');try{b.setPointerCapture(e.pointerId)}catch(x){}}
-  if(d.m){e.preventDefault();const w=b.offsetWidth,h=b.offsetHeight,x=Math.min(Math.max(4,d.ox+dx),innerWidth-w-4),y=Math.min(Math.max(4,d.oy+dy),innerHeight-h-4);b.style.left=x+'px';b.style.top=y+'px';b.style.bottom='auto';b.style.transform='none'}});
- const end=()=>{b._dg=0;b.classList.remove('txdg');if(d&&d.m){b._mv=Date.now();try{localStorage.setItem(PK,JSON.stringify({x:b.offsetLeft,y:b.offsetTop}))}catch(x){}}d=null};
+ b.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)+Math.abs(dy)>6){d.m=1;b._dg=1;b.classList.add('txdg');if(on())xZone(1);try{b.setPointerCapture(e.pointerId)}catch(x){}}
+  if(d.m){e.preventDefault();const w=b.offsetWidth,h=b.offsetHeight,x=Math.min(Math.max(4,d.ox+dx),innerWidth-w-4),y=Math.min(Math.max(4,d.oy+dy),innerHeight-h-4);b.style.left=x+'px';b.style.top=y+'px';b.style.bottom='auto';b.style.transform='none';xHot(b)}});
+ const end=()=>{b._dg=0;b.classList.remove('txdg');const hit=d&&d.m&&xHot(b);xZone(0);if(hit){b._mv=Date.now();d=null;return xCancel()}if(d&&d.m){b._mv=Date.now();try{localStorage.setItem(PK,JSON.stringify({x:b.offsetLeft,y:b.offsetTop}))}catch(x){}}d=null};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
+/* v292: ✕ پایین صفحه؛ نوار تایمر را روی آن رها کنی تایمر بدون ثبت لغو می‌شود */
+function xZone(on_){let z=document.getElementById('txx');if(!on_){if(z)z.remove();return}if(z)return;z=document.createElement('div');z.id='txx';z.setAttribute('data-nobi','');z.textContent='✕';z.style.cssText='position:fixed;left:50%;bottom:28px;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#ef4444dd;color:#fff;font:700 24px system-ui;display:grid;place-items:center;z-index:45;pointer-events:none;transition:transform .12s;box-shadow:0 4px 14px #0005';document.body.appendChild(z)}
+function xHot(b){const z=document.getElementById('txx');if(!z)return false;const r=b.getBoundingClientRect(),q=z.getBoundingClientRect(),dx=(r.left+r.width/2)-(q.left+q.width/2),dy=(r.top+r.height/2)-(q.top+q.height/2),h=Math.abs(dx)<70&&Math.abs(dy)<60;z.style.transform=h?'scale(1.25)':'';return h}
+function xCancel(){const t=db.timer||{};if(t.state==='running'||t.state==='paused'||t.state==='ended'){db.timer={state:'ready',mode:t.mode,dur:t.dur,acc:0};save()}try{localStorage.removeItem(PK)}catch(e){}try{toast(T('تایمر لغو شد و ثبت نشد','Timer cancelled, nothing logged'))}catch(e){}try{render()}catch(e){}bar()}
 document.addEventListener('click',e=>{const b=document.getElementById('txbar');if(b&&b._mv&&Date.now()-b._mv<400&&e.target.closest&&e.target.closest('#txbar')){e.stopImmediatePropagation();e.preventDefault()}},true);
-H.tx_stop=e=>{const b=document.getElementById('txbar'),x=b&&b.querySelector('.txbs');if(!x)return;if(x._arm){clearTimeout(x._arm);x._arm=0;return H.tx_fin()}x._h=x.innerHTML;x.classList.add('arm');x.textContent=T('مطمئنی؟','Sure?');x._arm=setTimeout(()=>{x._arm=0;x.classList.remove('arm');x.innerHTML=x._h},2500)};
+H.tx_stop=e=>{if(sArm>Date.now()){sArm=0;bar();return H.tx_fin()}sArm=Date.now()+4500;bar();setTimeout(bar,4600)};
 H.tx_home=()=>{try{localStorage.removeItem(PK)}catch(e){}bar()};
+let sArm=0;
 function bar(){let b=document.getElementById('txbar');const i=info();
  if(!i||open){if(b)b.remove();return}
  const t=db.timer||{},nm=on()?aN(t.actId):'';
  const tp=t.state==='paused',sk=TX().bs||'d',
- h=(sk==='rg'?'<i class="txrg"></i>':'')+'<button class="txbo" data-a="tx_open"><i class="txdot'+(tp?' tp':'')+'"></i><span id="txbd" class="txbt">'+i.txt+'</span><small>'+esc(nm||i.lbl)+(nm&&tp?' · '+T('مکث','paused'):'')+'</small></button>'+(on()&&t.state==='running'?'<button class="txbp" data-a="tx_pause" aria-label="pause">'+ICP+'</button>':on()&&tp?'<button class="txbp" data-a="tx_res" aria-label="resume">'+ICR+'</button>':'')+(on()?'<button class="txbs" data-a="tx_stop" aria-label="finish">'+ICS+'<span>'+T('پایان','End')+'</span></button>':'');
+ h=(sk==='rg'?'<i class="txrg"></i>':'')+'<button class="txbo" data-a="tx_open"><i class="txdot'+(tp?' tp':'')+'"></i><span id="txbd" class="txbt">'+i.txt+'</span><small>'+esc(nm||i.lbl)+(nm&&tp?' · '+T('مکث','paused'):'')+'</small></button>'+(on()&&t.state==='running'?'<button class="txbp" data-a="tx_pause" aria-label="pause">'+ICP+'</button>':on()&&tp?'<button class="txbp" data-a="tx_res" aria-label="resume">'+ICR+'</button>':'')+(on()?'<button class="txbs'+(sArm>Date.now()?' arm':'')+'" data-a="tx_stop" aria-label="finish">'+(sArm>Date.now()?T('ثبت؟ دوباره بزن','Tap again to log'):ICS+'<span>'+T('پایان','End')+'</span>')+'</button>':'');
  if(!b){b=document.createElement('div');b.id='txbar';b.setAttribute('data-nobi','');document.body.appendChild(b)}
  posBar(b);SKS.forEach(q=>b.classList.remove('txs-'+q[0]));b.classList.add('txs-'+sk);b.style.setProperty('--z',TX().z);b.style.setProperty('--f',Math.round((i.frac||0)*100)+'%');try{b.style.setProperty('--a2',(act(t.actId)||{}).color||'#3b82f6')}catch(e){}
  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}else{const d=document.getElementById('txbd');if(d)d.textContent=i.txt}}

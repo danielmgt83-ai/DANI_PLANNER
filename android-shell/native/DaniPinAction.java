@@ -11,6 +11,7 @@ public class DaniPinAction extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
         if (a == null) return;
+        if (a.startsWith("dani.live.")) { DaniNativePlugin.liveAct(c, a.substring(10)); return; }
         if (a.equals("dani.pin.start")) {
             String id = i.getStringExtra("id");
             String n = i.getStringExtra("n");
