@@ -20,4 +20,14 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='pa')re
   el.value=r.name;set('p1',r.st);set('p2',r.en);set('p3',r.goal||'');
   try{toast((window.daniT||((a,b)=>a))('ساعت و مدت از نوشته‌ات پر شد','Time and duration filled from your text'))}catch(x){}
 },true);
+
+/* v296: 🎤 تایپ با صدا کنار «افزودن به برنامه» و «یادداشت جلسه» (فقط اندروید؛ از تشخیص گفتار خود گوشی) */
+const D=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.DaniNative&&C.Plugins.DaniNative.speech?C.Plugins.DaniNative:null}catch(e){return null}};
+H.nlq_mic=async e=>{const id=e.dataset.t,el=document.getElementById(id),d=D();if(!el||!d)return;
+  try{const fa=(window.daniT||((a,b)=>a))('1','0')==='1',r=await d.speech({lang:fa?'fa-IR':'en-US'});
+    if(!r||!r.text){if(r&&r.ok===false)toast((window.daniT||((a,b)=>a))('تشخیص گفتار روی این گوشی در دسترس نیست','Speech recognition is not available on this phone'));return}
+    el.value=(el.value?el.value+' ':'')+r.text;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}};
+function mics(){if(!D())return;['pa','tx-note'].forEach(id=>{const el=document.getElementById(id);if(!el||document.getElementById('mic-'+id))return;const b=document.createElement('button');b.id='mic-'+id;b.type='button';b.className='chip';b.setAttribute('data-a','nlq_mic');b.setAttribute('data-t',id);b.textContent='🎤';b.title=(window.daniT||((a,b)=>a))('تایپ با صدا','Dictate');el.insertAdjacentElement('afterend',b)})}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{mics()}catch(e){}return r}}
+setInterval(()=>{try{mics()}catch(e){}},1500);
 })();

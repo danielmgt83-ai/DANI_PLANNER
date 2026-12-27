@@ -829,6 +829,40 @@ public class DaniNativePlugin extends Plugin {
         }
     }
 
+    /* ---------------------------------------------------------- تایپ با صدا (پنجرهٔ تشخیص گفتار خود اندروید؛ اگر بستهٔ فارسی آفلاین نصب باشد بدون اینترنت کار می‌کند) */
+    @PluginMethod
+    public void speech(PluginCall call) {
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, call.getString("lang", "fa-IR"));
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            startActivityForResult(call, i, "speechDone");
+        } catch (Exception e) {
+            JSObject r = new JSObject();
+            r.put("text", "");
+            r.put("ok", false);
+            call.resolve(r);
+        }
+    }
+
+    @ActivityCallback
+    private void speechDone(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        String t = "";
+        try {
+            if (res.getResultCode() == Activity.RESULT_OK && res.getData() != null) {
+                java.util.ArrayList<String> L = res.getData().getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (L != null && !L.isEmpty()) t = L.get(0);
+            }
+        } catch (Exception ignored) {}
+        r.put("text", t);
+        r.put("ok", true);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void bubblePerm(PluginCall call) {
         DaniBubble.askPerm(getContext());

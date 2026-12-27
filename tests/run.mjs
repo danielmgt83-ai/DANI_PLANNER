@@ -1952,5 +1952,12 @@ await test('v294: نوشتن سریع ساعت در افزودن به برنام
   const e=f('فیزیک 2 ساعت');o.e=e.name==='فیزیک'&&e.goal===120&&!e.st;return o});
  ok(r.a,'range');ok(r.b,'pm '+JSON.stringify(r));ok(r.c,'single+min');ok(r.d,'plain');ok(r.e,'hours');
 });
+await test('v296: تایپ با صدا',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{speech:async()=>({text:'ریاضی ۱۶ تا ۱۷',ok:true})}}};
+  const i=document.createElement('input');i.id='pa';document.body.appendChild(i);const p1=document.createElement('input');p1.id='p1';document.body.appendChild(p1);const p2=document.createElement('input');p2.id='p2';document.body.appendChild(p2);
+  await new Promise(x=>setTimeout(x,1900));const b=document.getElementById('mic-pa');o.mic=!!b;
+  await H.nlq_mic({dataset:{t:'pa'}});o.v=i.value;o.p1=p1.value;o.p2=p2.value;i.remove();p1.remove();p2.remove();if(b)b.remove();delete window.Capacitor;return o});
+ ok(r.mic,'mic button');ok(r.v==='ریاضی'&&r.p1==='16:00'&&r.p2==='17:00','voice→fields '+JSON.stringify(r));
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);
