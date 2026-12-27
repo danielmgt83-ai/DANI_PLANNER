@@ -1909,5 +1909,14 @@ await test('v288: پوسته‌ها، ظاهر تمرکز و پایبندی',asy
   db.plans[t]=[];return o});
  ok(r.sk,'10 skins');ok(r.lk,'6 looks '+JSON.stringify(r));ok(r.sand,'sand svg');ok(r.ad0,'adherence calc '+JSON.stringify(r.c0));ok(r.html,'adherence html');
 });
+await test('v289: اندازه‌ی شناور',async pg=>{
+ const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست خیلی طولانی برای بررسی',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
+  const a=db.acts[0].id;db.timer={state:'ready',mode:'sw',dur:0,acc:0};TM.start('sw',a,'',0);await new Promise(x=>setTimeout(x,700));
+  o.def=db.set.tx&&db.set.tx.z;db.set.tx=db.set.tx||{};db.set.tx.z=.8;
+  H.tx_z({dataset:{v:'-1'}});await new Promise(x=>setTimeout(x,200));const b=document.getElementById('txbar');
+  o.z=db.set.tx.z;o.css=b&&b.style.getPropertyValue('--z');o.fit=b&&b.getBoundingClientRect().width<=innerWidth;o.row=window.daniTxSkins().includes('tx_z');
+  for(let i=0;i<9;i++)H.tx_z({dataset:{v:'-1'}});o.min=db.set.tx.z;for(let i=0;i<15;i++)H.tx_z({dataset:{v:'1'}});o.max=db.set.tx.z;TM.finish();return o});
+ ok(r.z===.7,'z '+r.z);ok(r.css==='0.7','css '+r.css);ok(r.fit,'fits');ok(r.row,'picker');ok(r.min===.5&&r.max===1.2,'clamp '+r.min+' '+r.max);
+});
 console.log('\n'+results.map(r=>r.join(' ')).join('\n')+'\n\n'+(results.length-fails)+' / '+results.length+' موفق');
 await browser.close();srv.close();process.exit(fails?1:0);

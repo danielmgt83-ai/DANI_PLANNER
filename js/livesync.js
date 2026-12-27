@@ -24,9 +24,9 @@ function liveSync(){
     const t=db.timer||{},on=LV().on;
     if(on&&t.state==='running'||on&&t.state==='paused'){
       const cd=t.mode==='cd',run=t.state==='running',e=el(),nm=(typeof aN==='function'?aN(t.actId):'')||'DANI';
-      arg={title:'⏱ '+nm,text:cd?(t.until?T('تا ساعت ','Until ')+t.until:T('شمارش معکوس','Countdown')):T('کرنومتر','Stopwatch'),running:run,countdown:cd,base:cd?Date.now()+Math.max(0,t.dur-e):Date.now()-e};
-      arg.actions=[run?{id:'pause',title:'⏸ '+T('مکث','Pause')}:{id:'resume',title:'▶ '+T('ادامه','Resume')},{id:'stop',title:'⏹ '+T('پایان و ثبت','Finish & log')}];
-      if(!run){arg.text='⏸ '+T('مکث','Paused')+' · '+mmss(cd?Math.max(0,t.dur-e):e)}
+      let col='';try{col=(act(t.actId)||{}).color||''}catch(x){}arg={title:nm,color:/^#[0-9a-f]{6}$/i.test(col)?col:'#6366f1',sub:cd?(t.until?T('تا ساعت ','Until ')+t.until:T('شمارش معکوس','Countdown')):T('کرنومتر','Stopwatch'),text:run?'':'',running:run,countdown:cd,base:cd?Date.now()+Math.max(0,t.dur-e):Date.now()-e};
+      arg.actions=[run?{id:'pause',title:T('مکث','Pause')}:{id:'resume',title:T('ادامه','Resume')},{id:'stop',title:T('پایان','End')}];
+      if(!run){arg.text='⏸  '+mmss(cd?Math.max(0,t.dur-e):e)}
       sig=[t.state,t.mode,t.t0,t.acc,t.dur,t.actId].join('|');
     }else{
       const p=db.set.pomo;
@@ -44,16 +44,16 @@ let _pl=0;async function permLive(){if(_pl)return;_pl=1;try{const p=cap().Plugin
 
 
 /* v284: حباب شناور تایمر؛ وقتی برنامه در پس‌زمینه است و تایمر کار می‌کند (نیاز به مجوز «نمایش روی برنامه‌های دیگر» + APK جدید) */
-let bsig='';
+let bsig='';window.daniBubbleRe=()=>{bsig='';try{bubbleSync()}catch(e){}};
 async function bubbleSync(){
   const D=DN();if(!native()||!D||!D.bubbleShow)return;
   try{
     const t=db.timer||{},act=(t.state==='running'||t.state==='paused')&&LV().bb!==0&&document.hidden;
     if(!act){if(bsig){bsig='';D.bubbleHide()}return}
     const cd=t.mode==='cd',run=t.state==='running',e=el(),nm=(typeof aN==='function'?aN(t.actId):'')||'DANI';
-    const sig=[t.state,t.mode,t.t0,t.acc,t.dur,t.actId].join('|');if(sig===bsig)return;
+    const zz=((db.set.tx||{}).z)||.8;const sig=[t.state,t.mode,t.t0,t.acc,t.dur,t.actId,zz].join('|');if(sig===bsig)return;
     const ok=await D.bubbleCan();if(!ok||!ok.ok){bsig='';return}
-    bsig=sig;D.bubbleShow({label:nm,running:run,countdown:cd,ms:cd?Math.max(0,t.dur-e):e,paused:'⏸ '+mmss(cd?Math.max(0,t.dur-e):e)});
+    bsig=sig;D.bubbleShow({z:zz,label:nm,running:run,countdown:cd,ms:cd?Math.max(0,t.dur-e):e,paused:'⏸ '+mmss(cd?Math.max(0,t.dur-e):e)});
   }catch(x){}
 }
 H.ls_bb=async()=>{LV().bb=LV().bb===0?1:0;save();render();const D=DN();try{D&&D.bubbleEnable&&D.bubbleEnable({on:LV().bb!==0})}catch(x){}

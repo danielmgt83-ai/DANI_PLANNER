@@ -22,6 +22,7 @@ public class DaniBubble {
     private static View view;
     private static WindowManager wm;
     private static int px = 40, py = 300;
+    public static float zs = 1f;
     private static View menu;
     private static boolean curRun = true;
 
@@ -51,7 +52,7 @@ public class DaniBubble {
             hide();
             curRun = running;
             wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
-            float d = app.getResources().getDisplayMetrics().density;
+            float d = app.getResources().getDisplayMetrics().density * zs;
             LinearLayout box = new LinearLayout(app);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setGravity(Gravity.CENTER);
@@ -62,15 +63,15 @@ public class DaniBubble {
             box.setBackground(bg);
             TextView t = new TextView(app);
             t.setTextColor(Color.WHITE);
-            t.setTextSize(11);
-            t.setMaxWidth((int) (150 * d));
+            t.setTextSize(11 * zs);
+            t.setMaxWidth((int) (130 * d));
             t.setSingleLine(true);
             t.setText(label);
             box.addView(t);
             if (running) {
                 Chronometer ch = new Chronometer(app);
                 ch.setTextColor(Color.WHITE);
-                ch.setTextSize(20);
+                ch.setTextSize(20 * zs);
                 ch.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
                 if (countdown && Build.VERSION.SDK_INT >= 24) {
                     ch.setCountDown(true);
@@ -83,7 +84,7 @@ public class DaniBubble {
             } else {
                 TextView p = new TextView(app);
                 p.setTextColor(Color.parseColor("#FCD34D"));
-                p.setTextSize(16);
+                p.setTextSize(16 * zs);
                 p.setText(pausedText);
                 box.addView(p);
             }
@@ -142,11 +143,11 @@ public class DaniBubble {
     }
 
     private static TextView item(final Context app, String label, final Runnable r) {
-        float d = app.getResources().getDisplayMetrics().density;
+        float d = app.getResources().getDisplayMetrics().density * zs;
         TextView t = new TextView(app);
         t.setText(label);
         t.setTextColor(Color.WHITE);
-        t.setTextSize(14);
+        t.setTextSize(14 * zs);
         t.setPadding((int) (14 * d), (int) (9 * d), (int) (14 * d), (int) (9 * d));
         t.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { hideMenu(); r.run(); }

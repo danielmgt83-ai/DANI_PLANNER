@@ -553,6 +553,11 @@ public class DaniNativePlugin extends Plugin {
             if (!text.isEmpty()) b.setContentText(text);
             b.setOngoing(true);
             b.setOnlyAlertOnce(true);
+            b.setCategory(android.app.Notification.CATEGORY_PROGRESS);
+            b.setVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            try { String col = call.getString("color", ""); if (!col.isEmpty()) b.setColor(android.graphics.Color.parseColor(col)); } catch (Exception ignored) {}
+            String sub = call.getString("sub", "");
+            if (!sub.isEmpty()) b.setSubText(sub);
             b.setShowWhen(true);
             boolean running = call.getBoolean("running", true);
             if (running) {
@@ -644,8 +649,9 @@ public class DaniNativePlugin extends Plugin {
         final boolean cd = call.getBoolean("countdown", false);
         final long ms = call.getLong("ms", 0L);
         final String pt = call.getString("paused", "");
+        final float zz = call.getFloat("z", 0.8f);
         new Handler(Looper.getMainLooper()).post(new Runnable() {
-            public void run() { DaniBubble.show(c, label, running, cd, ms, pt); }
+            public void run() { DaniBubble.zs = Math.max(0.5f, Math.min(1.2f, zz)) / 0.8f; DaniBubble.show(c, label, running, cd, ms, pt); }
         });
         call.resolve();
     }
