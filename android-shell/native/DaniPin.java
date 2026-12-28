@@ -154,6 +154,7 @@ public final class DaniPin {
         sp(c).edit().putString("rid", id).putString("rn", name).putLong("base", now).putLong("t0", now).putLong("acc", 0).putBoolean("paused", false).apply();
         queue(c, "tstart:" + id + ":" + now);
         show(c);
+        side(c);
     }
 
     /* v285: شروع از میان‌بر آیکون، حتی اگر «پنل سریع» خاموش باشد؛ با پایان/لغو دوباره خاموش می‌شود */
@@ -174,6 +175,7 @@ public final class DaniPin {
         s.edit().putLong("acc", System.currentTimeMillis() - s.getLong("base", 0)).putBoolean("paused", true).apply();
         queue(c, "tpause:" + System.currentTimeMillis());
         show(c);
+        side(c);
     }
 
     public static void resume(Context c) {
@@ -182,6 +184,7 @@ public final class DaniPin {
         s.edit().putLong("base", System.currentTimeMillis() - s.getLong("acc", 0)).putBoolean("paused", false).apply();
         queue(c, "tresume:" + System.currentTimeMillis());
         show(c);
+        side(c);
     }
 
     /* پیام کوتاه برای Toast برمی‌گرداند (در اعلان نمی‌ماند) */
@@ -203,6 +206,7 @@ public final class DaniPin {
         s.edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
         endTmp(c);
         show(c);
+        side(c);
         return msg;
     }
 
@@ -211,5 +215,38 @@ public final class DaniPin {
         sp(c).edit().remove("rid").remove("rn").putBoolean("paused", false).apply();
         endTmp(c);
         show(c);
+        side(c);
+    }
+
+    /* v303: تایمری که از شورتکات/اعلان شروع می‌شود، بدون باز شدن برنامه هم حباب و قفل تمرکز را راه بیندازد */
+    static void side(final Context c0) {
+        final Context c = c0.getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+            public void run() {
+                try {
+                    SharedPreferences s = sp(c), g = c.getSharedPreferences("dani_cfg", Context.MODE_PRIVATE);
+                    String rid = s.getString("rid", "");
+                    boolean paused = s.getBoolean("paused", false);
+                    if (rid.isEmpty()) {
+                        DaniFocus.stop();
+                        DaniBubble.hide();
+                        return;
+                    }
+                    if (g.getBoolean("fl", false) && !paused) {
+                        java.util.HashSet<String> set = new java.util.HashSet<String>();
+                        for (String k : g.getString("fp", "").split(",")) if (!k.trim().isEmpty()) set.add(k.trim());
+                        if (!set.isEmpty()) DaniFocus.start(c, set, s.getString("rn", ""));
+                    } else DaniFocus.stop();
+                    if (g.getBoolean("bb", true) && !DaniNativePlugin.bbSnooze) {
+                        long el = paused ? s.getLong("acc", 0) : System.currentTimeMillis() - s.getLong("base", 0);
+                        DaniBubble.bStyle = g.getString("bs", "c");
+                        DaniBubble.bName = g.getBoolean("bn", true);
+                        DaniBubble.bColor = g.getString("bc", "#f59e0b");
+                        DaniBubble.zs = Math.max(0.5f, Math.min(1.2f, g.getFloat("bz", 0.8f))) / 0.8f;
+                        DaniBubble.show(c, s.getString("rn", "DANI"), !paused, false, el, "⏸");
+                    }
+                } catch (Throwable ignored) { }
+            }
+        });
     }
 }

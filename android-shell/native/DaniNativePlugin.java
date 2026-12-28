@@ -530,6 +530,22 @@ public class DaniNativePlugin extends Plugin {
         try { return (long) call.getData().getDouble(k); } catch (Exception e) { return d; }
     }
 
+    /* v303: تنظیمات قفل تمرکز و حباب را برای وقتی که تایمر از بیرون اپ شروع می‌شود نگه می‌دارد */
+    @PluginMethod
+    public void cfgSet(PluginCall call) {
+        try {
+            getContext().getSharedPreferences("dani_cfg", Context.MODE_PRIVATE).edit()
+                    .putBoolean("fl", call.getBoolean("fl", false))
+                    .putString("fp", call.getString("fp", ""))
+                    .putBoolean("bb", call.getBoolean("bb", true))
+                    .putString("bs", call.getString("bs", "c"))
+                    .putBoolean("bn", call.getBoolean("bn", true))
+                    .putString("bc", call.getString("bc", "#f59e0b"))
+                    .putFloat("bz", call.getFloat("bz", 0.8f)).apply();
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
     @PluginMethod
     public void bubbleEnable(PluginCall call) {
         bbOn = call.getBoolean("on", true);

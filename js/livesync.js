@@ -40,7 +40,14 @@ function liveSync(){
   try{if(arg){permLive();D.liveStart(arg)}else D.liveStop()}catch(e){}
 }
 /* v282: اندروید ۱۳+ بدون اجازه‌ی اعلان، اعلان تایمر را نشان نمی‌دهد؛ یک بار هنگام شروع تایمر می‌پرسد */
-let _pl=0;async function permLive(){if(_pl)return;_pl=1;try{const p=cap().Plugins.LocalNotifications;if(!p)return;const r=await p.checkPermissions();if(r.display==='prompt'||r.display==='prompt-with-rationale')await p.requestPermissions()}catch(e){}}
+let _pl=0;async function permLive(){if(_pl)return;_pl=1;try{const p=cap().Plugins.LocalNotifications;if(!p)return;const r=await p.checkPermissions();if(r.display==='prompt'||r.display==='prompt-with-rationale')await p.requestPermissions();setTimeout(()=>{try{permWiz()}catch(e){}},800)}catch(e){}}
+/* v303: بعد از اجازه‌ی اعلان، بقیه‌ی دسترسی‌ها را هم یک‌جا بخواه (یک‌بار) */
+async function permWiz(force){const D=DN();if(!native()||!D||(LV().pw&&!force))return;let ov=true,us=true;try{if(D.bubbleCan)ov=!!(await D.bubbleCan()).ok}catch(e){}try{if(D.usageCan)us=!!(await D.usageCan()).ok}catch(e){}
+  if(ov&&us)return;LV().pw=1;save();
+  modal('<div style="max-width:420px">'+daniH('🔑','دسترسی‌های لازم','Permissions')+'<div class="m">'+T('برای اینکه تایمر بیرون از برنامه هم کار کند، این‌ها را روشن کن (هر کدام اختیاری است):','So the timer works outside the app, allow these (each is optional):')+'</div>'+(ov?'':'<div class="row" style="margin-top:8px"><button class="p" data-a="pw_ov">🫧 '+T('نمایش روی سایر اپ‌ها (حباب شناور)','Display over other apps (bubble)')+'</button></div>')+(us?'':'<div class="row" style="margin-top:8px"><button class="p" data-a="pw_us">🔒 '+T('دسترسی به مصرف اپ‌ها (قفل تمرکز)','Usage access (focus lock)')+'</button></div>')+'<div class="row" style="margin-top:8px"><button data-a="cl">'+T('بعداً','Later')+'</button></div></div>')}
+H.pw_ov=()=>{try{DN().bubblePerm()}catch(e){}};H.pw_us=()=>{try{DN().usagePerm()}catch(e){}};H.pw_open=()=>permWiz(1);
+/* v303: تنظیمات حباب/قفل را برای شروع از بیرون اپ (شورتکات/اعلان) به بخش بومی بده */
+let csig='';function cfgSync(){try{const D=DN();if(!native()||!D||!D.cfgSet)return;let bcol='';const o={fl:!!LV().fl,fp:(LV().fp||[]).join(','),bb:LV().bb!==0,bs:LV().bs||'c',bn:LV().bn!==0,bc:'#f59e0b',bz:((db.set.tx||{}).z)||.8};const g=JSON.stringify(o);if(g===csig)return;csig=g;D.cfgSet(o)}catch(e){}}
 
 
 /* v284: حباب شناور تایمر؛ وقتی برنامه در پس‌زمینه است و تایمر کار می‌کند (نیاز به مجوز «نمایش روی برنامه‌های دیگر» + APK جدید) */
@@ -216,7 +223,7 @@ function actListen(){const D=DN();if(lAct||!native()||!D||!D.addListener)return;
   try{D.addListener('liveAction',ev=>{const a=ev&&ev.action;try{
     if(a==='acd'){try{page='acd';zMS.acd.tab='review';render()}catch(e){}}else if(a==='cp'){try{window.daniGuardian.open()}catch(e){}}else if(a==='start'){try{page='dash';dt='today'}catch(e){}}else if(a==='pomo'){try{page='dash';dt='today';const p=db.set.pomo||{};if((p.ph==='work'||p.ph==='break'||p.ph==='long')&&p.until>Date.now())H.pm_stop();else H.pm_go();render()}catch(e){}}else if(a==='add'){try{page='dash';dt='today';render();setTimeout(()=>{const e=document.getElementById('pa');if(e){e.scrollIntoView({block:'center'});e.focus()}},500)}catch(e){}}else if(a==='pause')TM.pause();else if(a==='resume')TM.resume();else if(a==='stop'){TM.finish()}
     lsig='';liveSync();try{render()}catch(e){}}catch(e){console.error('liveAction',e)}})}catch(e){lAct=false}}
-setInterval(()=>{actListen();liveSync();widgetSync();pinSync();widgetPop();focusSync()},3000);setTimeout(actListen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetPop()});
+setInterval(()=>{actListen();liveSync();widgetSync();pinSync();widgetPop();focusSync();cfgSync()},3000);setTimeout(actListen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetPop()});
 setTimeout(()=>{liveSync();widgetSync()},2500);
 {const _s=save;save=function(){const r=_s.apply(this,arguments);try{if(!busy)sl(DIRTY_K,'1');setTimeout(()=>{liveSync();widgetSync()},0);schedSync()}catch(e){}return r}}
 
