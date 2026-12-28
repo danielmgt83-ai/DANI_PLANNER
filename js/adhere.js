@@ -67,4 +67,28 @@ window.daniAdherence={html,calc,cfg:AD};
 /* چیپ داخل «ساعت‌های من» */
 window.daniAdChip=function(){const c=AD();return'<button class="chip sm'+(c.on?' on':'')+'" data-a="ad_tog" title="'+esc(T('اگر سرِ ساعتِ کار شروع نکنی، اعلان پیگیری می‌آید و آخر روز درصد پایبندی دیده می‌شود','If you don\'t start at the planned time you get a nudge, and see an adherence % later'))+'">🎯 '+T('پایبندی','Adherence')+(c.on?' · '+fa(c.fu)+T(' د',' m'):'')+'</button>'};
 H.ad_tog=()=>{const c=AD(),L=[0,5,10,15,20],i=L.indexOf(c.on?c.fu:0),nx=L[(i+1)%L.length];if(!nx)c.on=false;else{c.on=true;c.fu=nx}save();render();try{window.Notifier&&Notifier.reschedule&&Notifier.reschedule()}catch(e){}};
+
+/* v308: «برنامه‌ی امروز را قطعی کن» — هر صبح یک‌بار؛ برنامه‌ی امروز (همان «فردا»ی دیشب یا الگوی هفتگیِ همان روز) را تأیید/ویرایش می‌کنی.
+   ذخیره: db.set.dcm={on:1, d:'YYYY-MM-DD'}. اختیاری: «دیگر نپرس» (برگشت از دسترسی سریع). */
+const DCM=()=>{const s=db.set;if(!s.dcm||typeof s.dcm!=='object')s.dcm={on:1,d:''};if(s.dcm.on==null)s.dcm.on=1;return s.dcm};
+function morning(){try{const c=DCM(),t0=todayISO();if(!c.on||c.d===t0||(document.getElementById('ovl')||{}).innerHTML)return;
+  const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=String(db.set.ds||'06:00').split(':'),de=String(db.set.de||'23:00').split(':');
+  if(m<(+ds[0]*60+(+ds[1]||0))||m>(+de[0]*60+(+de[1]||0))-120)return;
+  if(!(db.entries.length||Object.keys(db.plans||{}).length))return;           /* کاربر تازه‌وارد را اذیت نکن */
+  let L=(db.plans[t0]||[]).filter(x=>x&&x.actId&&x.start).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  let pat=false;if(!L.length){const w=((db.set.dc||{}).wp||{})[now.getDay()];pat=!!(w&&w.length)}
+  if(!L.length&&!pat)return;
+  const rows=L.slice(0,8).map(x=>'<div class="row" style="gap:8px;margin:3px 0"><b style="min-width:92px;direction:ltr;text-align:start">'+esc(x.start)+(x.end?'–'+esc(x.end):'')+'</b><span>'+esc(nm(x.actId))+'</span></div>').join('');
+  modal('<div style="max-width:420px">'+daniH('🌅','برنامه‌ی امروز','Today\'s plan')+'<p class="m">'+(L.length?T('این برنامه‌ی امروز است. قبول می‌کنی؟','This is today\'s plan. Confirm it?'):T('برنامه‌ای برای امروز نداری؛ الگوی هفتگیِ همین روز آماده است.','No plan for today — this weekday\'s pattern is ready.'))+'</p>'+rows
+   +'<div class="row" style="margin-top:10px">'+(L.length?'<button class="p" data-a="dcm_ok">✔ '+T('قبول، شروع روز','Confirm, start day')+'</button>':'<button class="p" data-a="dcm_pat">🗓 '+T('الگو را بچین','Apply pattern')+'</button>')+'<button class="chip" data-a="dcm_ed">✎ '+T('ویرایش','Edit')+'</button></div>'
+   +'<div class="row" style="margin-top:6px"><button class="chip sm" data-a="dcm_rest">'+T('روز استراحت','Rest day')+'</button><button class="chip sm" data-a="dcm_off">'+T('دیگر نپرس','Don\'t ask again')+'</button></div></div>')}catch(e){}}
+const dcmDone=()=>{DCM().d=todayISO();save()};
+H.dcm_ok=()=>{dcmDone();closeM();try{toast(T('برنامه‌ی امروز قطعی شد ✓','Today\'s plan confirmed ✓'))}catch(e){}};
+H.dcm_rest=()=>{dcmDone();closeM()};
+H.dcm_off=()=>{DCM().on=0;DCM().d=todayISO();save();closeM();try{toast(T('هر وقت خواستی از «دسترسی سریع» روشنش کن','Re-enable it from Quick Access'))}catch(e){}};
+H.dcm_ed=()=>{dcmDone();closeM();try{H.tl_open({dataset:{k:'dc'}})}catch(e){}};
+H.dcm_pat=()=>{try{const D=window.daniDayCanvas;D.load(todayISO());H.dc_wpa();H.dc_apply()}catch(e){}dcmDone();closeM();try{render()}catch(e){}};
+H.dcm_tog=()=>{const c=DCM();c.on=c.on?0:1;if(c.on)c.d='';save();try{toast(c.on?T('تأیید برنامه‌ی صبح روشن شد','Morning plan check on'):T('تأیید برنامه‌ی صبح خاموش شد','Morning plan check off'))}catch(e){}};
+window.daniMorning=morning;setTimeout(morning,4000);setInterval(morning,120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(morning,1500)});
 })();
