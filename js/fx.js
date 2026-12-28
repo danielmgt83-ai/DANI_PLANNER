@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.267';
+const VER='2026.11.269';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,8 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🔒','قفل تمرکز بعد از پایان تایمر دیگر نمی‌ماند','Focus lock no longer sticks after the timer ends'],
+['⚙','هر بخش تنظیمات یک ⚙ دارد؛ فقط تنظیمات همان بخش باز می‌شود','Each settings section has a ⚙ that opens just its options'],
 ['🫧','تایمر شروع‌شده از شورتکات حالا حباب و قفل تمرکز را هم دارد','Shortcut-started timers now get the bubble and focus lock'],
 ['📁','انتخاب فایل صوتی برای تبدیل به متن درست شد','Audio file picker for transcription fixed'],
 ['🛠','ویجت‌ها و اعلان پین‌شده درست شدند (نیاز به APK جدید)','Widgets and pinned notification fixed (new APK needed)'],

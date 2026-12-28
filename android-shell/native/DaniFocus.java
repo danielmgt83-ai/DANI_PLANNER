@@ -58,8 +58,9 @@ public class DaniFocus {
 
     public static void stop() {
         on = false;
-        H.removeCallbacksAndMessages(null);
-        hideCover();
+        /* v304: باگ — stop از رشتهٔ پلاگین صدا زده می‌شد و removeView روی رشتهٔ غیراصلی خطا می‌داد؛ صفحهٔ قفل برای همیشه می‌ماند */
+        if (Looper.myLooper() == Looper.getMainLooper()) { H.removeCallbacksAndMessages(null); hideCover(); }
+        else H.post(new Runnable() { public void run() { if (on) return; H.removeCallbacksAndMessages(null); hideCover(); } });
     }
 
     private static String last = null;
@@ -125,6 +126,16 @@ public class DaniFocus {
                 }
             });
             box.addView(b);
+            TextView off = new TextView(ctx);
+            off.setText("قفل را بردار");
+            off.setTextColor(Color.parseColor("#94A3B8"));
+            off.setTextSize(13);
+            off.setPadding(0, (int) (22 * d), 0, 0);
+            off.setGravity(Gravity.CENTER);
+            off.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { stop(); }
+            });
+            box.addView(off);
             int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, type,
@@ -136,8 +147,11 @@ public class DaniFocus {
     }
 
     private static void hideCover() {
-        try { if (cover != null && wm != null) wm.removeView(cover); } catch (Exception ignored) {}
-        cover = null;
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            H.post(new Runnable() { public void run() { hideCover(); } });
+            return;
+        }
+        try { if (cover != null && wm != null) wm.removeView(cover); cover = null; } catch (Exception e) { cover = null; }
         last = null;
     }
 }

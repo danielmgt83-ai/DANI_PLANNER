@@ -52,7 +52,7 @@ let csig='';function cfgSync(){try{const D=DN();if(!native()||!D||!D.cfgSet)retu
 
 /* v284: حباب شناور تایمر؛ وقتی برنامه در پس‌زمینه است و تایمر کار می‌کند (نیاز به مجوز «نمایش روی برنامه‌های دیگر» + APK جدید) */
 /* v301: قفل تمرکز — فقط وقتی تایمر در حال اجراست؛ اپ‌های انتخاب‌شده را با صفحهٔ «برگرد» می‌پوشاند (native: DaniFocus) */
-let fsig='';
+let fsig=null;document.addEventListener('visibilitychange',()=>{if(!document.hidden)fsig=null});
 function focusSync(){try{const D=DN();if(!D||!D.focusStart)return;const t=db.timer||{},ps=LV().fp||[],on=!!LV().fl&&ps.length&&t.state==='running',sig=on?ps.join(',')+'|'+t.actId:'';if(sig===fsig)return;fsig=sig;if(on)D.focusStart({pkgs:ps,title:String(aN(t.actId)||'')});else D.focusStop()}catch(e){}}
 H.ls_fl=async()=>{LV().fl=LV().fl?0:1;save();render();const D=DN();
   if(LV().fl&&D){try{const u=D.usageCan&&await D.usageCan();if(u&&!u.ok){D.usagePerm();toast(T('«دسترسی به مصرف اپ‌ها» را برای DANI روشن کن و برگرد','Enable “Usage access” for DANI, then come back'))}
