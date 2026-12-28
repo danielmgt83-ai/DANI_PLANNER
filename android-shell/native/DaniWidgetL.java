@@ -101,6 +101,7 @@ public class DaniWidgetL extends AppWidgetProvider {
                 }
             }
         } catch (Throwable ignored) { }
+        v.setTextViewText(eid, mode == 1 ? "برنامهٔ ساعت‌دار برای امروز نیست\nNo timed plans today" : "—");
         v.setViewVisibility(eid, n == 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(lid, n == 0 ? View.GONE : View.VISIBLE);
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());

@@ -65,7 +65,7 @@ public final class DaniPin {
         Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         PendingIntent home = li == null ? null : PendingIntent.getActivity(c, 7791, li, flags());
         String run = s.getString("rid", "");
-        rv.setViewVisibility(rid(c, "pn_hd", "id"), (run.isEmpty() && big) ? 0 : 8);
+        rv.setViewVisibility(rid(c, "pn_hd", "id"), 8);
         rv.setTextViewText(rid(c, "pn_hd", "id"), "DANI  ·  شروع سریع");
         int GRAY = Color.parseColor("#8A94A6");
         if (!run.isEmpty()) {
@@ -134,7 +134,6 @@ public final class DaniPin {
             boolean running = !s.getString("rid", "").isEmpty();
             b.setCustomContentView(build(c, s, false));
             b.setCustomBigContentView(build(c, s, true));
-            if (!running) b.setCustomContentView(build(c, s, true));
             Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (li != null) b.setContentIntent(PendingIntent.getActivity(c, 7792, li, flags()));
             nm.notify(ID, b.build());

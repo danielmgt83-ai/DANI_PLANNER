@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.264';
+const VER='2026.11.265';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🛠','ویجت‌ها و اعلان پین‌شده درست شدند (نیاز به APK جدید)','Widgets and pinned notification fixed (new APK needed)'],
 ['🔒','قفل تمرکز: وقتی تایمر روشن است، اپ‌های حواس‌پرتی که انتخاب کنی با صفحهٔ «برگرد» پوشانده می‌شوند (تنظیمات ← ویجت و اعلان زنده). و مسیر آفلاین Vosk برای فایل صوتی طولانی (اختیاری، نیاز به APK).','Focus lock: while the timer runs, distracting apps you pick are covered by a “go back” screen (Settings → Widget & live notification). Plus an optional offline Vosk path for long audio files (needs APK).'],
 ['📌','حباب «لبه‌ای» (می‌چسبد به کنار صفحه و کم‌رنگ است) و اعلان پین‌شدهٔ مرتب‌تر با عنوان «شروع سریع» و نام‌های کوتاه. نیاز به APK جدید.','New “Edge” bubble look (snaps to the screen edge, semi-transparent) and a tidier pinned panel with a “Quick start” header and shorter names. Needs a new APK.'],
 ['🛠','اصلاح‌ها: تایپ صوتی (اول سرویس گوگل، پیام خطای دقیق)، روی‌هم‌افتادن نوشته در کارت پروژه‌ها، و اعلان تکراری تایمر (وقتی «تایمر زنده» روشن است، پنل سریع تکراری نمی‌شود). نیاز به APK جدید.','Fixes: voice typing (Google service first, precise error messages), overlapping text in the Projects card, and duplicate timer notification (quick panel hides while the live timer shows). Needs a new APK.'],
