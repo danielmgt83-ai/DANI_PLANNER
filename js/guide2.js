@@ -66,6 +66,10 @@ const STEPS=[
  {k:'res',i:'📈',t:['۵ · نتیجه','5 · Results'],ok:()=>Object.keys(db.days||{}).some(d=>db.days[d]&&(db.days[d].learned||db.days[d].barrier)),
   body:()=>'<p>'+T('آخر هر روز نتیجه‌ی همان روز را می‌بینی، با مقایسه‌ی روزها، موانع و تعلل، و این‌که توقع‌هایت چقدر برآورده شد.','At the end of each day you see that day’s result, compared with earlier days, obstacles and procrastination, and how much of your expectations you met.')+'</p>'
    +'<div class="row"><button class="chip" data-a="g2_res" data-r="eod">📈 '+T('نتیجه‌ی امروز','Today\'s result')+'</button><button class="chip" data-a="g2_res" data-r="stats">📊 '+T('آمار و مقایسه','Stats & compare')+'</button></div>'},
+ {k:'out',i:'🫧',t:['بیرون از برنامه','Outside the app'],ok:()=>!!((db.set.lv||{}).pw),
+  body:()=>'<p>'+T('تایمر فقط داخل برنامه نیست: حباب شناور، اعلان زنده، ویجت‌ها و اعلان پین‌شده (شروع، یادداشت، انجام شد، استراحت، تلف شد، ویس) بدون باز کردن برنامه کار می‌کنند. «قفل تمرکز» هم وقتی تایمر روشن است اپ‌های حواس‌پرتی را می‌بندد.','The timer works outside the app too: floating bubble, live notification, widgets and the pinned panel (start, note, done, rest, wasted, voice). “Focus lock” blocks distracting apps while the timer runs.')+'</p>'
+   +'<p class="m">'+T('همه‌چیز اختیاری است و هر بخش یک ⚙ دارد.','Everything is optional and each part has a ⚙.')+'</p>'
+   +'<div class="row"><button class="p" data-a="pw_open">🔑 '+T('دسترسی‌ها','Permissions')+'</button><button class="chip" data-a="g2_out">⚙ '+T('تنظیمات','Settings')+'</button></div>'},
  {k:'fin',i:'🎉',t:['جمع‌بندی','Summary'],ok:()=>!!GD().fin,
   body:()=>{const rows=[['pj',T('پروژه‌ها','Projects'),PJs().length+' '+T('پروژه','project(s)')],['sch',T('ساعت‌های پر','Busy blocks'),BZs().length+' '+T('مورد','item(s)')],['exp',T('توقع هفتگی','Weekly expectations'),PJs().filter(p=>+p.wk>0).length+' '+T('پروژه','project(s)')],['log',T('ثبت‌ها','Logs'),db.entries.length+' '+T('ثبت','log(s)')]];
    return'<p>'+T('آماده‌ای. هر وقت چیزی را گم کردی، دکمه‌ی ⚡ «دسترسی سریع» در خانه همه‌چیز را پیدا می‌کند و دکمه‌ی ؟ همین راهنما را دوباره باز می‌کند.','You are set. If you lose something, ⚡ Quick access on Home finds anything, and the ? button reopens this guide.')+'</p>'
@@ -122,6 +126,7 @@ const leave=fn=>{const o=q('gd2');if(o)o.remove();fn()};
 H.g2_trk=()=>leave(()=>{page='day';render();setTimeout(()=>{const e=q('lgcard')||document.querySelector('.dytr');if(e)e.scrollIntoView({block:'start'})},120)});
 H.g2_res=e=>leave(()=>{page='res';rt=e.dataset.r;render()});
 H.g2_set=e=>leave(()=>{page='set';stt=e.dataset.s;render()});
+H.g2_out=()=>leave(()=>{page='set';stt='time';render()});
 H.g2_go=e=>leave(()=>{if(window.daniP2Go)window.daniP2Go(e.dataset.t);else{page='plan2';render()}});
 H.g2_pje=()=>leave(()=>{page='pj';render();const L=PJs();setTimeout(()=>{if(H.pj_ed&&L.length)H.pj_ed({dataset:{p:L[L.length-1].id}})},80)});
 /* ساخت پروژه با بخش‌ها (هر بخش = یک فعالیت؛ نوع‌ها = زیرمجموعه‌ها؛ موعد اختیاری) */
