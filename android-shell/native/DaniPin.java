@@ -91,22 +91,21 @@ public final class DaniPin {
             }
         } else {
             rv.setViewVisibility(rid(c, "pn_top", "id"), 8);
-            int k = 0;
-            try {
-                JSONArray a = new JSONArray(s.getString("acts", "[]"));
-                for (int j = 0; j < a.length() && k < 4; j++) {
-                    JSONObject o = a.getJSONObject(j);
-                    int col;
-                    try { col = Color.parseColor(o.optString("c", "#438DF5")); } catch (Exception e) { col = Color.parseColor("#438DF5"); }
-                    k++;
-                    slot(c, rv, k, o.optString("e", "⏱"), o.optString("n"), col, bc(c, "start", o.optString("id"), 7810 + k, o.optString("id"), o.optString("n")), big);
-                }
-            } catch (Exception ignored) { }
+            /* v305: شش دکمهٔ کاربردی بیرون اپ (به‌جای نام فعالیت‌ها) */
+            Intent pk = new Intent(c, DaniQuickActivity.class);
+            pk.putExtra("mode", "timer");
+            pk.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            slot(c, rv, 1, "▶", "شروع", Color.parseColor("#438DF5"), PendingIntent.getActivity(c, 7806, pk, flags()), big);
             Intent qi = new Intent(c, DaniQuickActivity.class);
             qi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            k++;
-            slot(c, rv, k, "📝", "یادداشت", Color.parseColor("#F0A23A"), PendingIntent.getActivity(c, 7805, qi, flags()), big);
-            if (home != null) { k++; slot(c, rv, k, "🏠", "باز کردن", GRAY, home, big); }
+            slot(c, rv, 2, "📝", "یادداشت", Color.parseColor("#F0A23A"), PendingIntent.getActivity(c, 7805, qi, flags()), big);
+            slot(c, rv, 3, "✅", "انجام شد", Color.parseColor("#2E9E6B"), bc(c, "done", "d", 7807, null, null), big);
+            slot(c, rv, 4, "☕", "استراحت", Color.parseColor("#B07CC6"), bc(c, "rest", "r", 7808, null, null), big);
+            slot(c, rv, 5, "📱", "تلف شد", Color.parseColor("#D9534F"), bc(c, "waste", "w", 7809, null, null), big);
+            Intent vi = new Intent(c, DaniQuickActivity.class);
+            vi.putExtra("voice", true);
+            vi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            slot(c, rv, 6, "🎤", "ویس", GRAY, PendingIntent.getActivity(c, 7812, vi, flags()), big);
         }
         return rv;
     }
@@ -137,7 +136,15 @@ public final class DaniPin {
             Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (li != null) b.setContentIntent(PendingIntent.getActivity(c, 7792, li, flags()));
             nm.notify(ID, b.build());
-        } catch (Exception ignored) { }
+        } catch (Exception ex) {
+            /* v310: اگر ساخت پنل خطا داد، حداقل یک اعلان ساده با متن خطا نشان بده تا بی‌صدا ناپدید نشود */
+            try {
+                NotificationManager nm2 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                Notification.Builder b2 = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+                b2.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("DANI · پنل سریع").setContentText(String.valueOf(ex)).setOngoing(true);
+                nm2.notify(ID, b2.build());
+            } catch (Exception ignored2) { }
+        }
     }
 
     static void queue(Context c, String q) {
