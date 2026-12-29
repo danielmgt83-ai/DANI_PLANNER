@@ -7,13 +7,13 @@ const cfg=()=>{const q=db.set.qr||(db.set.qr={});if(!Array.isArray(q.f))q.f=['en
 const seen=new Set(db.entries.map(e=>e.id));let tm=0;
 const SKIP=/^(csv|import|sample|smp)/;
 function scan(){const nw=db.entries.filter(e=>!seen.has(e.id));nw.forEach(e=>seen.add(e.id));
-  if(!nw.length||nw.length>2||!cfg().on)return;const e=nw[nw.length-1];
+  if(!nw.length||nw.length>2)return;const e=nw[nw.length-1];if(!cfg().on&&!e.bl)return;
   if(SKIP.test(e.src||'')||/^smp/.test(e.id)||!(e.min>=1))return;setTimeout(()=>show(e.id),500)}
 function show(id){const e=db.entries.find(x=>x.id===id);if(!e)return;hide();
-  const q=cfg(),fs=FD.filter(f=>q.f.includes(f[0]));if(!fs.length)return;
+  const q=cfg(),fs=q.on?FD.filter(f=>q.f.includes(f[0])):[],chain=window.daniChain?window.daniChain.sheet(e):'';if(!fs.length&&!chain)return;
   const d=document.createElement('div');d.id='qrs';d.className='c';d.setAttribute('dir',window.daniDir?window.daniDir():document.documentElement.dir||'rtl');
   d.style.cssText='position:fixed;inset-inline:10px;bottom:76px;z-index:9000;max-width:420px;margin-inline:auto;box-shadow:0 8px 30px #0008;animation:qrup .35s ease-out';
-  d.innerHTML='<div class="row" style="align-items:center;flex-wrap:nowrap"><b style="flex:1">'+T('ثبت شد','Logged')+' · '+(typeof mm==='function'?mm(e.min):e.min)+' · '+esc(aN(e.actId))+'</b><button class="chip" data-qr="x" aria-label="close">✕</button></div>'
+  d.innerHTML='<div class="row" style="align-items:center;flex-wrap:nowrap"><b style="flex:1">'+T('ثبت شد','Logged')+' · '+(typeof mm==='function'?mm(e.min):e.min)+' · '+esc(aN(e.actId))+'</b><button class="chip" data-qr="x" aria-label="close">✕</button></div>'+chain
    +fs.map(f=>'<div class="row" style="align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap"><span style="min-width:62px" class="m">'+f[1]+' '+f[2]+'</span><span class="row" style="gap:4px;flex:1">'+f[3].map((l,i)=>{const v=f[4]?f[4][i]:i+1;return'<button class="chip'+(e.rt&&e.rt[f[0]]===v?' on':'')+'" data-qr="'+f[0]+'" data-v="'+v+'" style="flex:1;padding:6px 2px">'+l+'</button>'}).join('')+'</span></div>').join('');
   d.dataset.id=id;document.body.appendChild(d);arm()}
 function arm(){clearTimeout(tm);tm=setTimeout(hide,14000)}

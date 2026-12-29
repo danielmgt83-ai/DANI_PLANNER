@@ -21,7 +21,7 @@ function monthRange(){const o=rng.p;try{rng.p='m';return rngDates()}finally{rng.
 function periodRange(v){const t=todayISO();if(v==='d')return[t,t];if(v==='w'){const w=weekStart(t);return[w,addD(w,6)]}return monthRange()}
 const hit=(e,part)=>e.actId===part.a&&(!(part.s&&part.s.length)||part.s.includes(e.subId));
 const parts=p=>(p.parts||[]).filter(x=>act(x.a));
-function mins(p,a,b,part,sub){let s=0;(E(a,b)||[]).forEach(e=>{(part?[part]:parts(p)).forEach(x=>{if(hit(e,x)&&(sub===undefined||e.subId===sub))s+=e.min||0})});return s}
+function mins(p,a,b,part,sub){let s=0;(E(a,b)||[]).forEach(e=>{if(e.pj&&e.pj!==p.id&&PJ().items.some(q=>q.id===e.pj&&!q.arch))return;(part?[part]:parts(p)).forEach(x=>{if(hit(e,x)&&(sub===undefined||e.subId===sub))s+=e.min||0})});return s}
 function stats(p,v){const t=todayISO(),from=p.from||t,d=due(p),bud=Math.round((+p.hrs||0)*60),spent=mins(p,from,t),rem=Math.max(0,bud-spent);
   const left=d?dDiff(t,d)+1:0,over=d&&left<=0;const before=mins(p,from,addD(t,-1)),perDay=bud&&left>0?Math.max(0,bud-before)/left:0;
   const[ra,rb]=periodRange(v);let tgt=0;if(bud&&left>0){const es=ra>t?ra:t,ee=d&&d<rb?d:rb,nd=es<=ee?dDiff(es,ee)+1:0;tgt=(ra<t?mins(p,ra,addD(t,-1)):0)+perDay*nd}

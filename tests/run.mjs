@@ -1987,6 +1987,21 @@ await test('v311: «تلف شد» در گزارش ثبت می‌شود و دکم
   const a=db.acts.find(x=>x.id===(w[0]||{}).actId);return{n:w.length,s:w[0]&&w[0].start,m:w[0]&&w[0].min,use:a&&a.use,btns:(calls[calls.length-1]||{}).btns}});
  ok(r.n===1&&r.s==='09:50'&&r.m===10&&r.use==='w','waste '+JSON.stringify(r));ok(r.btns==='start,note,done,rest,waste,open','btns '+r.btns);
 });
+await test('v313: زنجیرهٔ پروژه ← بلوک ← تایمر ← پیشرفت',async pg=>{
+ const r=await pg.evaluate(async()=>{const t=todayISO(),a=db.acts[0];a.active=true;a.arch=false;db.entries=[];db.timer={state:'ready',mode:'sw',dur:0,acc:0};
+  db.plans[t]=[{id:'b1',start:'09:00',end:'10:00',actId:a.id,status:'todo'},{id:'b2',start:'16:00',end:'17:00',actId:a.id,status:'todo'}];
+  const mk=id=>({id,cr:Date.now(),arch:0,name:id,dl:'',due:'',hrs:10,from:t,parts:[{id:id+'x',a:a.id,s:[],hrs:10}],hb:[],rm:[]});zmg('pj',()=>({v:'w',today:1})).items=[mk('P1'),mk('P2')];save();
+  page='day';render();await new Promise(x=>setTimeout(x,500));const chips=document.querySelectorAll('[data-a="dy_pj"]').length;
+  H.dy_pj({dataset:{i:'b2'}});const pick=db.plans[t][1].pj;
+  H.dy_play({dataset:{i:'b2',id:a.id}});db.timer.acc=40*60000;db.timer.state='paused';TM.finish();const e=db.entries[db.entries.length-1];
+  await new Promise(x=>setTimeout(x,2500));render();const sh=!!document.querySelector('#qrs .qrchain');
+  const L=daniProjects.list(),m=id=>daniPjX.mins(L.find(p=>p.id===id),t,t);
+  const bars=[...document.querySelectorAll('.dyp .bar i')].map(i=>i.style.width);
+  const b=document.querySelector('[data-a="dy_bdone"]');b&&b.click();
+  H.tmr_open({dataset:{d:t}});await new Promise(x=>setTimeout(x,400));const sv=document.querySelector('[data-a="tp_save"]');sv&&sv.click();const kept=db.plans[t].find(x=>x.id==='b2').pj;
+  return{saved:!!sv,kept,chips,pick,bl:e.bl,pj:e.pj,sh,p1:m('P1'),p2:m('P2'),bars,done:db.plans[t][1].status}});
+ ok(r.chips===2&&r.pick==='P1'&&r.bl==='b2'&&r.pj==='P1'&&r.sh&&r.p1===40&&r.p2===0&&r.done==='done'&&r.saved&&r.kept==='P1','chain '+JSON.stringify(r));
+});
 await test('v301: قفل تمرکز و مسیر آفلاین',async pg=>{
  const r=await pg.evaluate(async()=>{const o={};const calls=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{focusStart:async a=>{calls.push(['s',a.pkgs.join()])},focusStop:async()=>{calls.push(['x'])},appsList:async()=>({apps:[{n:'اینستاگرام',p:'com.ig'},{n:'تلگرام',p:'org.tg'}]}),usageCan:async()=>({ok:true}),bubbleCan:async()=>({ok:true}),voskState:async()=>({avail:true,ready:false}),addListener:async()=>({remove(){}}),liveStart(){},liveStop(){},widgetSet(){},pinSet:async()=>({applied:true}),widgetPop:async()=>({q:'[]'}),bubbleEnable(){}}}};
   db.set.lv=db.set.lv||{};db.set.lv.fl=1;db.set.lv.fp=['com.ig'];if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});

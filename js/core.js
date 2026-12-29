@@ -95,7 +95,7 @@ const TM={start(mode,actId,subId,dm){if(!actId)return toast('ابتدا یک ف�
  cancel(){if(!confirm('تایمر لغو شود و زمانی ثبت نشود؟'))return;db.timer={state:'ready',mode:T().mode,dur:T().dur,acc:0};save()},
  add(m){const t=T();if(t.mode!=='cd'||t.state==='ready')return;t.dur+=m*60000;if(t.state==='ended'){t.state='running';t.t0=Date.now();t.pre=false}save()},
  finish(){const t=T();if(!['running','paused','ended'].includes(t.state))return;const ms=t.state==='ended'?t.acc:el();let min=Math.max(1,Math.round(ms/60000));if(min>1440){if(!confirm('مدت این جلسه بیش از ۲۴ ساعت است ('+mm(min)+'؛ شاید ساعت دستگاه تغییر کرده یا تایمر فراموش شده). با سقف ۲۴ ساعت ثبت شود؟'))return;min=1440}
-  if(!db.entries.some(e=>e.id===t.sid)){db.entries.push({id:t.sid,date:t.day,actId:t.actId,subId:t.subId||'',start:t.clock,end:hm(tm(t.clock)+min),min,note:t.note||('ثبت‌شده با '+(t.mode==='cd'?'شمارش معکوس':'کرنومتر')),src:t.mode,cut:t.cut||''})}
+  if(!db.entries.some(e=>e.id===t.sid)){db.entries.push({id:t.sid,date:t.day,actId:t.actId,subId:t.subId||'',start:t.clock,end:hm(tm(t.clock)+min),min,note:t.note||('ثبت‌شده با '+(t.mode==='cd'?'شمارش معکوس':'کرنومتر')),src:t.mode,cut:t.cut||''});if(window.daniChain)window.daniChain.bind(db.entries[db.entries.length-1],t)}
   db.timer={state:'ready',mode:t.mode,dur:t.dur,acc:0};save();toast('ثبت شد: '+mm(min));return true}};
 let tk=null;function ensureTick(){if(!tk)tk=setInterval(tick,500)}
 function tick(){const t=T();if(t.state==='running'&&t.mode==='cd'){const rem=t.dur-el();if(!t.pre&&db.set.pre>0&&rem<=db.set.pre*60000&&rem>0&&t.dur>db.set.pre*60000){t.pre=true;save();notify('تا پایان '+fa(db.set.pre)+' دقیقه مانده')}

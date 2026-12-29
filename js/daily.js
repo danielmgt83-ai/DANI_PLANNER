@@ -32,11 +32,30 @@ H.dy_go=e=>{const d=e.dataset;page=d.p;if(d.d)dt=d.d;if(d.r)rt=d.r;if(d.s)stt=d.
 
 /* ---------- ابزارها ---------- */
 const recent=n=>{const out=[],seen=new Set();for(let i=db.entries.length-1;i>=0&&out.length<n;i--){const a=act(db.entries[i].actId);if(a&&a.active&&!a.arch&&a.cat!=='sleep'&&!seen.has(a.id)){seen.add(a.id);out.push(a.id)}}return out};
-function planRows(d){const items=(plan(d)||[]).slice(),pool={};(E(d)||[]).forEach(e=>{pool[e.actId]=(pool[e.actId]||0)+(e.min||0)});
+function planRows(d){const items=(plan(d)||[]).slice(),pool={},own={},ids=new Set(items.filter(x=>!['canceled','carried'].includes(x.status)).map(x=>x.id));(E(d)||[]).forEach(e=>{if(e.bl&&ids.has(e.bl))own[e.bl]=(own[e.bl]||0)+(e.min||0);else pool[e.actId]=(pool[e.actId]||0)+(e.min||0)});
   const ord=items.map((x,i)=>({x,i})).sort((a,b)=>(a.x.start||'99').localeCompare(b.x.start||'99')||a.i-b.i);
-  return ord.map(o=>{const x=o.x,need=+x.goal||(x.start&&x.end?dur(x.start,x.end):30),live=!['canceled','carried'].includes(x.status);let got=0;if(live){got=Math.min(need,pool[x.actId]||0);pool[x.actId]=(pool[x.actId]||0)-got}
+  return ord.map(o=>{const x=o.x,need=+x.goal||(x.start&&x.end?dur(x.start,x.end):30),live=!['canceled','carried'].includes(x.status);let got=0;if(live){const o1=Math.min(need,own[x.id]||0),f=Math.min(need-o1,pool[x.actId]||0);got=o1+f;pool[x.actId]=(pool[x.actId]||0)-f}
     return{x,need,got,live,done:x.status==='done'||(live&&got>=need)}})}
 const dayInfo=d=>{const rows=planRows(d),live=rows.filter(r=>r.live),need=live.reduce((s,r)=>s+r.need,0),got=live.reduce((s,r)=>s+r.got,0);return{rows,need,got,pct:need?Math.round(got/need*100):0,open:live.filter(r=>!r.done)}};
+
+/* ---------- v313: زنجیرهٔ پروژه ← بلوک ← تایمر ← پیشرفت ---------- */
+const pjFor=(a,s)=>PJs().filter(p=>(p.parts||[]).some(q=>q.a===a&&(!(q.s&&q.s.length)||q.s.includes(s||''))));
+const PJs=()=>{try{return zmg('pj',()=>({v:'w',today:1})).items.filter(p=>!p.arch)}catch(e){return[]}};
+/* یک پروژه: همان؛ چند پروژه: فقط اگر کاربر انتخاب کرده باشد */
+const pjOf=x=>{const L=pjFor(x.actId,x.subId);return L.find(p=>p.id===x.pj)||(L.length===1?L[0]:null)};
+function pjChip(x){const L=pjFor(x.actId,x.subId);if(!L.length)return'';const p=pjOf(x);
+  return'<button class="chip pjc" data-a="dy_pj" data-i="'+esc(x.id)+'" style="font-size:12px;padding:1px 8px;margin-top:4px;border-color:var(--ac);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎓 '+(p?esc(p.name):T('انتخاب پروژه','Pick a project'))+'</button>'}
+H.dy_pj=e=>{const x=(plan(todayISO())||[]).find(k=>k.id===e.dataset.i);if(!x)return;const L=pjFor(x.actId,x.subId);
+  if(L.length<2){if(L[0])say(T('این فعالیت فقط در یک پروژه است','This activity is in one project only'));return}
+  const i=L.findIndex(p=>p.id===x.pj);x.pj=i+1<L.length?L[i+1].id:'';if(!x.pj)delete x.pj;save();render()};
+window.daniChain={
+  /* تایمری که از روی بلوک شروع شده: شناسهٔ بلوک (و پروژهٔ انتخابی) روی ثبت می‌نشیند */
+  bind(e,t){if(!t||!t.bl||t.actId!==e.actId)return;e.bl=t.bl;if(t.pj)e.pj=t.pj},
+  sheet(e){if(!e||!e.bl)return'';const r=planRows(e.date).find(k=>k.x.id===e.bl);if(!r)return'';const p=pjOf(r.x);let h='';
+    if(p&&window.daniPjX){const h1=window.daniPjX.mins(p,p.from||todayISO(),todayISO())/60,n=v=>fa(String(Math.round(v*10)/10));h+='<div>🎓 '+esc(p.name)+': <b>'+n(h1)+(+p.hrs?T(' از ',' of ')+n(+p.hrs):'')+T(' ساعت',' h')+'</b></div>'}
+    h+='<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="flex:1">'+T('بلوک: ','Block: ')+fa(String(r.got))+T(' از ',' of ')+fa(String(r.need))+T(' دقیقه',' min')+'</span>'+(r.x.status==='done'?'<span>✅ '+T('تمام شد','Done')+'</span>':'<button class="chip on" data-a="dy_bdone" data-i="'+esc(e.bl)+'" data-d="'+e.date+'">✔ '+T('تمام شد','Done')+'</button>')+'</div>';
+    return'<div class="qrchain" style="margin:8px 0 2px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--ac);line-height:1.9">'+h+'</div>'}};
+H.dy_bdone=e=>{const x=(plan(e.dataset.d)||[]).find(k=>k.id===e.dataset.i);if(!x)return;x.status='done';save();const s=document.createElement('span');s.textContent='✅ '+T('تمام شد','Done');e.replaceWith(s);render()};
 
 /* ---------- تایم‌لاین ---------- */
 function tlHTML(d,opt){opt=opt||{};const es=(E(d)||[]).filter(e=>/^\d\d:\d\d$/.test(e.start||'')).map(e=>({s:tm(e.start),e:Math.min(1440,tm(e.start)+(e.min||0)),id:e.actId,eid:e.id})).sort((a,b)=>a.s-b.s),today=d===todayISO(),nm=today?nowMin():null;
@@ -71,10 +90,11 @@ function secPlan(){const d=todayISO(),I=dayInfo(d),dd=db.days[d]||{};
   if(!I.rows.length){return h+'<p class="m">'+T('برنامه‌ای برای امروز ثبت نشده.','No plan for today yet.')+'</p><div class="row"><button class="p" data-a="tmr_open" data-d="'+d+'">📝 '+T('برنامه‌ی امروز را بنویس','Write today\'s plan')+'</button></div></div>'}
   h+='<div class="row" style="align-items:baseline"><b style="font-size:1.5em">'+fa(I.pct)+(LANGEN()?'%':'٪')+'</b><span class="m">'+mm(I.got)+' / '+mm(I.need)+'</span></div><div class="bar"><i style="width:'+Math.min(100,I.pct)+'%;background:'+(I.pct>=100?'#22c55e':'var(--ac)')+'"></i></div>'+(I.need>I.got?'<div class="m">⏳ '+T('مانده: ','Left: ')+'<b>'+mm(I.need-I.got)+'</b> '+T('تا توقع امروز','to reach today\'s goal')+'</div>':'<div class="m">✅ '+T('توقع امروز انجام شد','Today\'s goal is done')+'</div>')+(window.daniWeekLines?window.daniWeekLines():'');
   h+=I.rows.map(r=>{const x=r.x,id=x.id,pc=r.need?Math.min(100,Math.round(r.got/r.need*100)):0;
-    return'<div class="dyp'+(r.done?' dn':'')+(r.live?'':' off')+'"><button class="chip" data-a="dy_chk" data-i="'+id+'" aria-label="done">'+(r.done?'✅':'⬜')+'</button><div style="flex:1;min-width:0"><div><b>'+esc(aN(x.actId))+'</b> <span class="m">'+esc(subN(x.actId,x.subId))+(x.start?' · <bdi dir="ltr">'+x.start+'</bdi>':'')+'</span></div><div class="bar thin"><i style="width:'+pc+'%;background:'+aC(x.actId)+'"></i></div><div class="m">'+mm(r.got)+' / '+mm(r.need)+(!r.live?' · '+T('منتقل/لغو','moved/cancelled'):'')+'</div></div>'+(!r.done&&r.live?'<button class="chip" data-a="dy_play" data-id="'+x.actId+'" data-sub="'+esc(x.subId||'')+'" aria-label="start">▶</button>':'')+'</div>'}).join('');
+    return'<div class="dyp'+(r.done?' dn':'')+(r.live?'':' off')+'"><button class="chip" data-a="dy_chk" data-i="'+id+'" aria-label="done">'+(r.done?'✅':'⬜')+'</button><div style="flex:1;min-width:0"><div><b>'+esc(aN(x.actId))+'</b> <span class="m">'+esc(subN(x.actId,x.subId))+(x.start?' · <bdi dir="ltr">'+x.start+'</bdi>':'')+'</span></div><div class="bar thin"><i style="width:'+pc+'%;background:'+aC(x.actId)+'"></i></div><div class="m">'+mm(r.got)+' / '+mm(r.need)+(!r.live?' · '+T('منتقل/لغو','moved/cancelled'):'')+'</div>'+(r.live?pjChip(x):'')+'</div>'+(!r.done&&r.live?'<button class="chip" data-a="dy_play" data-i="'+esc(id)+'" data-id="'+x.actId+'" data-sub="'+esc(x.subId||'')+'" aria-label="start">▶</button>':'')+'</div>'}).join('');
   return h+'<div class="row" style="margin-top:6px"><button class="chip" data-a="tmr_open" data-d="'+d+'">✎ '+T('ویرایش برنامه','Edit plan')+'</button></div></div>'}
 H.dy_chk=e=>{const it=(plan(todayISO())||[]).find(x=>x.id===e.dataset.i);if(!it)return;it.status=it.status==='done'?'todo':'done';save();render()};
-H.dy_play=e=>{if(['running','paused','ended'].includes(db.timer.state))return say(T('یک تایمر فعال است؛ اول آن را پایان بده','A timer is already running — finish it first'),1);TM.start('sw',e.dataset.id,e.dataset.sub||'',0);render()};
+H.dy_play=e=>{if(['running','paused','ended'].includes(db.timer.state))return say(T('یک تایمر فعال است؛ اول آن را پایان بده','A timer is already running — finish it first'),1);TM.start('sw',e.dataset.id,e.dataset.sub||'',0);const t=db.timer,x=(plan(todayISO())||[]).find(k=>k.id===e.dataset.i);
+  if(x&&t&&t.state==='running'&&t.actId===x.actId){t.bl=x.id;const L=pjFor(x.actId,x.subId);if(L.length>1&&L.some(p=>p.id===x.pj))t.pj=x.pj;save()}render()};
 
 /* ---------- بازگشت به برنامه ---------- */
 function secRescue(){const d=todayISO(),I=dayInfo(d),nm=nowMin();if(!I.open.length||nm<12*60||nm>22*60)return'';
