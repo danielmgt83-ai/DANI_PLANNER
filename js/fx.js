@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.276';
+const VER='2026.11.277';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🧹','تنظیمات پنل اعلان خلوت شد','Quick panel settings simplified'],
 ['📱','«تلف شد» حالا در گزارش‌ها ثبت می‌شود؛ دکمه‌های پنل اعلان قابل انتخاب‌اند','“Wasted” now counts in reports; panel buttons can be chosen'],
 ['📌','پنل سریع اعلان حالا پیش‌فرض روشن است و اگر خطا بدهد پیدا می‌شود','Quick panel is on by default and shows an error notice if it fails'],
 ['🎙','استودیوی صدا: ضبط، فایل، تبدیل به متن؛ فهرست اپ‌ها با آیکون؛ منوی حباب آیکونی؛ عدد بزرگ در اعلان','Voice Studio; app picker with icons; icon bubble menu; big timer notification'],

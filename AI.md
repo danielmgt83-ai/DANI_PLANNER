@@ -1021,3 +1021,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v311 (2026.11.276)
 - livesync.js: `logWaste(ts)` ثبت اتلاف (src:pin)، `btnSel()`/`btnUI()` و `PIN().b`/`PIN().wm`؛ `pinSet` فیلد `btns` می‌فرستد و DaniPin.java آن را می‌خواند.
+
+## v312 (2026.11.277)
+- رابط انتخاب فعالیت‌های پنل حذف شد؛ `pinActs`/`H.ls_pinm`/`H.ls_pina` باقی‌اند (تست‌ها استفاده می‌کنند).
