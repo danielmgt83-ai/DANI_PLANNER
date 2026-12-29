@@ -9,7 +9,7 @@ const CTL='button,input,select,textarea,label,.chip,.sw';
 function apply(){
  const pg=document.getElementById('pg');if(!pg)return;
  pg.querySelectorAll(':scope > .c, :scope > div > .c').forEach(c=>{
-  if(c.dataset.gear||c.tagName==='DETAILS'||c.closest('details'))return;
+  if(c.dataset.gear||c.id==='ntvcard'||c.tagName==='DETAILS'||c.closest('details'))return;
   const kids=[...c.children];if(kids.length<3)return;
   const hd=kids[0];if(!/^(H3|H4|DIV)$/.test(hd.tagName)||!(hd.matches('h3,h4')||hd.querySelector('h3,h4')))return;
   const rest=kids.slice(1);if(rest.some(k=>k.classList.contains('gearhid'))||c.querySelectorAll(CTL).length<5)return;

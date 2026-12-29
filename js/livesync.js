@@ -61,7 +61,8 @@ H.ls_fl=async()=>{LV().fl=LV().fl?0:1;save();render();const D=DN();
 H.ls_fp=async()=>{const D=DN();if(!D||!D.appsList)return;let L=[];try{L=(await D.appsList()).apps||[]}catch(e){}
   const sel=new Set(LV().fp||[]);
   modal('<div style="max-width:420px">'+daniH('🔒','کدام اپ‌ها بسته شوند؟','Which apps to block?')+'<div class="m">'+T('وقتی تایمر روشن است و یکی از این‌ها را باز کنی، صفحهٔ «برگرد» می‌آید.','While the timer runs, opening any of these shows a “go back” screen.')+'</div>'
-   +'<div id="fp-l" style="max-height:48vh;overflow:auto;margin-top:8px">'+L.map(a=>'<label style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-pk="'+esc(a.p)+'"'+(sel.has(a.p)?' checked':'')+' style="width:auto"><span dir="auto">'+esc(a.n)+'</span></label>').join('')+'</div>'
+   +'<input id="fp-q" placeholder="🔍 '+T('جستجوی اپ…','Search apps…')+'" style="width:100%;margin-top:8px" oninput="var q=this.value.toLowerCase();document.querySelectorAll(\'#fp-l label\').forEach(function(l){l.style.display=l.dataset.n.indexOf(q)<0?\'none\':\'flex\'})">'
+   +'<div id="fp-l" style="max-height:52vh;overflow:auto;margin-top:6px">'+L.slice().sort((a,b)=>(sel.has(b.p)?1:0)-(sel.has(a.p)?1:0)).map(a=>'<label data-n="'+esc(String(a.n).toLowerCase())+'" style="display:flex;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(127,127,127,.15)">'+(a.i?'<img src="data:image/png;base64,'+a.i+'" width="40" height="40" style="border-radius:10px;flex:none" alt="">':'<span style="width:40px;height:40px;border-radius:10px;background:#64748b;flex:none"></span>')+'<span dir="auto" style="flex:1;min-width:0">'+esc(a.n)+'</span><input type="checkbox" data-pk="'+esc(a.p)+'"'+(sel.has(a.p)?' checked':'')+' style="width:22px;height:22px;flex:none"></label>').join('')+'</div>'
    +'<div class="row" style="margin-top:10px"><button class="p" data-a="ls_fpsave">'+T('ذخیره','Save')+'</button><button data-a="cl">'+T('بستن','Close')+'</button></div></div>')};
 H.ls_fpsave=()=>{LV().fp=[...document.querySelectorAll('#fp-l input:checked')].map(x=>x.dataset.pk);fsig='';save();closeM();render()};
 
@@ -214,6 +215,8 @@ function widgetPop(){const D=DN();if(!native()||!D||!D.widgetPop)return;
       else if(p[0]==='tcancel'){const t=db.timer||{};if(t.state==='running'||t.state==='paused'){db.timer={state:'ready',mode:t.mode,dur:t.dur,acc:0};ch++}}
       else if(p[0]==='tstop'){const t=db.timer||{},ts=+p[1]||Date.now();if(t.state==='running'){t.acc=Math.max(0,t.acc+Math.max(0,ts-t.t0));t.state='paused'}if(t.state==='paused'){if(t.acc<30000)db.timer={state:'ready',mode:t.mode,dur:t.dur,acc:0};else TM.finish();ch++}}
       else if(p[0]==='pl'&&p[1]&&p[2]){const pl=(db.plans[p[1]]||[]).find(k=>k.id===p[2]);if(pl){const want=p[3]==='1'?'done':'todo';if(pl.status!==want){pl.status=want;if(want==='done')pl.reason='';ch++}}}
+      else if(p[0]==='pdone'){const t0=todayISO(),pl=(db.plans[t0]||[]).filter(k=>k.status!=='done').sort((a,b)=>String(a.start).localeCompare(String(b.start)))[0];if(pl){pl.status='done';pl.reason='';ch++}}
+      else if(p[0]==='waste'){const ts=+p[1]||Date.now(),d=new Date(ts);db.notes.push({id:uid(),t:'📱 '+T('وقت تلف شد','Time wasted')+' · '+pad(d.getHours())+':'+pad(d.getMinutes()),a:'',d:todayISO(),at:ts});ch++}
       else if(p[0]==='note'){const t=String(x).slice(5).trim().slice(0,500);if(t){db.notes.push({id:uid(),t,a:'',d:todayISO(),at:Date.now()});ch++}}
     }catch(e){}});
     if(ch){save();wsig='';widgetSync();try{render()}catch(e){}try{toast(T('از ویجت اعمال شد: ','From widget: ')+ch)}catch(e){}}}).catch(()=>{})}catch(e){}}

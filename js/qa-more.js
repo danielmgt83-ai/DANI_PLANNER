@@ -23,6 +23,7 @@ const X=[
  ['lvset','تنظیمات','ویجت، اعلان زنده، حباب و قفل تمرکز','Widgets, live notification, bubble & focus lock','gear','ویجت اعلان زنده حباب شناور قفل تمرکز پین widget bubble focus lock pin','x:lvset',to('st-time','#ntvcard')],
  ['pwiz','تنظیمات','دسترسی‌های لازم (اعلان، روی سایر اپ‌ها، مصرف اپ‌ها)','Required permissions (overlay, usage access)','gear','دسترسی مجوز permission overlay usage','x:pwiz',()=>{if(H.pw_open)H.pw_open()}],
  ['dcm','تنظیمات','تأیید برنامه‌ی امروز هر صبح (روشن/خاموش)','Morning plan check (on/off)','plan','صبح برنامه امروز تأیید قطعی morning plan confirm','x:dcm',()=>{if(H.dcm_tog)H.dcm_tog()}],
+ ['vs','پلنر','استودیوی صدا (ضبط، فایل، تبدیل به متن)','Voice Studio (record, import, transcribe)','notes','صدا ویس ضبط تبدیل متن voice record transcribe audio','x:vs',()=>{if(window.daniVoice)window.daniVoice.open()}],
  ['snd','تنظیمات','صدای اعلان‌ها (زنگ، یادآور، عادت‌ها)','Notification sounds','gear','صدا آهنگ زنگ اعلان رینگتون ringtone sound alarm','x:snd',to('st-time','#sccard')],
  ['nhealth','تنظیمات','سلامت اعلان‌ها','Notification health','gear','اعلان مجوز باتری آلارم دقیق notification permission battery','x:nhealth',to('st-time','#nthealth')],
  ['hstyle','تنظیمات','سبک خانه (جدید / کلاسیک)','Home style (new / classic)','look','خانه سبک چیدمان کلاسیک جدید home style layout','x:hstyle',to('st-look','#h2style')],

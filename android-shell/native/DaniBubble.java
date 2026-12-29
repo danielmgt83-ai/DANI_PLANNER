@@ -231,35 +231,42 @@ public class DaniBubble {
         } catch (Exception ignored) {}
     }
 
-    private static TextView item(final Context app, String label, final Runnable r) {
+    /* v309: دکمهٔ گرد آیکونی (به‌جای ردیف متنی) */
+    private static TextView rbtn(final Context app, String icon, int color, final Runnable r) {
         float d = app.getResources().getDisplayMetrics().density * zs;
         TextView t = new TextView(app);
-        t.setText(label);
+        t.setText(icon);
+        t.setTextSize(18 * zs);
         t.setTextColor(Color.WHITE);
-        t.setTextSize(14 * zs);
-        t.setPadding((int) (14 * d), (int) (9 * d), (int) (14 * d), (int) (9 * d));
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(color);
+        t.setBackground(g);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (42 * d), (int) (42 * d));
+        p.setMargins((int) (4 * d), 0, (int) (4 * d), 0);
+        t.setLayoutParams(p);
         t.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { hideMenu(); r.run(); }
         });
         return t;
     }
 
-    /* منوی سریع کنار حباب (مثل ایکس‌ریکوردر): مکث/ادامه، پایان و ثبت، یادداشت، باز کردن برنامه */
     private static void toggleMenu(final Context app, WindowManager.LayoutParams blp) {
         if (menu != null) { hideMenu(); return; }
         try {
             float d = app.getResources().getDisplayMetrics().density;
             LinearLayout m = new LinearLayout(app);
-            m.setOrientation(LinearLayout.VERTICAL);
+            m.setOrientation(LinearLayout.HORIZONTAL);
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(Color.parseColor("#F21E293B"));
-            bg.setCornerRadius(18 * d);
+            bg.setCornerRadius(30 * d);
             m.setBackground(bg);
-            m.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
-            m.addView(item(app, curRun ? "⏸  مکث" : "▶  ادامه", new Runnable() { public void run() { DaniNativePlugin.liveAct(app, curRun ? "pause" : "resume"); } }));
-            m.addView(item(app, "⏹  پایان و ثبت", new Runnable() { public void run() { DaniNativePlugin.liveAct(app, "stop"); } }));
-            m.addView(item(app, "📝  یادداشت سریع", new Runnable() { public void run() { quick(app, null); } }));
-            m.addView(item(app, "🏠  باز کردن برنامه", new Runnable() { public void run() { act(app, null); } }));
+            m.setPadding((int) (8 * d), (int) (8 * d), (int) (8 * d), (int) (8 * d));
+            m.addView(rbtn(app, curRun ? "⏸" : "▶", Color.parseColor("#3B82F6"), new Runnable() { public void run() { DaniNativePlugin.liveAct(app, curRun ? "pause" : "resume"); } }));
+            m.addView(rbtn(app, "⏹", Color.parseColor("#EF4444"), new Runnable() { public void run() { DaniNativePlugin.liveAct(app, "stop"); } }));
+            m.addView(rbtn(app, "📝", Color.parseColor("#F59E0B"), new Runnable() { public void run() { quick(app, null); } }));
+            m.addView(rbtn(app, "↗", Color.parseColor("#64748B"), new Runnable() { public void run() { act(app, null); } }));
             int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,

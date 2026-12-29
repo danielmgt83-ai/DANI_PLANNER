@@ -619,6 +619,33 @@ public class DaniNativePlugin extends Plugin {
                 b.setShowWhen(false);
                 b.setUsesChronometer(false);
             }
+            /* v309: عدد بزرگ و خوانا (۳۸sp) برای اعلان و قفل‌صفحه */
+            try {
+                if (Build.VERSION.SDK_INT >= 24) {
+                    int lay = c.getResources().getIdentifier("dani_live", "layout", c.getPackageName());
+                    int idT = c.getResources().getIdentifier("lv_t", "id", c.getPackageName());
+                    int idC = c.getResources().getIdentifier("lv_c", "id", c.getPackageName());
+                    int idX = c.getResources().getIdentifier("lv_x", "id", c.getPackageName());
+                    if (lay != 0 && idT != 0 && idC != 0 && idX != 0) {
+                        android.widget.RemoteViews rv = new android.widget.RemoteViews(c.getPackageName(), lay);
+                        rv.setTextViewText(idT, lvTitle + (lvSub.isEmpty() ? "" : "  ·  " + lvSub));
+                        if (lvRun) {
+                            long base = android.os.SystemClock.elapsedRealtime() - (System.currentTimeMillis() - lvBase);
+                            rv.setViewVisibility(idC, android.view.View.VISIBLE);
+                            rv.setViewVisibility(idX, android.view.View.GONE);
+                            rv.setChronometerCountDown(idC, lvCd);
+                            rv.setChronometer(idC, base, null, true);
+                        } else {
+                            rv.setViewVisibility(idC, android.view.View.GONE);
+                            rv.setViewVisibility(idX, android.view.View.VISIBLE);
+                            rv.setTextViewText(idX, lvText.isEmpty() ? "⏸" : lvText);
+                        }
+                        b.setStyle(new android.app.Notification.DecoratedCustomViewStyle());
+                        b.setCustomContentView(rv);
+                        b.setCustomBigContentView(rv);
+                    }
+                }
+            } catch (Throwable ignored) { }
             Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             int fl = Build.VERSION.SDK_INT >= 23 ? (android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE) : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
             if (li != null) b.setContentIntent(android.app.PendingIntent.getActivity(c, 7711, li, fl));
@@ -1005,6 +1032,16 @@ public class DaniNativePlugin extends Plugin {
                 org.json.JSONObject o = new org.json.JSONObject();
                 o.put("n", en.getKey().substring(0, en.getKey().indexOf('\u0000')));
                 o.put("p", en.getValue());
+                try {
+                    android.graphics.drawable.Drawable dr = pm.getApplicationIcon(en.getValue());
+                    android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888);
+                    android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+                    dr.setBounds(0, 0, 64, 64);
+                    dr.draw(cv);
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, bo);
+                    o.put("i", android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+                } catch (Throwable ignored) { }
                 arr.put(o);
             }
             JSObject r = new JSObject();
