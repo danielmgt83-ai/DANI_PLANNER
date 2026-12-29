@@ -1973,9 +1973,19 @@ await test('v298: تبدیل فایل صوتی',async pg=>{
   const i=document.createElement('textarea');i.id='nt';document.body.appendChild(i);await new Promise(x=>setTimeout(x,1900));o.btn=!!document.getElementById('fl-nt');
   const of=window.fetch;let seen=null;window.fetch=async(u,op)=>{seen={u,h:op.headers.Authorization,m:op.body.get('model'),l:op.body.get('language')};return new Response('سلام دنیا',{status:200})};
   const oc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){Object.defineProperty(this,'files',{value:[new File([new Uint8Array(10)],'a.ogg')]});this.onchange()}else oc.call(this)};
-  H.nlq_file({dataset:{t:'nt'}});await new Promise(x=>setTimeout(x,500));HTMLInputElement.prototype.click=oc;window.fetch=of;
+  H.nlq_file2({dataset:{t:'nt'}});await new Promise(x=>setTimeout(x,500));HTMLInputElement.prototype.click=oc;window.fetch=of;
   o.v=i.value;o.seen=seen;i.remove();document.getElementById('fl-nt')&&document.getElementById('fl-nt').remove();localStorage.removeItem('dani_stt');return o});
  ok(r.btn,'file chip');ok(r.v==='سلام دنیا','text '+r.v);ok(r.seen&&r.seen.u==='https://x.test/v1/audio/transcriptions'&&r.seen.h==='Bearer abc'&&r.seen.m==='whisper-1','req '+JSON.stringify(r.seen));
+});
+await test('v311: «تلف شد» در گزارش ثبت می‌شود و دکمه‌های پنل انتخابی است',async pg=>{
+ const r=await pg.evaluate(async()=>{const t=todayISO(),calls=[];let q=[];db.entries=[];db.entries.push({id:'w0',date:t,actId:db.acts[0].id,subId:'',start:'09:00',end:'09:50',min:50});
+  const at=new Date();at.setHours(10,0,0,0);
+  window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{pinSet:o=>{calls.push(o);return Promise.resolve({applied:true})},widgetPop:()=>{const x=q;q=[];return Promise.resolve({q:JSON.stringify(x)})},widgetData:()=>Promise.resolve({})}}};
+  q=['waste:'+at.getTime(),'waste:'+at.getTime()];db.set.pinp=db.set.pinp||{};
+  document.dispatchEvent(new Event('visibilitychange'));await new Promise(x=>setTimeout(x,2500));
+  const w=db.entries.filter(e=>e.src==='pin');H.ls_pinb({dataset:{v:'voice'}});H.ls_pinb({dataset:{v:'open'}});await new Promise(x=>setTimeout(x,200));
+  const a=db.acts.find(x=>x.id===(w[0]||{}).actId);return{n:w.length,s:w[0]&&w[0].start,m:w[0]&&w[0].min,use:a&&a.use,btns:(calls[calls.length-1]||{}).btns}});
+ ok(r.n===1&&r.s==='09:50'&&r.m===10&&r.use==='w','waste '+JSON.stringify(r));ok(r.btns==='start,note,done,rest,waste,open','btns '+r.btns);
 });
 await test('v301: قفل تمرکز و مسیر آفلاین',async pg=>{
  const r=await pg.evaluate(async()=>{const o={};const calls=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{focusStart:async a=>{calls.push(['s',a.pkgs.join()])},focusStop:async()=>{calls.push(['x'])},appsList:async()=>({apps:[{n:'اینستاگرام',p:'com.ig'},{n:'تلگرام',p:'org.tg'}]}),usageCan:async()=>({ok:true}),bubbleCan:async()=>({ok:true}),voskState:async()=>({avail:true,ready:false}),addListener:async()=>({remove(){}}),liveStart(){},liveStop(){},widgetSet(){},pinSet:async()=>({applied:true}),widgetPop:async()=>({q:'[]'}),bubbleEnable(){}}}};

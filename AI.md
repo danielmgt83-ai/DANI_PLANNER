@@ -1018,3 +1018,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 ## v281 (2026.11.244)
 - results2.js: `tidyRep()` فقط وقتی `page==='res'&&rt==='rep'` بعد از هر render. «Useful vs wasted» در eod همان کارت باز است (بازه‌ی امروز)، در rep داخل `details.ut-fw` (هفت‌روزه‌ی خودش با ut_rk).
 
+
+## v311 (2026.11.276)
+- livesync.js: `logWaste(ts)` ثبت اتلاف (src:pin)، `btnSel()`/`btnUI()` و `PIN().b`/`PIN().wm`؛ `pinSet` فیلد `btns` می‌فرستد و DaniPin.java آن را می‌خواند.

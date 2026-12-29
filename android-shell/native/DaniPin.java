@@ -91,21 +91,36 @@ public final class DaniPin {
             }
         } else {
             rv.setViewVisibility(rid(c, "pn_top", "id"), 8);
-            /* v305: شش دکمهٔ کاربردی بیرون اپ (به‌جای نام فعالیت‌ها) */
-            Intent pk = new Intent(c, DaniQuickActivity.class);
-            pk.putExtra("mode", "timer");
-            pk.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            slot(c, rv, 1, "▶", "شروع", Color.parseColor("#438DF5"), PendingIntent.getActivity(c, 7806, pk, flags()), big);
-            Intent qi = new Intent(c, DaniQuickActivity.class);
-            qi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            slot(c, rv, 2, "📝", "یادداشت", Color.parseColor("#F0A23A"), PendingIntent.getActivity(c, 7805, qi, flags()), big);
-            slot(c, rv, 3, "✅", "انجام شد", Color.parseColor("#2E9E6B"), bc(c, "done", "d", 7807, null, null), big);
-            slot(c, rv, 4, "☕", "استراحت", Color.parseColor("#B07CC6"), bc(c, "rest", "r", 7808, null, null), big);
-            slot(c, rv, 5, "📱", "تلف شد", Color.parseColor("#D9534F"), bc(c, "waste", "w", 7809, null, null), big);
-            Intent vi = new Intent(c, DaniQuickActivity.class);
-            vi.putExtra("voice", true);
-            vi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            slot(c, rv, 6, "🎤", "ویس", GRAY, PendingIntent.getActivity(c, 7812, vi, flags()), big);
+            /* v311: دکمه‌ها و ترتیبشان از تنظیمات برنامه می‌آید (btns)؛ خالی = همان شش دکمهٔ پیش‌فرض */
+            String cfg = s.getString("btns", "");
+            if (cfg.isEmpty()) cfg = "start,note,done,rest,waste,voice";
+            int n = 0;
+            for (String k : cfg.split(",")) {
+                if (n >= 6) break;
+                if (k.equals("start")) {
+                    Intent pk = new Intent(c, DaniQuickActivity.class);
+                    pk.putExtra("mode", "timer");
+                    pk.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                    slot(c, rv, ++n, "▶", "شروع", Color.parseColor("#438DF5"), PendingIntent.getActivity(c, 7806, pk, flags()), big);
+                } else if (k.equals("note")) {
+                    Intent qi = new Intent(c, DaniQuickActivity.class);
+                    qi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                    slot(c, rv, ++n, "📝", "یادداشت", Color.parseColor("#F0A23A"), PendingIntent.getActivity(c, 7805, qi, flags()), big);
+                } else if (k.equals("done")) {
+                    slot(c, rv, ++n, "✅", "انجام شد", Color.parseColor("#2E9E6B"), bc(c, "done", "d", 7807, null, null), big);
+                } else if (k.equals("rest")) {
+                    slot(c, rv, ++n, "☕", "استراحت", Color.parseColor("#B07CC6"), bc(c, "rest", "r", 7808, null, null), big);
+                } else if (k.equals("waste")) {
+                    slot(c, rv, ++n, "📱", "تلف شد", Color.parseColor("#D9534F"), bc(c, "waste", "w", 7809, null, null), big);
+                } else if (k.equals("voice")) {
+                    Intent vi = new Intent(c, DaniQuickActivity.class);
+                    vi.putExtra("voice", true);
+                    vi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                    slot(c, rv, ++n, "🎤", "ویس", GRAY, PendingIntent.getActivity(c, 7812, vi, flags()), big);
+                } else if (k.equals("open") && home != null) {
+                    slot(c, rv, ++n, "🏠", "باز کردن", GRAY, home, true);
+                }
+            }
         }
         return rv;
     }

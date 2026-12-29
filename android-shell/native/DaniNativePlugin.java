@@ -121,6 +121,7 @@ public class DaniNativePlugin extends Plugin {
             android.content.SharedPreferences.Editor e = DaniPin.sp(getContext()).edit();
             e.putBoolean("on", call.getBoolean("on", false));
             e.putString("acts", call.getString("acts", "[]"));
+            e.putString("btns", call.getString("btns", ""));
             boolean applied = true;
             if (call.getData().has("run")) {
                 /* تایمر برنامه مرجع است؛ تا وقتی رویدادهای پنل هنوز به برنامه نرسیده‌اند، حالت را بازنویسی نکن */
