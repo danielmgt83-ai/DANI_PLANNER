@@ -112,9 +112,9 @@ function focusName(){const t=todayISO();let best=null;
  try{((db.mods&&db.mods.pj&&db.mods.pj.items)||[]).forEach(p=>{if(p&&!p.arch&&p.due&&p.due>=t&&(!best||p.due<best.d))best={d:p.due,n:p.name}})}catch(e){}
  try{(zDL().items||[]).forEach(x=>{if(x&&x.dt&&x.dt>=t&&x.name&&(!best||x.dt<best.d))best={d:x.dt,n:x.name}})}catch(e){}
  return best?best.n:''}
-function planSend(step,min){try{window.daniP2Go('day',todayISO())}catch(x){return}
+function planSend(step,min,tk){try{window.daniP2Go('day',todayISO())}catch(x){return}
  setTimeout(function(){const t=document.getElementById('tp-in');if(!t)return say(T('برنامه‌ی امروز قبلاً ثبت شده؛ از «ویرایش» اضافه کن','Today\'s plan is already saved; add it via Edit'),1);
-  t.value=(min?min+' '+T('دقیقه','minutes')+' ':'')+step;try{H.tp_add()}catch(x){console.error(x)}
+  t.value=(min?min+' '+T('دقیقه','minutes')+' ':'')+step;try{tk&&window.daniPlanAddTk?window.daniPlanAddTk(tk):H.tp_add()}catch(x){console.error(x)}
   say(T('«'+step+'» به فهرست برنامه‌ی امروز رفت؛ «ثبت برنامه‌ی امروز» را بزن','“'+step+'” went to today\'s plan list; press “Save today’s plan”'))},350)}
 function retWizard(){const r=CP.r;let h='';
  const nav=(back,lbl,a)=>'<div class="row" style="margin-top:8px"><button class="chip" data-a="cb_back">'+(back?'‹ '+T('قبلی','Back'):T('انصراف','Cancel'))+'</button><span class="sp" style="flex:1"></span>'+(a?'<button class="p" data-a="'+a+'">'+lbl+'</button>':'')+'</div>';

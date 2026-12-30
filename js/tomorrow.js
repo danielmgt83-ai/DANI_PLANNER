@@ -61,12 +61,12 @@ function verdict(tot,cap){if(!tot)return{c:'#94a3b8',t:T('هنوز چیزی نن
 function ensureActs(){const made=[];PLN.rows.forEach(r=>{if(!r.actId&&r.nn){let a=db.acts.find(x=>x.name.toLowerCase()===r.nn.toLowerCase());if(!a){const ck=typeof catOf==='function'?catOf(r.nn):'personal';a={id:uid(),name:r.nn,cat:ck,tags:[],color:(CATS[ck]||CATS.personal)[1],prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]};db.acts.push(a);made.push(a.name)}r.actId=a.id}});return made}
 H.tp_save=()=>{const rows=PLN.rows.filter(r=>r.actId||r.nn);if(!rows.length)return say(T('دست‌کم یک کار اضافه کن','Add at least one item'),1);
   const made=ensureActs(),d=PLN.date;if(!db.plans)db.plans={};
-  const oldPj={};(db.plans[d]||[]).forEach(x=>{if(x.pj)oldPj[x.id]=x.pj+'|'+x.actId});
+  const oldPj={},oldTk={};(db.plans[d]||[]).forEach(x=>{if(x.pj)oldPj[x.id]=x.pj+'|'+x.actId;if(x.tk)oldTk[x.id]={tk:x.tk,tkd:x.tkd}});
   db.plans[d]=rows.map(r=>{const end=r.start?hm((tm(r.start)+(+r.min||30))%1440):'';return{id:r.id&&!/^n/.test(r.id)?r.id:uid(),actId:r.actId,subId:r.subId||'',start:r.start||'',end,goal:+r.min||30,status:r.status||'todo',reason:r.reason||'night'}});
   const dd=db.days[d]=db.days[d]||{};dd.exp=String(PLN.exp||'').slice(0,300);
   const sr=rows.find(r=>r.id===PLN.star);if(sr&&sr.actId)dd.goal=aN(sr.actId);
   TN().done[d]=1;const keys=Object.keys(TN().done).sort();while(keys.length>30)delete TN().done[keys.shift()];
-  db.plans[d].forEach(x=>{const [p,a]=(oldPj[x.id]||'').split('|');if(p&&a===x.actId)x.pj=p});
+  db.plans[d].forEach((x,i)=>{const [p,a]=(oldPj[x.id]||'').split('|');if(p&&a===x.actId)x.pj=p;const o=oldTk[x.id];if(o){x.tk=o.tk;if(o.tkd!==undefined)x.tkd=o.tkd}else if(rows[i].tk)x.tk=rows[i].tk});
   if(!save())return;PLN.saved=true;try{if(typeof Notifier!=='undefined')Notifier.sync(true)}catch(e){}
   say(T('برنامه‌ی '+fmtDL(d)+' ثبت شد ✓','Plan for '+fmtDL(d)+' saved ✓'));render()};
 H.tp_edit=()=>{PLN.saved=false;render()};
@@ -74,6 +74,9 @@ H.tp_edit=()=>{PLN.saved=false;render()};
 /* ---------- عمل‌های ردیف ---------- */
 const row=id=>PLN.rows.find(r=>r.id===id);
 H.tp_add=addText;
+/* v314: افزودن با پیوند به کار مبدأ (tk) — ردیف تازه یا بلوکِ مستقیماً ذخیره‌شده نشانه می‌گیرد */
+window.daniPlanAddTk=tk=>{const ids=()=>Object.values(db.plans||{}).flatMap(a=>(a||[]).map(b=>b.id)),before=new Set(PLN.rows.map(r=>r.id)),had=new Set(ids());H.tp_add();
+  PLN.rows.forEach(r=>{if(!before.has(r.id))r.tk=tk});let n=0;Object.values(db.plans||{}).forEach(a=>(a||[]).forEach(b=>{if(!had.has(b.id)){b.tk=tk;n++}}));if(n)save()};
 H.tp_del=e=>{PLN.rows=PLN.rows.filter(r=>r.id!==e.dataset.i);if(PLN.star===e.dataset.i)PLN.star='';render()};
 H.tp_min=e=>{const r=row(e.dataset.i);if(!r)return;r.min=Math.max(5,Math.min(720,(+r.min||0)+(+e.dataset.n)));render()};
 H.tp_star=e=>{PLN.star=PLN.star===e.dataset.i?'':e.dataset.i;render()};

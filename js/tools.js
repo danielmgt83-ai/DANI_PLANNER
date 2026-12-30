@@ -58,9 +58,21 @@ H.tl_sel=e=>{TL.sel=TL.sel===e.dataset.id?'':e.dataset.id;render()};
 H.tl_aq=e=>{TL.addq=+e.dataset.q;const v=val('tl-in');render();const i=document.getElementById('tl-in');if(i&&v)i.value=v};
 H.tl_add=()=>{const t=val('tl-in');if(!t)return say(T('یک کار بنویس','Write a task'),1);const L=S().ei;if(L.length>=MAXI)return say(T('حداکثر ۱۲۰ کار','Up to 120 tasks'),1);L.push({id:'e'+uid(),t,q:TL.addq,done:0});save();render()};
 H.tl_mv=e=>{const s=S().ei.find(x=>x.id===TL.sel);if(!s)return;s.q=+e.dataset.q;save();render()};
+/* v314: یک «انجام شد» برای همه‌جا — کار آیزنهاور ↔ موعدِ واردشده ↔ بلوک برنامه. فقط پیوند با شناسه (src / tk)، هرگز با اسم.
+   هر طرف آخرین وضعیت هماهنگ‌شده را نگه می‌دارد؛ طرفی که تغییر کرده برنده است و طرفِ تازه‌وصل‌شده فقط وضعیت را می‌گیرد. */
+let linking=false;
+window.daniLinkSync=()=>{if(linking)return;linking=true;try{const L=(db.set.tls&&db.set.tls.ei)||[];if(!L.length)return;
+  const blocks={};Object.values(db.plans||{}).forEach(a=>(a||[]).forEach(b=>{if(b.tk&&(b.status==='done'||b.status==='todo'||!b.status))(blocks[b.tk]=blocks[b.tk]||[]).push(b)}));
+  let dl=null;if(L.some(x=>x.src)){try{dl=zDL().items}catch(e){}}
+  L.forEach(x=>{const d=x.src&&dl?dl.find(i=>i.id===x.src):null,bs=blocks[x.id]||[];if(!d&&!bs.length)return;
+    const me=!!x.done;let v;
+    if(x.ls===undefined)v=me||!!(d&&d.done)||bs.some(b=>b.status==='done');
+    else{const was=!!x.ls,changed=me!==was||(d&&x.sd&&!!d.done!==was)||bs.some(b=>b.tkd!==undefined&&(b.status==='done')!==was);v=changed?!was:was}
+    x.done=v?1:0;x.ls=v?1:0;if(d){d.done=v;x.sd=1}
+    bs.forEach(b=>{if(v)b.status='done';else if(b.status==='done')b.status='todo';b.tkd=v?1:0})})}finally{linking=false}};
 H.tl_dn=()=>{const s=S().ei.find(x=>x.id===TL.sel);if(!s)return;s.done=s.done?0:1;save();render()};
 H.tl_del=()=>{const L=S().ei,i=L.findIndex(x=>x.id===TL.sel);if(i>=0)L.splice(i,1);TL.sel='';save();render()};
-H.tl_plan=()=>{const s=S().ei.find(x=>x.id===TL.sel);if(!s||!window.daniClearPath)return;window.daniClearPath.planSend(s.t,0)};
+H.tl_plan=()=>{const s=S().ei.find(x=>x.id===TL.sel);if(!s||!window.daniClearPath)return;window.daniClearPath.planSend(s.t,0,s.id)};
 H.tl_clr=()=>{const o=S();o.ei=o.ei.filter(x=>!x.done);TL.sel='';save();render()};
 H.tl_imp=()=>{TL.imp=TL.imp?0:1;render()};
 H.tl_impo=e=>{let d;try{d=zDL().items.find(x=>x.id===e.dataset.id)}catch(x){}if(!d)return;const L=S().ei;if(L.length>=MAXI)return say(T('حداکثر ۱۲۰ کار','Up to 120 tasks'),1);

@@ -1027,3 +1027,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v313 (2026.11.278)
 - فیلدهای تازه (اختیاری): plan item `pj`؛ timer `bl`,`pj`؛ entry `bl`,`pj`. API: `window.daniChain.bind/sheet` در daily.js. محاسبهٔ بلوک در سایر صفحه‌ها (adhere/plan2) هنوز بر اساس فعالیت است.
+
+## v314 (2026.11.279)
+- فیلدها: ei `ls`,`sd`؛ plan item `tk`,`tkd`. `window.daniLinkSync()` در ابتدای `save()`؛ `window.daniPlanAddTk(tk)` در tomorrow.js. بلوک‌های carried/canceled دست نمی‌خورند.

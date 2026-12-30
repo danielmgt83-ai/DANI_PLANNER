@@ -53,7 +53,7 @@ function findOverlaps(l){const o=[];l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if
 function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);db.set=Object.assign(defSet(),db.set);return}}catch(e){toast('داده ذخیره‌شده خراب بود؛ از نسخه همراه برنامه بازیابی شد',1)}
  let src=SEED;try{const old=localStorage.getItem('hamrah_daily_v2');if(old){src=JSON.parse(old);}}catch(e){}
  const m=migrate(src);db=m.db;db.caps.mig=m.rep;db.caps.migAt=Date.now();save()}
-function save(){let s;try{s=JSON.stringify(db);localStorage.setItem(KEY+'_tmp',s);localStorage.setItem(KEY,s);localStorage.removeItem(KEY+'_tmp');return true}catch(e){
+function save(){try{window.daniLinkSync&&window.daniLinkSync()}catch(e){console.error(e)}let s;try{s=JSON.stringify(db);localStorage.setItem(KEY+'_tmp',s);localStorage.setItem(KEY,s);localStorage.removeItem(KEY+'_tmp');return true}catch(e){
  /* v274: حافظه‌ی مرورگر پر است — اول فایل‌های موقت/نسخه‌ی قبلی را آزاد کن و مستقیم بنویس (بدون نسخه‌ی دوم) */
  try{localStorage.removeItem(KEY+'_tmp');localStorage.removeItem(KEY+'_snapshot');localStorage.setItem(KEY,s);try{window.__quotaWarn||(window.__quotaWarn=1,toast('حافظه‌ی مرورگر نزدیک پر شدن است؛ از تنظیمات یک پشتیبان بگیر و دوره‌های بزرگ را پاک کن',1))}catch(x){}return true}
  catch(e2){toast('ذخیره‌سازی ناموفق بود: '+e2.message,1);return false}}}

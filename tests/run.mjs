@@ -2002,6 +2002,17 @@ await test('v313: زنجیرهٔ پروژه ← بلوک ← تایمر ← پی
   return{saved:!!sv,kept,chips,pick,bl:e.bl,pj:e.pj,sh,p1:m('P1'),p2:m('P2'),bars,done:db.plans[t][1].status}});
  ok(r.chips===2&&r.pick==='P1'&&r.bl==='b2'&&r.pj==='P1'&&r.sh&&r.p1===40&&r.p2===0&&r.done==='done'&&r.saved&&r.kept==='P1','chain '+JSON.stringify(r));
 });
+await test('v314: «انجام شد» بین آیزنهاور، موعد و برنامه هماهنگ است',async pg=>{
+ const r=await pg.evaluate(async()=>{const t=todayISO(),wait=()=>new Promise(x=>setTimeout(x,300)),o={};db.plans={};
+  zDL().items=[{id:'D1',title:'تحویل گزارش',cat:'',imp:2,dt:t,tm:'',note:'',cr:Date.now(),done:false,arch:false}];
+  db.set.tls={tab:'ei',ei:[{id:'E1',t:'تحویل گزارش',q:1,done:0,src:'D1'},{id:'E2',t:'مرور اقتصاد',q:2,done:0}],two:[]};save();
+  window.daniClearPath.planSend('مرور اقتصاد',0,'E2');await new Promise(x=>setTimeout(x,900));H.tp_save&&H.tp_save();await wait();
+  const blk=()=>Object.values(db.plans).flat().find(b=>b.tk==='E2');o.linked=!!blk();const e=i=>db.set.tls.ei[i],d=()=>zDL().items[0];
+  d().done=true;save();o.a=e(0).done;e(0).done=0;save();o.b=d().done;
+  if(blk()){blk().status='done';save();o.c=e(1).done;e(1).done=0;save();o.d=blk().status}
+  return o});
+ ok(r.linked&&r.a===1&&r.b===false&&r.c===1&&r.d==='todo','link '+JSON.stringify(r));
+});
 await test('v301: قفل تمرکز و مسیر آفلاین',async pg=>{
  const r=await pg.evaluate(async()=>{const o={};const calls=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{focusStart:async a=>{calls.push(['s',a.pkgs.join()])},focusStop:async()=>{calls.push(['x'])},appsList:async()=>({apps:[{n:'اینستاگرام',p:'com.ig'},{n:'تلگرام',p:'org.tg'}]}),usageCan:async()=>({ok:true}),bubbleCan:async()=>({ok:true}),voskState:async()=>({avail:true,ready:false}),addListener:async()=>({remove(){}}),liveStart(){},liveStop(){},widgetSet(){},pinSet:async()=>({applied:true}),widgetPop:async()=>({q:'[]'}),bubbleEnable(){}}}};
   db.set.lv=db.set.lv||{};db.set.lv.fl=1;db.set.lv.fp=['com.ig'];if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
