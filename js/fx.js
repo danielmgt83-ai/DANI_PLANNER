@@ -6,7 +6,7 @@
 (function(){
 const T=window.daniT;
 const FX=()=>{const s=db.set;if(!s.fx||typeof s.fx!=='object')s.fx={};if(s.fx.hap===undefined)s.fx.hap=1;if(s.fx.anim===undefined)s.fx.anim=1;return s.fx};
-const VER='2026.11.279';
+const VER='2026.11.280';
 /* ---------- لرزش و پاپ ---------- */
 const HAP=/^(qk_go|nx_go|nx_sw|pf_add|tp_ap|bin_rs|ex_save|ab_now|ql_|pm_|tm_|tstart|tfinish|hab|ob_log|ob_go|dnd_set|ls_now|dk_)/;
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -19,6 +19,7 @@ st.textContent='@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(.92)}
 document.head.appendChild(st);
 /* ---------- چه چیزی تازه است ---------- */
 const WN=[
+['🫧','حباب بیرون تنظیم اندازهٔ جدا و پیش‌نمایش دارد؛ باگ ادامهٔ شمارش رفع شد','Outside bubble has its own size and preview; timer counting bug fixed'],
 ['🔗','«انجام شد» بین ماتریس، موعد و برنامه هماهنگ شد','“Done” now syncs across the matrix, deadlines and plan'],
 ['🎓','برنامهٔ امروز به پروژه وصل شد؛ بعد از تایمر پیشرفت پروژه و بلوک را می‌بینی','Today’s plan is linked to projects; see progress after the timer'],
 ['🧹','تنظیمات پنل اعلان خلوت شد','Quick panel settings simplified'],

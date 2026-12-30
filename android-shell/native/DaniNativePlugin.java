@@ -588,6 +588,28 @@ public class DaniNativePlugin extends Plugin {
         try { return (long) o.getDouble(k); } catch (Exception e) { return d; }
     }
 
+    private static android.widget.RemoteViews liveViews(Context c, String name) {
+        int lay = c.getResources().getIdentifier(name, "layout", c.getPackageName());
+        int idT = c.getResources().getIdentifier("lv_t", "id", c.getPackageName());
+        int idC = c.getResources().getIdentifier("lv_c", "id", c.getPackageName());
+        int idX = c.getResources().getIdentifier("lv_x", "id", c.getPackageName());
+        if (lay == 0 || idT == 0 || idC == 0 || idX == 0) return null;
+        android.widget.RemoteViews rv = new android.widget.RemoteViews(c.getPackageName(), lay);
+        rv.setTextViewText(idT, lvTitle + (lvSub.isEmpty() ? "" : "  ·  " + lvSub));
+        if (lvRun) {
+            long base = android.os.SystemClock.elapsedRealtime() - (System.currentTimeMillis() - lvBase);
+            rv.setViewVisibility(idC, android.view.View.VISIBLE);
+            rv.setViewVisibility(idX, android.view.View.GONE);
+            if (Build.VERSION.SDK_INT >= 24) rv.setChronometerCountDown(idC, lvCd);
+            rv.setChronometer(idC, base, null, true);
+        } else {
+            rv.setViewVisibility(idC, android.view.View.GONE);
+            rv.setViewVisibility(idX, android.view.View.VISIBLE);
+            rv.setTextViewText(idX, lvText.isEmpty() ? "⏸" : lvText);
+        }
+        return rv;
+    }
+
     /* ساخت/به‌روزرسانی اعلان زنده از حالت ذخیره‌شده در حافظه */
     static void postLive(Context c) {
         try {
@@ -620,30 +642,14 @@ public class DaniNativePlugin extends Plugin {
                 b.setShowWhen(false);
                 b.setUsesChronometer(false);
             }
-            /* v309: عدد بزرگ و خوانا (۳۸sp) برای اعلان و قفل‌صفحه */
+            /* v309: عدد بزرگ (۳۸sp) در حالت باز · v315: حالت جمع‌شده چیدمان کوتاه خودش را دارد تا عدد بریده نشود */
             try {
                 if (Build.VERSION.SDK_INT >= 24) {
-                    int lay = c.getResources().getIdentifier("dani_live", "layout", c.getPackageName());
-                    int idT = c.getResources().getIdentifier("lv_t", "id", c.getPackageName());
-                    int idC = c.getResources().getIdentifier("lv_c", "id", c.getPackageName());
-                    int idX = c.getResources().getIdentifier("lv_x", "id", c.getPackageName());
-                    if (lay != 0 && idT != 0 && idC != 0 && idX != 0) {
-                        android.widget.RemoteViews rv = new android.widget.RemoteViews(c.getPackageName(), lay);
-                        rv.setTextViewText(idT, lvTitle + (lvSub.isEmpty() ? "" : "  ·  " + lvSub));
-                        if (lvRun) {
-                            long base = android.os.SystemClock.elapsedRealtime() - (System.currentTimeMillis() - lvBase);
-                            rv.setViewVisibility(idC, android.view.View.VISIBLE);
-                            rv.setViewVisibility(idX, android.view.View.GONE);
-                            rv.setChronometerCountDown(idC, lvCd);
-                            rv.setChronometer(idC, base, null, true);
-                        } else {
-                            rv.setViewVisibility(idC, android.view.View.GONE);
-                            rv.setViewVisibility(idX, android.view.View.VISIBLE);
-                            rv.setTextViewText(idX, lvText.isEmpty() ? "⏸" : lvText);
-                        }
+                    android.widget.RemoteViews small = liveViews(c, "dani_live_s"), big = liveViews(c, "dani_live");
+                    if (small != null && big != null) {
                         b.setStyle(new android.app.Notification.DecoratedCustomViewStyle());
-                        b.setCustomContentView(rv);
-                        b.setCustomBigContentView(rv);
+                        b.setCustomContentView(small);
+                        b.setCustomBigContentView(big);
                     }
                 }
             } catch (Throwable ignored) { }
@@ -709,6 +715,7 @@ public class DaniNativePlugin extends Plugin {
                 DaniPin.queue(c, "tresume:" + now);
             } else if (act.equals("stop")) {
                 DaniPin.queue(c, "tstop:" + now);
+                DaniPin.mirror(c, "stop");
                 lvOn = false;
                 ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(LIVE_ID);
                 DaniBubble.hide();
@@ -716,8 +723,10 @@ public class DaniNativePlugin extends Plugin {
                 android.widget.Toast.makeText(c, "✅ " + lvTitle, android.widget.Toast.LENGTH_SHORT).show();
                 return;
             } else return;
+            DaniPin.mirror(c, act);
             try { String ac = lvRun ? "[{\"id\":\"pause\",\"title\":\"" + lvT[0] + "\"},{\"id\":\"stop\",\"title\":\"" + lvT[2] + "\"}]" : "[{\"id\":\"resume\",\"title\":\"" + lvT[1] + "\"},{\"id\":\"stop\",\"title\":\"" + lvT[2] + "\"}]"; lvActs = ac; } catch (Exception ignored) {}
             postLive(c);
+            try { DaniPin.show(c); } catch (Exception ignored) {}
             if (DaniBubble.isShown()) {
                 long ms = lvCd ? Math.max(0, lvBase - now) : Math.max(0, now - lvBase);
                 if (!lvRun) ms = lvPaused;
@@ -1155,7 +1164,7 @@ public class DaniNativePlugin extends Plugin {
         DaniBubble.bName = call.getInt("name", 1) != 0;
         DaniBubble.bColor = call.getString("color", "#f59e0b");
         new Handler(Looper.getMainLooper()).post(new Runnable() {
-            public void run() { DaniBubble.zs = Math.max(0.5f, Math.min(1.2f, zz)) / 0.8f; DaniBubble.show(c, label, running, cd, ms, pt); }
+            public void run() { DaniBubble.zs = Math.max(0.3f, Math.min(1.2f, zz)) / 0.8f; DaniBubble.show(c, label, running, cd, ms, pt); }
         });
         call.resolve();
     }

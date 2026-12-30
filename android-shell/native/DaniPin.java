@@ -162,6 +162,17 @@ public final class DaniPin {
         }
     }
 
+    /* v315: مکث/ادامه/پایان از حباب یا اعلان زنده، حالت پنل سریع را هم عوض کند؛ وگرنه پنلِ کهنه همچنان می‌شمرد */
+    static void mirror(Context c, String act) {
+        SharedPreferences s = sp(c);
+        if (s.getString("rid", "").isEmpty()) return;
+        long now = System.currentTimeMillis();
+        boolean paused = s.getBoolean("paused", false);
+        if (act.equals("pause") && !paused) s.edit().putLong("acc", now - s.getLong("base", now)).putBoolean("paused", true).apply();
+        else if (act.equals("resume") && paused) s.edit().putLong("base", now - s.getLong("acc", 0)).putBoolean("paused", false).apply();
+        else if (act.equals("stop")) { s.edit().remove("rid").remove("rn").putBoolean("paused", false).apply(); endTmp(c); }
+    }
+
     static void queue(Context c, String q) {
         try {
             SharedPreferences w = c.getSharedPreferences("dani_widget", Context.MODE_PRIVATE);
@@ -264,7 +275,7 @@ public final class DaniPin {
                         DaniBubble.bStyle = g.getString("bs", "c");
                         DaniBubble.bName = g.getBoolean("bn", true);
                         DaniBubble.bColor = g.getString("bc", "#f59e0b");
-                        DaniBubble.zs = Math.max(0.5f, Math.min(1.2f, g.getFloat("bz", 0.8f))) / 0.8f;
+                        DaniBubble.zs = Math.max(0.3f, Math.min(1.2f, g.getFloat("bz", 0.8f))) / 0.8f;
                         DaniBubble.show(c, s.getString("rn", "DANI"), !paused, false, el, "⏸");
                     }
                 } catch (Throwable ignored) { }

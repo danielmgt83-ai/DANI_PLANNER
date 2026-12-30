@@ -1030,3 +1030,6 @@ html[data-mx=1] فقط وقتی db.set.mx!==0 و تم ساده است (بدون 
 
 ## v314 (2026.11.279)
 - فیلدها: ei `ls`,`sd`؛ plan item `tk`,`tkd`. `window.daniLinkSync()` در ابتدای `save()`؛ `window.daniPlanAddTk(tk)` در tomorrow.js. بلوک‌های carried/canceled دست نمی‌خورند.
+
+## v315 (2026.11.280)
+- `tx.bz` اندازهٔ حباب بیرون؛ `.txpv` پیش‌نمایش نوار (CSS مشترک با #txbar). بومی: `DaniPin.mirror`، `liveViews()`، `dani_live_s.xml`.

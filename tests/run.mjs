@@ -1916,7 +1916,7 @@ await test('v289: اندازه‌ی شناور',async pg=>{
   H.tx_z({dataset:{v:'-1'}});await new Promise(x=>setTimeout(x,200));const b=document.getElementById('txbar');
   o.z=db.set.tx.z;o.css=b&&b.style.getPropertyValue('--z');o.fit=b&&b.getBoundingClientRect().width<=innerWidth;o.row=window.daniTxSkins().includes('tx_z');
   for(let i=0;i<9;i++)H.tx_z({dataset:{v:'-1'}});o.min=db.set.tx.z;for(let i=0;i<15;i++)H.tx_z({dataset:{v:'1'}});o.max=db.set.tx.z;TM.finish();return o});
- ok(r.z===.7,'z '+r.z);ok(r.css==='0.7','css '+r.css);ok(r.fit,'fits');ok(r.row,'picker');ok(r.min===.5&&r.max===1.2,'clamp '+r.min+' '+r.max);
+ ok(r.z===.7,'z '+r.z);ok(r.css==='0.7','css '+r.css);ok(r.fit,'fits');ok(r.row,'picker');ok(r.min===.3&&r.max===1.2,'clamp '+r.min+' '+r.max);
 });
 await test('v291: تایمر شورتکات/پنل به تایمر برنامه وصل است',async pg=>{
  const r=await pg.evaluate(async()=>{const o={};if(!db.acts.length)db.acts.push({id:'zz1',name:'تست',cat:'learn',tags:[],color:'#3b82f6',prio:'',goalDay:0,goalWeek:0,subs:[],desc:'',active:true,days:[]});
@@ -2012,6 +2012,11 @@ await test('v314: «انجام شد» بین آیزنهاور، موعد و بر
   if(blk()){blk().status='done';save();o.c=e(1).done;e(1).done=0;save();o.d=blk().status}
   return o});
  ok(r.linked&&r.a===1&&r.b===false&&r.c===1&&r.d==='todo','link '+JSON.stringify(r));
+});
+await test('v315: اندازهٔ جدا، حداقل ۳۰٪ و پیش‌نمایش',async pg=>{
+ const r=await pg.evaluate(()=>{for(let i=0;i<12;i++)H.tx_z({dataset:{v:'-1'}});const a=db.set.tx.z;H.ls_bz({dataset:{v:'1'}});const d=document.createElement('div');d.innerHTML=window.daniTxSkins();document.body.appendChild(d);const p=d.querySelector('.txpv');
+  const o={z:a,bz:db.set.tx.bz,pv:!!p,pos:p&&getComputedStyle(p).position,fs:p&&parseFloat(getComputedStyle(p).fontSize)};d.remove();return o});
+ ok(r.z===0.3&&r.bz===0.9&&r.pv&&r.pos==='static'&&r.fs<6,'size '+JSON.stringify(r));
 });
 await test('v301: قفل تمرکز و مسیر آفلاین',async pg=>{
  const r=await pg.evaluate(async()=>{const o={};const calls=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{DaniNative:{focusStart:async a=>{calls.push(['s',a.pkgs.join()])},focusStop:async()=>{calls.push(['x'])},appsList:async()=>({apps:[{n:'اینستاگرام',p:'com.ig'},{n:'تلگرام',p:'org.tg'}]}),usageCan:async()=>({ok:true}),bubbleCan:async()=>({ok:true}),voskState:async()=>({avail:true,ready:false}),addListener:async()=>({remove(){}}),liveStart(){},liveStop(){},widgetSet(){},pinSet:async()=>({applied:true}),widgetPop:async()=>({q:'[]'}),bubbleEnable(){}}}};
